@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FluentPath — Professor Completo de Inglês (Do Zero ao Fluente)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .glass-hover {
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .glass-hover:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(30, 41, 59, 0.82);
+    }
+    .hero-glow {
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(14, 165, 233, 0.22), transparent 70%),
+                  radial-gradient(ellipse 50% 40% at 90% 10%, rgba(99, 102, 241, 0.16), transparent 65%);
+    }
+    .speaking-pulse {
+      animation: pulseRing 1.1s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    .flip-card-inner {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen hero-glow text-slate-100 antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 glass border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <button type="button" id="brand-home-btn" class="flex items-center gap-2.5 text-left shrink-0 focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+            <i data-lucide="graduation-cap" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="leading-tight">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-white block">FluentPath</span>
+            <span class="text-[11px] text-sky-400 font-medium hidden sm:block">Professor Completo de Inglês</span>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800" aria-label="Navegação principal">
+          <button type="button" data-view="trilha" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="map" class="w-4 h-4"></i> Trilha A–Z até C2
+          </button>
+          <button type="button" data-view="diaadia" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="message-circle" class="w-4 h-4"></i> Dia a Dia
+          </button>
+          <button type="button" data-view="pronuncia" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="volume-2" class="w-4 h-4"></i> Pronúncia
+          </button>
+          <button type="button" data-view="professor" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Professor & Diálogos
+          </button>
+          <button type="button" data-view="pratica" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="trophy" class="w-4 h-4"></i> Prática & Quiz
+          </button>
+        </nav>
+
+        <!-- Right Controls: Audio Settings + Progress + Mobile Menu -->
+        <div class="flex items-center gap-2">
+          <!-- Accent Toggle -->
+          <button type="button" id="toggle-accent-btn" title="Alternar sotaque de pronúncia (EUA / Reino Unido)"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+            <span id="accent-label">🇺🇸 EUA</span>
+          </button>
+
+          <!-- Speed Toggle -->
+          <button type="button" id="toggle-speed-btn" title="Alternar velocidade da voz (Normal / Lento para iniciantes)"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1 transition">
+            <i data-lucide="gauge" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span id="speed-label">1.0x</span>
+          </button>
+
+          <!-- XP Badge -->
+          <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span id="header-xp">0 XP</span>
+          </div>
+
+          <!-- Mobile Menu Button -->
+          <button type="button" id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200" aria-label="Abrir menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav" class="hidden lg:hidden pb-3 pt-1 border-t border-slate-800/80">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+          <button type="button" data-view="trilha" class="nav-tab-mobile px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 justify-center">
+            <i data-lucide="map" class="w-3.5 h-3.5"></i> Trilha A–C2
+          </button>
+          <button type="button" data-view="diaadia" class="nav-tab-mobile px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 justify-center">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Dia a Dia
+          </button>
+          <button type="button" data-view="pronuncia" class="nav-tab-mobile px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 justify-center">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Pronúncia
+          </button>
+          <button type="button" data-view="professor" class="nav-tab-mobile px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 justify-center">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Professor
+          </button>
+          <button type="button" data-view="pratica" class="nav-tab-mobile col-span-2 sm:col-span-1 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 justify-center">
+            <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Prática & Quiz
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: TRILHA COMPLETA ==================== -->
+    <section id="view-trilha" class="view-section space-y-6">
+      <!-- Hero Banner & Progress Overview -->
+      <div class="glass rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-8 space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-semibold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              Do zero absoluto (A–Z) até a fluência (C2) — com áudio e explicação em português
+            </div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+              Aprenda inglês no seu ritmo, como se tivesse um <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-indigo-400">professor particular</span>
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+              Comece pelas letras e sons básicos, domine as frases mais faladas no dia a dia e avance nível por nível até falar e entender inglês com naturalidade. Clique no ícone de áudio em qualquer palavra para ouvir em velocidade normal ou lenta.
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button type="button" id="cta-start-next-lesson" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition flex items-center gap-2 shadow-lg shadow-sky-500/20">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span id="cta-next-label">Começar pelo Alfabeto (A–Z)</span>
+              </button>
+              <button type="button" id="cta-goto-diaadia" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm transition flex items-center gap-2">
+                <i data-lucide="message-square-heart" class="w-4 h-4 text-emerald-400"></i>
+                Ir para Frases do Dia a Dia
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Summary Card -->
+          <div class="lg:col-span-4 bg-slate-900/80 rounded-xl p-4 sm:p-5 border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Seu Progresso Geral</span>
+              <span id="progress-percent" class="text-sm font-extrabold text-sky-400">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center pt-1">
+              <div class="bg-slate-800/70 rounded-lg p-2.5">
+                <div id="stat-lessons" class="text-lg font-extrabold text-white">0/18</div>
+                <div class="text-[11px] text-slate-400">Lições</div>
+              </div>
+              <div class="bg-slate-800/70 rounded-lg p-2.5">
+                <div id="stat-saved" class="text-lg font-extrabold text-amber-400">0</div>
+                <div class="text-[11px] text-slate-400">Salvas</div>
+              </div>
+              <div class="bg-slate-800/70 rounded-lg p-2.5">
+                <div id="stat-level" class="text-lg font-extrabold text-emerald-400">Zero</div>
+                <div class="text-[11px] text-slate-400">Nível Atual</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="stage-filter-bar"></div>
+
+      <!-- Classroom Workspace (Left: Stage/Lesson List, Right: Active Lesson Classroom) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Curriculum Sidebar -->
+        <div class="lg:col-span-4 space-y-3" id="curriculum-list"></div>
+
+        <!-- Active Lesson Classroom Panel -->
+        <div class="lg:col-span-8 glass rounded-2xl p-5 sm:p-6 space-y-6" id="lesson-classroom">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: DIA A DIA ==================== -->
+    <section id="view-diaadia" class="view-section hidden space-y-6">
+      <div class="glass rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="message-circle" class="w-6 h-6 text-sky-400"></i>
+            Inglês do Dia a Dia — Frases e Palavras Mais Usadas
+          </h2>
+          <p class="text-sm text-slate-300 mt-1">
+            As expressões que você realmente vai ouvir e falar todos os dias, com tradução, pronúncia simplificada e áudio normal ou lento.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="play-all-daily-btn" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm flex items-center gap-2 transition">
+            <i data-lucide="headphones" class="w-4 h-4"></i>
+            <span id="play-all-label">Ouvir Lista (Modo Áudio)</span>
+          </button>
+          <button type="button" id="toggle-saved-only-btn" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm flex items-center gap-1.5 transition">
+            <i data-lucide="bookmark" class="w-4 h-4 text-amber-400"></i>
+            <span id="saved-filter-label">Salvas (0)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search + Category Filters -->
+      <div class="space-y-3">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="daily-search-input" placeholder="Buscar em inglês ou português (ex: água, obrigado, quanto custa, work, help)..."
+            class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-sky-400 focus:outline-none text-sm text-white placeholder-slate-400" />
+        </div>
+        <div id="daily-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Daily Phrases Grid -->
+      <div id="daily-phrases-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: LABORATÓRIO DE PRONÚNCIA ==================== -->
+    <section id="view-pronuncia" class="view-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Custom Word/Sentence Pronouncer -->
+        <div class="lg:col-span-7 glass rounded-2xl p-5 sm:p-6 space-y-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="volume-2" class="w-6 h-6 text-sky-400"></i>
+              Laboratório de Pronúncia
+            </h2>
+            <p class="text-sm text-slate-300 mt-1">
+              Digite qualquer palavra ou frase em inglês para ouvir a pronúncia clara na hora, na velocidade que preferir.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <label for="custom-tts-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Texto em inglês para ouvir</label>
+            <textarea id="custom-tts-input" rows="3"
+              class="w-full p-3.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-sky-400 focus:outline-none text-base text-white placeholder-slate-500"
+              placeholder="Ex: Good morning! How are you doing today?">Good morning! I am learning English step by step.</textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs text-slate-400 font-medium">Velocidade:</span>
+                <button type="button" data-rate="0.55" class="lab-rate-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300">Muito Lento (0.55x)</button>
+                <button type="button" data-rate="0.75" class="lab-rate-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300">Lento (0.75x)</button>
+                <button type="button" data-rate="1.0" class="lab-rate-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 border border-sky-400">Normal (1.0x)</button>
+                <button type="button" data-rate="1.2" class="lab-rate-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300">Nativo (1.2x)</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="lab-speak-btn" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm flex items-center gap-2 transition">
+                  <i data-lucide="play" class="w-4 h-4"></i> Ouvir Agora
+                </button>
+                <button type="button" id="lab-stop-btn" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm transition">
+                  Parar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick test chips -->
+          <div class="space-y-2 pt-2 border-t border-slate-800">
+            <span class="text-xs font-semibold text-slate-400">Teste com frases reais:</span>
+            <div id="lab-quick-phrases" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Speech Practice (Microphone) -->
+        <div class="lg:col-span-5 glass rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="mic" class="w-5 h-5 text-emerald-400"></i>
+              Treine Sua Fala
+            </h3>
+            <button type="button" id="next-speak-challenge-btn" class="text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Outra frase
+            </button>
+          </div>
+          <p class="text-xs text-slate-400">Ouça o modelo e depois clique no microfone para falar em voz alta. O professor mostra quais palavras você acertou!</p>
+
+          <div class="bg-slate-900/90 rounded-xl p-4 border border-slate-800 space-y-2">
+            <div class="text-xs font-semibold text-sky-400 uppercase tracking-wider">Frase para repetir</div>
+            <div id="speak-target-en" class="text-lg font-bold text-white"></div>
+            <div id="speak-target-pt" class="text-sm text-slate-400"></div>
+            <div id="speak-target-phon" class="text-xs font-mono text-emerald-300 bg-emerald-500/10 inline-block px-2.5 py-1 rounded-md"></div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" id="speak-listen-model-btn" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-white flex items-center justify-center gap-2 transition">
+              <i data-lucide="volume-2" class="w-4 h-4 text-sky-400"></i> Ouvir Modelo
+            </button>
+            <button type="button" id="speak-record-btn" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold flex items-center justify-center gap-2 transition">
+              <i data-lucide="mic" class="w-4 h-4"></i> <span id="record-btn-text">Falar Agora</span>
+            </button>
+          </div>
+
+          <div id="speak-feedback-box" class="hidden rounded-xl p-3.5 bg-slate-900/90 border border-slate-700 space-y-2 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- Sound Mastery Guide -->
+      <div class="glass rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="audio-lines" class="w-5 h-5 text-indigo-400"></i>
+            Guia dos Sons que Mais Confundem Brasileiros
+          </h3>
+          <p class="text-sm text-slate-400 mt-0.5">Clique em qualquer exemplo para escutar a diferença de som na prática.</p>
+        </div>
+        <div id="sound-guide-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: PROFESSOR & DIÁLOGOS ==================== -->
+    <section id="view-professor" class="view-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Guided Dialogue Simulator -->
+        <div class="lg:col-span-7 glass rounded-2xl p-5 sm:p-6 flex flex-col space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="messages-square" class="w-5 h-5 text-sky-400"></i>
+                Simulador de Conversa Real
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-400">Pratique diálogos reais passo a passo com o professor.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="toggle-dialogue-pt-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+                Tradução: Visível
+              </button>
+              <button type="button" id="restart-dialogue-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-400 transition">
+                Reiniciar
+              </button>
+            </div>
+          </div>
+
+          <!-- Scenario Selector -->
+          <div id="dialogue-scenario-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <!-- Chat History -->
+          <div id="dialogue-chat-box" class="bg-slate-950/70 rounded-xl border border-slate-800 p-4 space-y-3 min-h-[260px] max-h-[380px] overflow-y-auto"></div>
+
+          <!-- User Response Choices -->
+          <div id="dialogue-choices" class="space-y-2"></div>
+        </div>
+
+        <!-- Professor Grammar & Doubts Reference -->
+        <div class="lg:col-span-5 glass rounded-2xl p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="book-open-check" class="w-5 h-5 text-amber-400"></i>
+              Tira-Dúvidas do Professor
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">Clique em qualquer tema para ver a explicação simples, sem enrolação.</p>
+          </div>
+          <div id="grammar-faq-list" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: PRÁTICA & QUIZ ==================== -->
+    <section id="view-pratica" class="view-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Flashcards -->
+        <div class="lg:col-span-6 glass rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="layers" class="w-5 h-5 text-sky-400"></i>
+                Flashcards de Memorização
+              </h2>
+              <p class="text-xs text-slate-400">Clique no cartão para virar e conferir a tradução.</p>
+            </div>
+            <select id="flashcard-deck-select" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-white focus:border-sky-400 focus:outline-none">
+              <option value="all">Todas do Dia a Dia</option>
+              <option value="basico">Essenciais para Iniciantes</option>
+              <option value="saved">Minhas Salvas</option>
+            </select>
+          </div>
+
+          <div class="relative h-64 cursor-pointer select-none" id="flashcard-stage" style="perspective: 1000px;">
+            <div id="flashcard-inner" class="flip-card-inner relative w-full h-full">
+              <!-- Front -->
+              <div class="flip-face absolute inset-0 rounded-2xl bg-gradient-to-br from-slate-800/95 to-slate-900/95 border border-slate-700 p-6 flex flex-col items-center justify-center text-center gap-3">
+                <span id="fc-category" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300"></span>
+                <div id="fc-en" class="text-2xl sm:text-3xl font-extrabold text-white"></div>
+                <div id="fc-phon" class="text-xs font-mono text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-md"></div>
+                <span class="text-xs text-slate-400 mt-2">Toque no cartão para ver a tradução</span>
+              </div>
+              <!-- Back -->
+              <div class="flip-face flip-back absolute inset-0 rounded-2xl bg-gradient-to-br from-indigo-950/95 to-slate-900/95 border border-indigo-500/40 p-6 flex flex-col items-center justify-center text-center gap-3">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Tradução & Uso</span>
+                <div id="fc-pt" class="text-2xl font-extrabold text-white"></div>
+                <div id="fc-tip" class="text-sm text-slate-300 max-w-md"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" id="fc-prev-btn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition">
+              Anterior
+            </button>
+            <button type="button" id="fc-listen-btn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="volume-2" class="w-4 h-4"></i> Ouvir
+            </button>
+            <span id="fc-counter" class="text-xs font-semibold text-slate-400">1 / 10</span>
+            <button type="button" id="fc-next-btn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition">
+              Próximo
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Quiz -->
+        <div class="lg:col-span-6 glass rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="trophy" class="w-5 h-5 text-emerald-400"></i>
+                Quiz Interativo com Áudio
+              </h2>
+              <p class="text-xs text-slate-400">Teste vocabulário, audição e gramática do dia a dia.</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" data-qmode="mixed" class="quiz-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950">Misto</button>
+              <button type="button" data-qmode="listening" class="quiz-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">Audição</button>
+            </div>
+          </div>
+
+          <div id="quiz-container" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 mt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+    <div>FluentPath — Seu Professor Completo de Inglês (Alfabeto A–Z até Fluência C2)</div>
+    <button type="button" id="reset-progress-btn" class="text-slate-400 hover:text-rose-400 transition">Zerar progresso salvo</button>
+  </footer>
+
+  <!-- Confirm Reset Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-sm w-full p-6 space-y-4 border border-slate-700">
+      <h3 class="text-lg font-bold text-white">Zerar todo o progresso?</h3>
+      <p class="text-sm text-slate-300">Isso vai apagar seu XP, lições concluídas e frases salvas neste navegador.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancel-reset-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-white">Cancelar</button>
+        <button type="button" id="confirm-reset-btn" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-sm font-bold text-white">Sim, zerar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ==================== COMPLETE CURRICULUM DATA (A-Z -> C2) ====================
+  const ALPHABET_DATA = [
+    { l: 'A', p: 'ei', ex: 'Apple', pt: 'Maçã' },
+    { l: 'B', p: 'bi', ex: 'Book', pt: 'Livro' },
+    { l: 'C', p: 'ci', ex: 'Coffee', pt: 'Café' },
+    { l: 'D', p: 'di', ex: 'Day', pt: 'Dia' },
+    { l: 'E', p: 'i', ex: 'English', pt: 'Inglês' },
+    { l: 'F', p: 'éf', ex: 'Friend', pt: 'Amigo' },
+    { l: 'G', p: 'dji', ex: 'Good', pt: 'Bom' },
+    { l: 'H', p: 'eitch', ex: 'House', pt: 'Casa' },
+    { l: 'I', p: 'ai', ex: 'Idea', pt: 'Ideia' },
+    { l: 'J', p: 'djei', ex: 'Job', pt: 'Trabalho' },
+    { l: 'K', p: 'kei', ex: 'Key', pt: 'Chave' },
+    { l: 'L', p: 'él', ex: 'Love', pt: 'Amor' },
+    { l: 'M', p: 'ém', ex: 'Morning', pt: 'Manhã' },
+    { l: 'N', p: 'én', ex: 'Name', pt: 'Nome' },
+    { l: 'O', p: 'ou', ex: 'Open', pt: 'Abrir' },
+    { l: 'P', p: 'pi', ex: 'Please', pt: 'Por favor' },
+    { l: 'Q', p: 'kiu', ex: 'Question', pt: 'Pergunta' },
+    { l: 'R', p: 'ár', ex: 'Ready', pt: 'Pronto' },
+    { l: 'S', p: 'éss', ex: 'Sorry', pt: 'Desculpe' },
+    { l: 'T', p: 'ti', ex: 'Time', pt: 'Tempo/Hora' },
+    { l: 'U', p: 'iu', ex: 'Understand', pt: 'Entender' },
+    { l: 'V', p: 'vi', ex: 'Very', pt: 'Muito' },
+    { l: 'W', p: 'dâbliu', ex: 'Water', pt: 'Água' },
+    { l: 'X', p: 'éks', ex: 'Example', pt: 'Exemplo' },
+    { l: 'Y', p: 'uai', ex: 'Yes', pt: 'Sim' },
+    { l: 'Z', p: 'zi / zéd', ex: 'Zero', pt: 'Zero' }
+  ];
+
+  const STAGES = [
+    { id: 'zero', code: 'Pré-A1', name: 'Primeiras Letras & Sons', color: 'sky' },
+    { id: 'a1', code: 'A1', name: 'Iniciante & Sobrevivência', color: 'emerald' },
+    { id: 'a2', code: 'A2', name: 'Básico & Rotina Diária', color: 'teal' },
+    { id: 'b1', code: 'B1', name: 'Intermediário Independente', color: 'indigo' },
+    { id: 'b2', code: 'B2', name: 'Intermediário Superior', color: 'violet' },
+    { id: 'c1', code: 'C1', name: 'Avançado & Fala Natural', color: 'amber' },
+    { id: 'c2', code: 'C2', name: 'Fluência & Maestria', color: 'rose' }
+  ];
+
+  const LESSONS = [
+    {
+      id: 'l0_1', stage: 'zero', level: 'Pré-A1',
+      title: 'O Alfabeto Completo (A–Z)',
+      subtitle: 'Aprenda o som de cada letra para soletrar nomes e ler suas primeiras palavras.',
+      teacherNote: 'No inglês, as letras têm nomes diferentes dos sons que usamos no português — principalmente as vogais A (ei), E (i), I (ai), O (ou) e U (iu). Clique em cada cartão abaixo para ouvir a letra e uma palavra muito usada!',
+      tip: 'Cuidado clássico: a letra "E" em inglês soa como "i" (ex: E-mail = í-meil), e a letra "I" soa como "ai" (ex: I = eu).',
+      isAlphabet: true,
+      items: [
+        { en: 'How do you spell your name?', pt: 'Como se soletra o seu nome?', phon: 'Háu du iu spél iór neim?', ipa: '/haʊ duː juː spɛl jɔːr neɪm/' },
+        { en: 'A, E, I, O, U are the vowels.', pt: 'A, E, I, O, U são as vogais.', phon: 'Ei, i, ai, ou, iu ár dâ váu-els', ipa: '/eɪ iː aɪ oʊ juː/' }
+      ],
+      miniQuiz: [
+        { q: 'Como se pronuncia a letra "E" em inglês?', opts: ['ê', 'i', 'ei', 'ai'], ans: 1, exp: 'Em inglês, "E" se pronuncia "i" (como em E-mail).' },
+        { q: 'Como se pronuncia a letra "A" em inglês?', opts: ['á', 'i', 'ei', 'ou'], ans: 2, exp: 'A letra "A" tem o som de "ei".' }
+      ]
+    },
+    {
+      id: 'l0_2', stage: 'zero', level: 'Pré-A1',
+      title: 'Números, Dias da Semana e Cores',
+      subtitle: 'O vocabulário essencial para falar horas, preços, datas e descrever coisas.',
+      teacherNote: 'Dominar os números de 1 a 100 e os dias da semana resolve metade das situações práticas: pedir preços, marcar horários, dizer sua idade e entender datas.',
+      tip: 'Atenção à diferença entre 13–19 (terminam em -teen, sílaba forte no final: thirTEEN) e 30–90 (terminam em -ty, sílaba forte no começo: THIRty).',
+      items: [
+        { en: 'One, two, three, four, five', pt: 'Um, dois, três, quatro, cinco', phon: 'Uân, tu, thri, fór, faiv', ipa: '/wʌn tuː θriː fɔːr faɪv/' },
+        { en: 'Six, seven, eight, nine, ten', pt: 'Seis, sete, oito, nove, dez', phon: 'Siks, séven, eit, nain, tén', ipa: '/sɪks ˈsɛvən eɪt naɪn tɛn/' },
+        { en: 'Twenty, thirty, fifty, one hundred', pt: 'Vinte, trinta, cinquenta, cem', phon: 'Tuênti, thârti, fífti, uân hândred', ipa: '/ˈtwɛnti ˈθɜːrti ˈfɪfti wʌn ˈhʌndrəd/' },
+        { en: 'Monday, Tuesday, Wednesday, Thursday, Friday', pt: 'Segunda, Terça, Quarta, Quinta, Sexta', phon: 'Mândei, Tiúzdei, Uênzdei, Thârzdei, Fráidei', ipa: '/ˈmʌndeɪ ... ˈfraɪdeɪ/' },
+        { en: 'Saturday and Sunday (the weekend)', pt: 'Sábado e Domingo (o fim de semana)', phon: 'Sáterdei end Sândei (dâ uí-kend)', ipa: '/ˈsætərdeɪ ænd ˈsʌndeɪ/' },
+        { en: 'Black, white, blue, red, green, yellow', pt: 'Preto, branco, azul, vermelho, verde, amarelo', phon: 'Blék, uáit, blu, réd, grin, iélou', ipa: '/blæk waɪt bluː rɛd ɡriːn ˈjɛloʊ/' }
+      ],
+      miniQuiz: [
+        { q: 'Qual dia da semana é "Wednesday"?', opts: ['Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sábado'], ans: 1, exp: 'Wednesday é quarta-feira (e o "d" do meio não se pronuncia: Uênzdei).' },
+        { q: 'Como se diz "fim de semana" em inglês?', opts: ['Weekstart', 'Weekend', 'Sunday', 'Holiday'], ans: 1, exp: 'Weekend significa fim de semana (week = semana + end = fim).' }
+      ]
+    },
+    {
+      id: 'l0_3', stage: 'zero', level: 'Pré-A1',
+      title: 'Os Sons Difíceis (TH, R, H e Vogais)',
+      subtitle: 'Aprenda os 4 sons que mais fazem diferença para você ser entendido.',
+      teacherNote: 'Você não precisa ter sotaque perfeito para falar bem, mas ajustar 4 sons (TH, H, R e a diferença entre "i" curto e longo) deixa sua fala imediatamente muito mais clara.',
+      tip: 'No "TH" (como em Thank you ou This), coloque a pontinha da língua suavemente entre os dentes e sopre. No "H" (como em House), faça o som de "RR" de "rato" em português!',
+      items: [
+        { en: 'Thank you / Think / Three', pt: 'Obrigado / Pensar / Três (TH sem vibrar)', phon: 'Thénk iu / Think / Thri', ipa: '/θæŋk juː / θɪŋk / θriː/' },
+        { en: 'This / That / The / They', pt: 'Isto / Aquilo / O-A / Eles (TH vibrando)', phon: 'Dhis / Dhét / Dhâ / Dhei', ipa: '/ðɪs / ðæt / ðə / ðeɪ/' },
+        { en: 'House / Happy / Hello / Help', pt: 'Casa / Feliz / Olá / Ajuda (H com som de R forte)', phon: 'Ráus / Répi / Relôu / Rélp', ipa: '/haʊs / ˈhæpi / həˈloʊ / hɛlp/' },
+        { en: 'Red / Right / Really / Car', pt: 'Vermelho / Certo / Realmente / Carro (R caipira)', phon: 'Réd / Ráit / Ríli / Kár', ipa: '/rɛd / raɪt / ˈrɪəli / kɑːr/' },
+        { en: 'Live (curto) vs Leave (longo)', pt: 'Morar vs Sair/Partir', phon: 'Lêv (curto) vs Liiv (longo)', ipa: '/lɪv/ vs /liːv/' }
+      ],
+      miniQuiz: [
+        { q: 'Qual som o "H" no início de "House" e "Help" tem em inglês?', opts: ['É mudo como em português', 'Tem som de "R" soprado (como em "rato")', 'Tem som de "S"', 'Tem som de "CH"'], ans: 1, exp: 'Na grande maioria das palavras, o H inicial em inglês é soprado, parecido com o R de "rato".' }
+      ]
+    },
+    {
+      id: 'l1_1', stage: 'a1', level: 'A1',
+      title: 'Cumprimentos e Apresentações',
+      subtitle: 'Como iniciar qualquer conversa com educação e falar sobre você.',
+      teacherNote: 'Essas são as primeiras frases que você usa ao conhecer alguém, entrar numa loja, atender uma ligação ou começar uma aula. Treine falando em voz alta com o áudio!',
+      tip: '"How are you?" muitas vezes é usado apenas como um "Tudo bem?" rápido — responder "I\'m good, thanks! And you?" funciona em 99% das vezes.',
+      items: [
+        { en: 'Hello! Good morning / Good afternoon / Good evening.', pt: 'Olá! Bom dia / Boa tarde / Boa noite (ao chegar).', phon: 'Relôu! Gud mórnin / Gud éfternun / Gud ívnin', ipa: '/həˈloʊ ɡʊd ˈmɔːrnɪŋ/' },
+        { en: 'Hi! How are you doing?', pt: 'Oi! Como você está?', phon: 'Rái! Háu ár iu dú-in?', ipa: '/haɪ haʊ ɑːr juː ˈduːɪŋ/' },
+        { en: "I'm good, thanks! And you?", pt: 'Estou bem, obrigado! E você?', phon: 'Aim gud, thénks! End iu?', ipa: '/aɪm ɡʊd θæŋks ænd juː/' },
+        { en: 'My name is Carlos. Nice to meet you!', pt: 'Meu nome é Carlos. Prazer em te conhecer!', phon: 'Mai neim iz Cárlos. Nais tu mit iu!', ipa: '/maɪ neɪm ɪz ... naɪs tuː miːt juː/' },
+        { en: 'I am from Brazil. I live in São Paulo.', pt: 'Eu sou do Brasil. Eu moro em São Paulo.', phon: 'Ai ém from Brâzil. Ai lêv in São Paulo.', ipa: '/aɪ æm frʌm brəˈzɪl/' },
+        { en: 'See you later! Have a nice day!', pt: 'Até mais! Tenha um ótimo dia!', phon: 'Si iu leiter! Rév a nais dei!', ipa: '/siː juː ˈleɪtər hæv ə naɪs deɪ/' }
+      ],
+      miniQuiz: [
+        { q: 'Qual saudação usamos ao CHEGAR num lugar à noite?', opts: ['Good night', 'Good evening', 'Good morning', 'See you'], ans: 1, exp: '"Good evening" é boa noite ao chegar; "Good night" é usado ao se despedir ou ir dormir.' },
+        { q: 'O que significa "Nice to meet you"?', opts: ['Onde você mora?', 'Qual seu nome?', 'Prazer em te conhecer', 'Até amanhã'], ans: 2, exp: '"Nice to meet you" significa "Prazer em te conhecer".' }
+      ]
+    },
+    {
+      id: 'l1_2', stage: 'a1', level: 'A1',
+      title: 'Verbo To Be (Ser e Estar) Sem Complicação',
+      subtitle: 'A base de milhares de frases: I am, You are, He/She/It is.',
+      teacherNote: 'O verbo "To Be" significa tanto SER quanto ESTAR. No dia a dia, os nativos quase sempre juntam as palavras (contrações): I am → I\'m, You are → You\'re, He is → He\'s. Para perguntar, basta inverter: "You are ready" vira "Are you ready?".',
+      tip: 'Para falar sua idade em inglês, usamos "To Be" (eu SOU X anos), e NÃO "have" (ter). Diga "I am 30 years old", nunca "I have 30 years".',
+      items: [
+        { en: "I'm a student. / I'm tired today.", pt: 'Eu sou estudante. / Eu estou cansado hoje.', phon: 'Aim a stiúdent / Aim táierd tudei', ipa: '/aɪm ə ˈstuːdənt/' },
+        { en: "You're very kind.", pt: 'Você é muito gentil.', phon: 'Iór véri kaind', ipa: '/jʊr ˈvɛri kaɪnd/' },
+        { en: "He's my brother. / She's a doctor.", pt: 'Ele é meu irmão. / Ela é médica.', phon: 'Riz mai brâder / Shiz a dóctor', ipa: '/hiːz maɪ ˈbrʌðər/' },
+        { en: "It's hot today. / It's really good!", pt: 'Está quente hoje. / É muito bom!', phon: 'Its rót tudei / Its ríli gud', ipa: '/ɪts hɑːt təˈdeɪ/' },
+        { en: "We're ready. / They're at home.", pt: 'Nós estamos prontos. / Eles estão em casa.', phon: 'Uír rédi / Dheir ét rôum', ipa: '/wɪr ˈrɛdi/' },
+        { en: "Are you okay? — No, I'm not.", pt: 'Você está bem? — Não, eu não estou.', phon: 'Ár iu oukei? — Nou, aim nót', ipa: '/ɑːr juː oʊˈkeɪ/' }
+      ],
+      miniQuiz: [
+        { q: 'Como se diz "Eu tenho 25 anos" em inglês?', opts: ['I have 25 years', 'I am 25 years old', 'I is 25 years', 'My age have 25'], ans: 1, exp: 'Idade em inglês sempre usa o verbo To Be: "I am 25 years old" (ou só "I\'m 25").' },
+        { q: 'Qual é a pergunta correta para "Você está pronto?"', opts: ['You are ready?', 'Is you ready?', 'Are you ready?', 'Do you ready?'], ans: 2, exp: 'Com o verbo To Be, invertendo a ordem fazemos a pergunta: "Are you ready?".' }
+      ]
+    },
+    {
+      id: 'l1_3', stage: 'a1', level: 'A1',
+      title: 'Pronomes, Família e Objetos Essenciais',
+      subtitle: 'Como apontar coisas (this/that), falar de posse (my/your) e nomear o que está à sua volta.',
+      teacherNote: 'Com "This is..." (Isto é...) e "I need..." (Eu preciso de...), você já consegue se comunicar em qualquer lugar mesmo sabendo poucas palavras.',
+      tip: 'Use "This" para o que está PERTO de você (this phone) e "That" para o que está LONGE (that car).',
+      items: [
+        { en: 'This is my phone. / That is my car.', pt: 'Este é meu celular. / Aquele é meu carro.', phon: 'Dhis iz mai fôun / Dhét iz mai kár', ipa: '/ðɪs ɪz maɪ foʊn/' },
+        { en: 'My mother, my father, my wife, my husband, my kids.', pt: 'Minha mãe, meu pai, minha esposa, meu marido, meus filhos.', phon: 'Mai mâder, fáder, uáif, râzband, kids', ipa: '/maɪ ˈmʌðər .../' },
+        { en: 'Where is the bathroom, please?', pt: 'Onde fica o banheiro, por favor?', phon: 'Uér iz dâ béthrum, pliz?', ipa: '/wɛr ɪz ðə ˈbæθruːm pliːz/' },
+        { en: 'I need water and a charger.', pt: 'Eu preciso de água e de um carregador.', phon: 'Ai nid uóter end a tchárdjer', ipa: '/aɪ niːd ˈwɔːtər/' },
+        { en: 'Do you have Wi-Fi here?', pt: 'Vocês têm Wi-Fi aqui?', phon: 'Du iu rév uái-fái ríer?', ipa: '/duː juː hæv ˈwaɪfaɪ hɪr/' }
+      ],
+      miniQuiz: [
+        { q: 'Qual palavra usamos para algo que está LONGE de nós?', opts: ['This', 'That', 'Here', 'My'], ans: 1, exp: '"That" significa "aquele/aquela/aquilo" (para o que está distante).' }
+      ]
+    },
+    {
+      id: 'l2_1', stage: 'a2', level: 'A2',
+      title: 'Presente Simples: Sua Rotina Diária',
+      subtitle: 'Fale sobre o que você faz todos os dias, seu trabalho e seus gostos.',
+      teacherNote: 'O Presente Simples descreve hábitos e verdades. É super fácil: só muda quando falamos de "He / She / It" (ele/ela), que ganha um "S" no final do verbo (I work → She works). Para perguntar ou negar, usamos os auxiliares DO e DOES.',
+      tip: 'Quando você usa DOES na pergunta ou DOESN\'T na negativa, o verbo volta ao normal sem "S": "Does she work?" (e não "Does she works?").',
+      items: [
+        { en: 'I wake up at 7 a.m. every day.', pt: 'Eu acordo às 7 da manhã todos os dias.', phon: 'Ai uêik âp ét séven ei-ém évri dei', ipa: '/aɪ weɪk ʌp æt ˈsɛvən/' },
+        { en: 'I work from Monday to Friday.', pt: 'Eu trabalho de segunda a sexta.', phon: 'Ai uôrk from mândei tu fráidei', ipa: '/aɪ wɜːrk frʌm ˈmʌndeɪ/' },
+        { en: 'She speaks English very well.', pt: 'Ela fala inglês muito bem.', phon: 'Shi spiks ínglish véri uél', ipa: '/ʃiː spiːks ˈɪŋɡlɪʃ/' },
+        { en: "I don't understand. Can you repeat?", pt: 'Eu não entendo. Você pode repetir?', phon: 'Ai dôunt andersténd. Kén iu ripít?', ipa: '/aɪ doʊnt ˌʌndərˈstænd/' },
+        { en: 'Do you like coffee? — Yes, I do!', pt: 'Você gosta de café? — Sim, eu gosto!', phon: 'Du iu laik cófi? — Iés, ai du!', ipa: '/duː juː laɪk ˈkɔːfi/' },
+        { en: "He doesn't live here anymore.", pt: 'Ele não mora mais aqui.', phon: 'Ri dâznt lêv ríer énimór', ipa: '/hiː ˈdʌzənt lɪv hɪr/' }
+      ],
+      miniQuiz: [
+        { q: 'Qual frase está correta?', opts: ['She work at a bank.', 'She works at a bank.', 'She working at a bank.', 'She do work at a bank.'], ans: 1, exp: 'Com He/She/It no presente simples afirmativo, adicionamos -s ao verbo: "She works".' },
+        { q: 'Como perguntar "Você trabalha aqui?"', opts: ['Are you work here?', 'Does you work here?', 'Do you work here?', 'You work here?'], ans: 2, exp: 'Com "you", usamos o auxiliar "Do" para fazer perguntas no presente: "Do you work here?".' }
+      ]
+    },
+    {
+      id: 'l2_2', stage: 'a2', level: 'A2',
+      title: 'Passado Simples: O Que Aconteceu Ontem',
+      subtitle: 'Conte histórias, fale do seu fim de semana e do que já fez.',
+      teacherNote: 'Para falar no passado em inglês, existem verbos regulares (só colocar -ed no final: worked, played, watched) e verbos irregulares que mudam de forma (go → went, buy → bought, see → saw). A ótima notícia: na pergunta e na negativa, usamos DID / DIDN\'T e o verbo fica na forma normal!',
+      tip: 'Memorize primeiro os 6 irregulares mais usados no dia a dia: went (fui), did (fiz), had (tive), saw (vi), bought (comprei), came (vim).',
+      items: [
+        { en: 'I worked a lot yesterday.', pt: 'Eu trabalhei muito ontem.', phon: 'Ai uôrkt a lót iésterdei', ipa: '/aɪ wɜːrkt ə lɑːt ˈjɛstərdeɪ/' },
+        { en: 'We went to the beach last weekend.', pt: 'Nós fomos à praia no último fim de semana.', phon: 'Ui uênt tu dâ bitch lést uíkend', ipa: '/wiː wɛnt tuː ðə biːtʃ/' },
+        { en: 'I bought a new laptop.', pt: 'Eu comprei um notebook novo.', phon: 'Ai bót a niu léptóp', ipa: '/aɪ bɔːt ə nuː ˈlæptɑːp/' },
+        { en: 'Did you sleep well last night?', pt: 'Você dormiu bem ontem à noite?', phon: 'Did iu slip uél lést nait?', ipa: '/dɪd juː sliːp wɛl/' },
+        { en: "I didn't see your message. Sorry!", pt: 'Eu não vi sua mensagem. Desculpe!', phon: 'Ai dídnt si iór méssadj. Sóri!', ipa: '/aɪ ˈdɪdənt siː jɔːr ˈmɛsɪdʒ/' }
+      ],
+      miniQuiz: [
+        { q: 'Qual é o passado de "go" (ir)?', opts: ['Goed', 'Going', 'Went', 'Gone'], ans: 2, exp: '"Go" é irregular: no passado simples vira "went" (I went = Eu fui).' },
+        { q: 'Qual negativa está correta para "Eu não fui"?', opts: ["I didn't went", "I didn't go", "I don't went", "I not went"], ans: 1, exp: 'Depois de "didn\'t", o verbo sempre volta à forma base: "I didn\'t go".' }
+      ]
+    },
+    {
+      id: 'l2_3', stage: 'a2', level: 'A2',
+      title: 'Futuro Prático: Going to & Will',
+      subtitle: 'Fale sobre seus planos, promessas e decisões na hora.',
+      teacherNote: 'Existem duas formas principais de futuro: "Going to" (na fala rápida: gonna) para planos que você já decidiu, e "Will" (contração: \'ll) para decisões tomadas na hora, promessas ou previsões.',
+      tip: 'Se você já planejou: "I\'m going to study tonight". Se decidiu agora na hora: "I\'ll call you in 5 minutes!".',
+      items: [
+        { en: "I'm going to study English every day.", pt: 'Eu vou estudar inglês todos os dias.', phon: 'Aim gôuin tu stâdi ínglish évri dei', ipa: '/aɪm ˈɡoʊɪŋ tuː ˈstʌdi/' },
+        { en: "What are you going to do tomorrow?", pt: 'O que você vai fazer amanhã?', phon: 'Uót ár iu gôuin tu du tumórou?', ipa: '/wʌt ɑːr juː ˈɡoʊɪŋ tuː duː/' },
+        { en: "I'll help you with that!", pt: 'Eu te ajudo com isso!', phon: 'Ail rélp iu uíth dhét!', ipa: '/aɪl hɛlp juː wɪð ðæt/' },
+        { en: "I'll be right back.", pt: 'Eu já volto.', phon: 'Ail bi ráit bék', ipa: '/aɪl biː raɪt bæk/' },
+        { en: "Don't worry, everything will be fine.", pt: 'Não se preocupe, vai ficar tudo bem.', phon: 'Dôunt uôri, évri-thin uil bi fáin', ipa: '/doʊnt ˈwɜːri ˈɛvriθɪŋ wɪl biː faɪn/' }
+      ],
+      miniQuiz: [
+        { q: 'O telefone toca e você decide atender na hora. O que dizer?', opts: ["I'll get it!", "I going to get it!", "I got it tomorrow!", "I am get it!"], ans: 0, exp: 'Para decisões tomadas no momento da fala, usamos "will" (I\'ll get it!).' }
+      ]
+    },
+    {
+      id: 'l3_1', stage: 'b1', level: 'B1',
+      title: 'Present Perfect Explicado de Verdade',
+      subtitle: 'Entenda de uma vez o "have/has + particípio" sem traduzir ao pé da letra.',
+      teacherNote: 'O Present Perfect (have/has + 3ª coluna do verbo) conecta o passado ao presente. Usamos em 3 situações: 1) Experiência de vida sem dizer quando ("Have you ever been to New York?"); 2) Algo que começou no passado e continua até hoje ("I have lived here for 5 years"); 3) Algo que acabou de acontecer ("I\'ve just arrived").',
+      tip: 'Se você disser QUANDO aconteceu (yesterday, in 2022, last week), use Passado Simples ("I went yesterday"). Se o momento exato não importa ou ainda vale hoje, use Present Perfect ("I\'ve been there").',
+      items: [
+        { en: 'Have you ever been to the United States?', pt: 'Você já foi aos Estados Unidos alguma vez?', phon: 'Rév iu éver bin tu dâ iunáited steits?', ipa: '/hæv juː ˈɛvər bɪn/' },
+        { en: "I've lived here for three years.", pt: 'Eu moro aqui há três anos.', phon: 'Aiv lêvd ríer fór thri íers', ipa: '/aɪv lɪvd hɪr fɔːr θriː jɪrz/' },
+        { en: "I've just finished my work.", pt: 'Eu acabei de terminar meu trabalho.', phon: 'Aiv djâst fínisht mai uôrk', ipa: '/aɪv dʒʌst ˈfɪnɪʃt/' },
+        { en: "I haven't seen that movie yet.", pt: 'Eu ainda não vi esse filme.', phon: 'Ai révnt sin dhét múvi iét', ipa: '/aɪ ˈhævənt siːn ðæt ˈmuːvi jɛt/' },
+        { en: "She's already left.", pt: 'Ela já saiu.', phon: 'Shiz ólrédi léft', ipa: '/ʃiːz ɔːlˈrɛdi lɛft/' }
+      ],
+      miniQuiz: [
+        { q: 'Qual frase está correta para "Eu já vi esse filme" (sem dizer quando)?', opts: ["I have saw this movie", "I have seen this movie", "I am seen this movie", "I did seen this movie"], ans: 1, exp: 'Usamos have + particípio (seen): "I have seen this movie".' }
+      ]
+    },
+    {
+      id: 'l3_2', stage: 'b1', level: 'B1',
+      title: 'Verbos Modais: Can, Could, Should, Must e Would',
+      subtitle: 'Peça favores com educação, dê conselhos e expresse possibilidades.',
+      teacherNote: 'Os verbos modais são super práticos porque não mudam para He/She/It e nunca precisam de "to" depois deles (diga "I can swim", nunca "I can to swim").',
+      tip: 'Em restaurantes e lojas, troque "I want..." (Eu quero...) por "I would like..." / "I\'d like..." (Eu gostaria...) — soa muito mais educado!',
+      items: [
+        { en: 'Could you speak a little slower, please?', pt: 'Você poderia falar um pouco mais devagar, por favor?', phon: 'Cud iu spik a lírol slôuer, pliz?', ipa: '/kʊd juː spiːk ə ˈlɪtəl ˈsloʊər/' },
+        { en: "I'd like a cup of coffee, please.", pt: 'Eu gostaria de uma xícara de café, por favor.', phon: 'Aid laik a câp óv cófi, pliz', ipa: '/aɪd laɪk ə kʌp ʌv ˈkɔːfi/' },
+        { en: 'You should rest a bit.', pt: 'Você deveria descansar um pouco.', phon: 'Iu shud rést a bêt', ipa: '/juː ʃʊd rɛst ə bɪt/' },
+        { en: 'I must finish this before 5 p.m.', pt: 'Eu preciso/devo terminar isso antes das 17h.', phon: 'Ai mâst fínish dhis bifór faiv pi-ém', ipa: '/aɪ mʌst ˈfɪnɪʃ ðɪs/' },
+        { en: 'Can I pay by card?', pt: 'Posso pagar no cartão?', phon: 'Kén ai pei bai kárd?', ipa: '/kæn aɪ peɪ baɪ kɑːrd/' }
+      ],
+      miniQuiz: [
+        { q: 'Qual modal usamos para dar um conselho ("Você deveria...")?', opts: ['Must', 'Should', 'Will', 'Did'], ans: 1, exp: '"Should" equivale a "deveria" e é perfeito para conselhos e recomendações.' }
+      ]
+    },
+    {
+      id: 'l3_3', stage: 'b1', level: 'B1',
+      title: 'Conectores para Falar sem Travar',
+      subtitle: 'Ligue suas ideias com naturalidade usando palavras de transição.',
+      teacherNote: 'A grande diferença entre quem fala frases soltas e quem consegue conversar de verdade está nos conectores: "Actually" (na verdade), "By the way" (a propósito), "Anyway" (enfim), "Even though" (apesar de).',
+      tip: 'Cuidado com o falso cognato! "Actually" NÃO significa "atualmente" — significa "na verdade". "Atualmente" é "currently".',
+      items: [
+        { en: "Actually, I prefer tea.", pt: 'Na verdade, eu prefiro chá.', phon: 'Ék-tchu-ali, ai prifêr ti', ipa: '/ˈæktʃuəli aɪ prɪˈfɜːr tiː/' },
+        { en: 'By the way, did you call him?', pt: 'A propósito, você ligou para ele?', phon: 'Bai dâ uêi, did iu kól rim?', ipa: '/baɪ ðə weɪ dɪd juː kɔːl hɪm/' },
+        { en: "I'm tired, however I need to finish this.", pt: 'Estou cansado, porém preciso terminar isso.', phon: 'Aim táierd, rau-éver ai nid tu fínish dhis', ipa: '/haʊˈɛvər/' },
+        { en: 'Even though it rained, we had fun.', pt: 'Embora tenha chovido, nós nos divertimos.', phon: 'Íven dhôu it reind, ui réd fân', ipa: '/ˈiːvən ðoʊ/' },
+        { en: "Anyway, let's get back to work.", pt: 'Enfim, vamos voltar ao trabalho.', phon: 'Éni-uêi, léts gét bék tu uôrk', ipa: '/ˈɛniweɪ lɛts ɡɛt bæk/' }
+      ],
+      miniQuiz: [
+        { q: 'O que significa "Actually"?', opts: ['Atualmente', 'Na verdade', 'Agora mesmo', 'Infelizmente'], ans: 1, exp: '"Actually" significa "na verdade" (é um dos falsos cognatos mais famosos).' }
+      ]
+    },
+    {
+      id: 'l4_1', stage: 'b2', level: 'B2',
+      title: 'Phrasal Verbs Mais Usados no Dia a Dia',
+      subtitle: 'Verbos combinados com preposições que nativos usam o tempo todo.',
+      teacherNote: 'Phrasal verbs assustam muita gente, mas são só combinações de um verbo comum + uma partícula (up, out, off, on) que ganham um significado próprio. Aprenda os mais frequentes em contexto de frase!',
+      tip: 'Nunca decore listas gigantes de phrasal verbs soltos. Associe cada um a uma frase curta da sua rotina.',
+      items: [
+        { en: "Don't give up! You're doing great.", pt: 'Não desista! Você está indo muito bem.', phon: 'Dôunt guiv âp! Iór dú-in greit', ipa: '/doʊnt ɡɪv ʌp/' },
+        { en: "We'll figure it out together.", pt: 'Nós vamos resolver/descobrir isso juntos.', phon: 'Uil fíguer it áut tuguéder', ipa: '/wiːl ˈfɪɡjər ɪt aʊt/' },
+        { en: "We ran out of milk.", pt: 'Acabou o nosso leite (ficamos sem).', phon: 'Ui rén áut óv milk', ipa: '/wiː ræn aʊt ʌv mɪlk/' },
+        { en: "I'm looking forward to seeing you.", pt: 'Estou ansioso para te ver.', phon: 'Aim lúkin fór-uard tu sí-in iu', ipa: '/ˈlʊkɪŋ ˈfɔːrwərd tuː/' },
+        { en: "Let's put off the meeting until Friday.", pt: 'Vamos adiar a reunião para sexta.', phon: 'Léts put óf dâ mí-tin antíl fráidei', ipa: '/pʊt ɔːf/' },
+        { en: 'I get along well with my coworkers.', pt: 'Eu me dou bem com meus colegas de trabalho.', phon: 'Ai gét alóng uél uíth mai kôu-uôrkers', ipa: '/ɡɛt əˈlɔːŋ wɛl/' }
+      ],
+      miniQuiz: [
+        { q: 'O que significa "We ran out of coffee"?', opts: ['Corremos para comprar café', 'Acabou o café', 'Derramamos o café', 'Não gostamos de café'], ans: 1, exp: '"Run out of" significa ficar sem / acabar o estoque de algo.' }
+      ]
+    },
+    {
+      id: 'l4_2', stage: 'b2', level: 'B2',
+      title: 'Condicionais (If Clauses: Real e Imaginário)',
+      subtitle: 'Como falar de condições, planos "se..." e cenários hipotéticos.',
+      teacherNote: 'As condicionais permitem expressar causa e efeito: 1ª Condicional (real/provável: If + presente, will) e 2ª Condicional (hipotético: If + passado, would).',
+      tip: 'No inglês falado e formal da 2ª condicional, "If I were you..." (Se eu fosse você...) é a forma clássica para dar conselhos.',
+      items: [
+        { en: "If it rains, I'll stay home.", pt: 'Se chover, eu vou ficar em casa. (Real)', phon: 'If it reins, ail stei rôum', ipa: '/ɪf ɪt reɪnz aɪl steɪ hoʊm/' },
+        { en: 'If I had more time, I would travel more.', pt: 'Se eu tivesse mais tempo, eu viajaria mais. (Imaginário)', phon: 'If ai réd mór taim, ai uud trével mór', ipa: '/ɪf aɪ hæd mɔːr taɪm/' },
+        { en: 'If I were you, I would take the job.', pt: 'Se eu fosse você, eu aceitaria o emprego.', phon: 'If ai uêr iu, ai uud teik dâ djób', ipa: '/ɪf aɪ wɜːr juː/' },
+        { en: 'If I had known, I would have told you.', pt: 'Se eu soubesse (tivesse sabido), teria te contado.', phon: 'If ai réd nôun, ai uud rév tôuld iu', ipa: '/ɪf aɪ hæd noʊn/' }
+      ],
+      miniQuiz: [
+        { q: 'Complete: "If I ____ you, I would accept the offer."', opts: ['am', 'were', 'will be', 'have'], ans: 1, exp: 'Na 2ª condicional (hipótese), usamos "If I were you...".' }
+      ]
+    },
+    {
+      id: 'l4_3', stage: 'b2', level: 'B2',
+      title: 'Inglês no Trabalho, Reuniões e E-mails',
+      subtitle: 'Frases profissionais para se comunicar com segurança na carreira.',
+      teacherNote: 'No ambiente corporativo, clareza e cordialidade valem mais do que palavras difíceis. Essas frases funcionam tanto em reuniões por vídeo quanto em e-mails.',
+      tip: 'Evite "Send me the file" (muito seco). Prefira "Could you please send me the file?" ou "Please find the report attached".',
+      items: [
+        { en: "Let's schedule a quick call to align on this.", pt: 'Vamos agendar uma ligação rápida para alinhar isso.', phon: 'Léts skédjul a kuik kól tu aláin ón dhis', ipa: '/ˈskɛdʒuːl ə kwɪk kɔːl/' },
+        { en: "Could you walk me through the next steps?", pt: 'Você poderia me explicar os próximos passos?', phon: 'Cud iu uók mi thru dâ nékst stéps?', ipa: '/wɔːk miː θruː/' },
+        { en: "I'll get back to you by the end of the day.", pt: 'Eu te retorno até o final do dia.', phon: 'Ail gét bék tu iu bai dâ end óv dâ dei', ipa: '/ɡɛt bæk tuː juː/' },
+        { en: 'Just following up on my previous email.', pt: 'Apenas dando retorno ao meu e-mail anterior.', phon: 'Djâst fólouin âp ón mai prívias ímeil', ipa: '/ˈfɑːloʊɪŋ ʌp ɒn/' },
+        { en: 'Thank you for your time and support.', pt: 'Obrigado pelo seu tempo e apoio.', phon: 'Thénk iu fór iór taim end supórt', ipa: '/θæŋk juː fɔːr jɔːr taɪm/' }
+      ],
+      miniQuiz: [
+        { q: 'O que significa "I\'ll get back to you"?', opts: ['Vou voltar para casa', 'Vou te dar um retorno', 'Vou atrás de você', 'Vou cancelar'], ans: 1, exp: '"Get back to someone" no trabalho significa retornar o contato com uma resposta.' }
+      ]
+    },
+    {
+      id: 'l5_1', stage: 'c1', level: 'C1',
+      title: 'Expressões Idiomáticas Nativas (Idioms)',
+      subtitle: 'Entenda o que os nativos realmente querem dizer em filmes, séries e conversas.',
+      teacherNote: 'Expressões idiomáticas não podem ser traduzidas ao pé da letra. Conhecê-las destrava sua compreensão de séries, podcasts e reuniões internacionais.',
+      tip: 'Use 1 ou 2 idioms quando o contexto encaixar naturalmente — isso demonstra domínio avançado sem parecer forçado.',
+      items: [
+        { en: "It's a piece of cake!", pt: 'É moleza / Muito fácil!', phon: 'Its a pis óv keik!', ipa: '/piːs ʌv keɪk/' },
+        { en: "Let's make sure we're on the same page.", pt: 'Vamos garantir que estamos alinhados.', phon: 'Léts meik shur uír ón dâ seim peidj', ipa: '/ɒn ðə seɪm peɪdʒ/' },
+        { en: 'You hit the nail on the head.', pt: 'Você acertou em cheio / na mosca.', phon: 'Iu rit dâ neil ón dâ réd', ipa: '/hɪt ðə neɪl ɒn ðə hɛd/' },
+        { en: 'I only go there once in a blue moon.', pt: 'Eu só vou lá muito raramente.', phon: 'Ai ôunli gôu dhér uâns in a blu mun', ipa: '/wʌns ɪn ə bluː muːn/' },
+        { en: "Let's call it a day.", pt: 'Vamos encerrar por hoje.', phon: 'Léts kól it a dei', ipa: '/kɔːl ɪt ə deɪ/' }
+      ],
+      miniQuiz: [
+        { q: 'Quando alguém diz "Let\'s call it a day" no trabalho, o que quer dizer?', opts: ['Vamos marcar outro dia', 'Vamos encerrar o expediente por hoje', 'Vamos ligar para o chefe', 'O dia está bonito'], ans: 1, exp: '"Call it a day" significa encerrar as atividades do dia.' }
+      ]
+    },
+    {
+      id: 'l5_2', stage: 'c1', level: 'C1',
+      title: 'Connected Speech: Como Nativos Falam Rápido',
+      subtitle: 'O segredo para entender filmes sem legenda e conversas em velocidade real.',
+      teacherNote: 'Muitos alunos leem bem, mas travam ao ouvir nativos. O motivo? Na fala natural, as palavras se conectam e se encurtam: "want to" vira "wanna", "going to" vira "gonna", "what are you" vira "whatcha".',
+      tip: 'Use essas reduções ao FALAR de forma informal e para ENTENDER quem fala rápido — mas na escrita formal (e-mails, provas), escreva sempre completo ("want to", "going to").',
+      items: [
+        { en: "I wanna learn fast. (want to)", pt: 'Eu quero aprender rápido.', phon: 'Ai uána lârn fést', ipa: '/aɪ ˈwɑːnə lɜːrn fæst/' },
+        { en: "It's gonna be awesome! (going to)", pt: 'Vai ser incrível!', phon: 'Its gâna bi óssam!', ipa: '/ɪts ˈɡʌnə biː ˈɔːsəm/' },
+        { en: "I gotta go now. (got to)", pt: 'Eu tenho que ir agora.', phon: 'Ai gára gôu náu', ipa: '/aɪ ˈɡɑːtə ɡoʊ naʊ/' },
+        { en: "Kind of tired → Kinda tired.", pt: 'Meio cansado.', phon: 'Káinda táierd', ipa: '/ˈkaɪndə ˈtaɪərd/' },
+        { en: "Did you eat yet? → Didja eat yet?", pt: 'Você já comeu?', phon: 'Dídja it iét?', ipa: '/ˈdɪdʒə iːt jɛt/' }
+      ],
+      miniQuiz: [
+        { q: '"I gotta go" é a forma rápida falada de qual expressão?', opts: ['I go to', 'I have got to go', 'I going to go', 'I want to go'], ans: 1, exp: '"Gotta" é a contração falada de "(have) got to", que significa "ter que".' }
+      ]
+    },
+    {
+      id: 'l6_1', stage: 'c2', level: 'C2',
+      title: 'Maestria: Inversão, Nuances e Argumentação',
+      subtitle: 'Estruturas sofisticadas para debates, apresentações executivas e fluência plena.',
+      teacherNote: 'No nível C2, você domina não só a correção, mas o impacto e o estilo. A inversão enfática ("Not only did we...", "Rarely have I seen...") e conectores precisos elevam sua fala e escrita ao padrão de um comunicador proficiente.',
+      tip: 'Observe que na inversão negativa ("Never have I...", "Not only did he..."), o auxiliar vem ANTES do sujeito, exatamente como numa pergunta — mas a frase é afirmativa e enfática!',
+      items: [
+        { en: 'Not only did we meet the deadline, but we also exceeded expectations.', pt: 'Não apenas cumprimos o prazo, como também superamos as expectativas.', phon: 'Nót ôunli did ui mit dâ dédlain...', ipa: '/nɑːt ˈoʊnli dɪd wiː miːt/' },
+        { en: 'Had I known about the delay, I would have adjusted the schedule.', pt: 'Tivesse eu sabido do atraso, teria ajustado o cronograma.', phon: 'Réd ai nôun abáut dâ dilêi...', ipa: '/hæd aɪ noʊn/' },
+        { en: 'Rarely have I encountered such a compelling argument.', pt: 'Raramente encontrei um argumento tão convincente.', phon: 'Rérli rév ai enkáunterd sâtch a compélin árguiment', ipa: '/ˈrɛrli hæv aɪ/' },
+        { en: 'It is imperative that every team member be informed promptly.', pt: 'É imprescindível que cada membro da equipe seja informado prontamente.', phon: 'It iz impérativ dhét évri tim mémber bi infórmd prômptli', ipa: '/ɪmˈpɛrətɪv/' },
+        { en: 'Notwithstanding the initial setbacks, the project proved viable.', pt: 'Não obstante os contratempos iniciais, o projeto provou-se viável.', phon: 'Nót-uíth-sténdin dâ iníshal sétbéks...', ipa: '/ˌnɑːtwɪθˈstændɪŋ/' }
+      ],
+      miniQuiz: [
+        { q: 'Qual estrutura demonstra inversão enfática correta em nível C2?', opts: ['Never I have seen this.', 'Never have I seen this.', 'Never did I saw this.', 'Never seen I have this.'], ans: 1, exp: 'Após advérbios negativos no início da frase ("Never", "Rarely", "Not only"), invertemos auxiliar + sujeito: "Never have I seen this."' }
+      ]
+    }
+  ];
+
+  // ==================== DAILY USE PHRASES & CORE WORDS ====================
+  const DAILY_CATEGORIES = [
+    { id: 'all', label: 'Todas' },
+    { id: 'cumprimentos', label: 'Cumprimentos & Educação' },
+    { id: 'sobrevivencia', label: 'Sobrevivência & Ajuda' },
+    { id: 'comida', label: 'Restaurante & Compras' },
+    { id: 'rotina', label: 'Casa, Rotina & Sentimentos' },
+    { id: 'trabalho', label: 'Trabalho & Estudo' },
+    { id: 'viagem', label: 'Viagem & Rua' },
+    { id: 'coringa', label: 'Palavras Coringa (Top Essenciais)' }
+  ];
+
+  const DAILY_PHRASES = [
+    // Cumprimentos & Educação
+    { id: 'd1', cat: 'cumprimentos', basic: true, en: 'Excuse me!', pt: 'Com licença!', phon: 'Ekskiúz mi!', tip: 'Use para passar por alguém, chamar um garçom ou iniciar uma pergunta.' },
+    { id: 'd2', cat: 'cumprimentos', basic: true, en: 'Thank you so much!', pt: 'Muito obrigado(a)!', phon: 'Thénk iu sôu mâtch!', tip: 'Mais caloroso do que apenas "Thanks".' },
+    { id: 'd3', cat: 'cumprimentos', basic: true, en: "You're welcome!", pt: 'De nada!', phon: 'Iór uélkam!', tip: 'Resposta padrão para "Thank you". Também pode dizer "No problem!".' },
+    { id: 'd4', cat: 'cumprimentos', basic: true, en: "I'm sorry, my mistake.", pt: 'Desculpe, erro meu.', phon: 'Aim sóri, mai mistêik', tip: 'Excelente para se desculpar de forma educada e natural.' },
+    { id: 'd5', cat: 'cumprimentos', basic: true, en: 'No worries! / No problem!', pt: 'Sem problemas! / Fica tranquilo!', phon: 'Nou uôris! / Nou próblem!', tip: 'Muito usado no dia a dia para tranquilizar alguém.' },
+    { id: 'd6', cat: 'cumprimentos', basic: true, en: 'Have a great weekend!', pt: 'Tenha um ótimo fim de semana!', phon: 'Rév a greit uíkend!', tip: 'Perfeito para se despedir na sexta-feira.' },
+    // Sobrevivência & Ajuda
+    { id: 'd7', cat: 'sobrevivencia', basic: true, en: "I'm still learning English.", pt: 'Eu ainda estou aprendendo inglês.', phon: 'Aim stil lârn-in ínglish', tip: 'Frase mágica: faz as pessoas falarem mais devagar e com paciência!' },
+    { id: 'd8', cat: 'sobrevivencia', basic: true, en: 'Could you repeat that, please?', pt: 'Você poderia repetir isso, por favor?', phon: 'Cud iu ripít dhét, pliz?', tip: 'Use sempre que não entender o que alguém falou.' },
+    { id: 'd9', cat: 'sobrevivencia', basic: true, en: 'What does this word mean?', pt: 'O que significa esta palavra?', phon: 'Uót dâz dhis uôrd min?', tip: 'Ótima para aprender vocabulário novo em conversas reais.' },
+    { id: 'd10', cat: 'sobrevivencia', basic: true, en: 'How do you say this in English?', pt: 'Como se diz isso em inglês?', phon: 'Háu du iu sei dhis in ínglish?', tip: 'Indispensável para perguntar o nome de qualquer objeto.' },
+    { id: 'd11', cat: 'sobrevivencia', basic: true, en: 'Can you help me, please?', pt: 'Você pode me ajudar, por favor?', phon: 'Kén iu rélp mi, pliz?', tip: 'Funciona em lojas, aeroportos, trabalho e na rua.' },
+    { id: 'd12', cat: 'sobrevivencia', basic: true, en: "I don't know yet.", pt: 'Eu ainda não sei.', phon: 'Ai dôunt nôu iét', tip: 'Forma natural de dizer que ainda não tem a resposta.' },
+    // Restaurante & Compras
+    { id: 'd13', cat: 'comida', basic: true, en: 'How much is this?', pt: 'Quanto custa isso?', phon: 'Háu mâtch iz dhis?', tip: 'A frase número 1 para qualquer compra.' },
+    { id: 'd14', cat: 'comida', basic: true, en: 'Can I have the bill, please?', pt: 'Pode trazer a conta, por favor?', phon: 'Kén ai rév dâ bil, pliz?', tip: 'Nos EUA também usam muito "Can I get the check, please?".' },
+    { id: 'd15', cat: 'comida', basic: true, en: "I'd like a bottle of water, please.", pt: 'Eu gostaria de uma garrafa de água, por favor.', phon: 'Aid laik a bórol óv uóter, pliz', tip: 'Troque "a bottle of water" por qualquer item do cardápio.' },
+    { id: 'd16', cat: 'comida', basic: false, en: "I'm just looking, thank you.", pt: 'Estou só dando uma olhada, obrigado.', phon: 'Aim djâst lúkin, thénk iu', tip: 'Quando o vendedor perguntar se você precisa de ajuda.' },
+    { id: 'd17', cat: 'comida', basic: false, en: 'Do you accept credit cards?', pt: 'Vocês aceitam cartão de crédito?', phon: 'Du iu aksépt krédit kárds?', tip: 'Útil em cafés, táxis e pequenas lojas.' },
+    { id: 'd18', cat: 'comida', basic: false, en: 'Can I have this to go?', pt: 'Pode colocar isso para viagem?', phon: 'Kén ai rév dhis tu gôu?', tip: '"To go" = para viagem; "For here" = para comer aqui.' },
+    // Casa, Rotina & Sentimentos
+    { id: 'd19', cat: 'rotina', basic: true, en: "I'm hungry / I'm thirsty.", pt: 'Estou com fome / Estou com sede.', phon: 'Aim rângri / Aim thârsti', tip: 'Em inglês usamos "I am" (estou) com fome e sede.' },
+    { id: 'd20', cat: 'rotina', basic: true, en: 'What time is it?', pt: 'Que horas são?', phon: 'Uót taim iz it?', tip: 'Pergunta básica de todo dia.' },
+    { id: 'd21', cat: 'rotina', basic: true, en: 'Let me check.', pt: 'Deixa eu conferir / ver.', phon: 'Lét mi tchék', tip: 'Super usada para ganhar uns segundos antes de responder.' },
+    { id: 'd22', cat: 'rotina', basic: false, en: 'That makes total sense!', pt: 'Isso faz total sentido!', phon: 'Dhét meiks tôutal séns!', tip: 'Ótima reação quando você entende uma explicação.' },
+    { id: 'd23', cat: 'rotina', basic: false, en: "I'm running late.", pt: 'Estou atrasado(a).', phon: 'Aim rânin leit', tip: 'Muito mais natural do que só "I am late" quando está a caminho.' },
+    { id: 'd24', cat: 'rotina', basic: false, en: 'Take your time!', pt: 'Pode ir com calma / Sem pressa!', phon: 'Teik iór taim!', tip: 'Expressão super simpática e comum.' },
+    // Trabalho & Estudo
+    { id: 'd25', cat: 'trabalho', basic: false, en: 'Can you hear me clearly?', pt: 'Você consegue me ouvir bem?', phon: 'Kén iu ríer mi klírli?', tip: 'Essencial no começo de reuniões online.' },
+    { id: 'd26', cat: 'trabalho', basic: false, en: 'Let me share my screen.', pt: 'Deixe-me compartilhar minha tela.', phon: 'Lét mi shér mai skrin', tip: 'Frase padrão em videochamadas de trabalho ou aula.' },
+    { id: 'd27', cat: 'trabalho', basic: false, en: 'Sounds good to me!', pt: 'Por mim está ótimo / Combinado!', phon: 'Sáunds gud tu mi!', tip: 'Forma super natural de concordar com um plano ou horário.' },
+    { id: 'd28', cat: 'trabalho', basic: false, en: 'Keep up the good work!', pt: 'Continue com o bom trabalho!', phon: 'Kip âp dâ gud uôrk!', tip: 'Elogio clássico em equipes e estudos.' },
+    // Viagem & Rua
+    { id: 'd29', cat: 'viagem', basic: true, en: 'Where is the nearest subway station?', pt: 'Onde fica a estação de metrô mais próxima?', phon: 'Uér iz dâ nírest sâb-uei stêishan?', tip: 'Troque "subway station" por "pharmacy", "hotel" ou "bank".' },
+    { id: 'd30', cat: 'viagem', basic: true, en: 'I have a reservation under my name.', pt: 'Eu tenho uma reserva no meu nome.', phon: 'Ai rév a rézer-vêishan ânder mai neim', tip: 'Use no check-in de hotéis e restaurantes.' },
+    { id: 'd31', cat: 'viagem', basic: false, en: 'How long does it take to get there?', pt: 'Quanto tempo leva para chegar lá?', phon: 'Háu lóng dâz it teik tu gét dhér?', tip: 'Pergunta essencial para deslocamentos.' },
+    // Palavras Coringa
+    { id: 'd32', cat: 'coringa', basic: true, en: 'Because / But / And / Or', pt: 'Porque / Mas / E / Ou', phon: 'Bicóz / Bât / End / Ór', tip: 'As 4 ligações mais usadas para montar frases completas.' },
+    { id: 'd33', cat: 'coringa', basic: true, en: 'Always / Sometimes / Never', pt: 'Sempre / Às vezes / Nunca', phon: 'Ól-ueis / Sâm-taims / Néver', tip: 'Palavras de frequência que entram em qualquer conversa.' },
+    { id: 'd34', cat: 'coringa', basic: true, en: 'Today / Tomorrow / Yesterday', pt: 'Hoje / Amanhã / Ontem', phon: 'Tudei / Tumórou / Iésterdei', tip: 'Os 3 marcos de tempo mais básicos.' },
+    { id: 'd35', cat: 'coringa', basic: true, en: 'Here / There / Everywhere', pt: 'Aqui / Lá / Em todo lugar', phon: 'Ríer / Dhér / Évri-uér', tip: 'Palavras rápidas para indicar lugar.' },
+    { id: 'd36', cat: 'coringa', basic: true, en: 'Want / Need / Like / Know / Think', pt: 'Querer / Precisar / Gostar / Saber / Achar-Pensar', phon: 'Uânt / Nid / Laik / Nôu / Think', tip: 'Os 5 verbos mais úteis para expressar qualquer vontade ou opinião.' }
+  ];
+
+  // ==================== PRONUNCIATION LAB DATA ====================
+  const SOUND_GUIDE = [
+    { symbol: 'TH (sem voz)', title: 'Língua entre os dentes + sopro', desc: 'Não é "T", nem "S", nem "F". Encoste a ponta da língua nos dentes de cima e sopre.', words: ['Think', 'Thank you', 'Three', 'Month'] },
+    { symbol: 'TH (com voz)', title: 'Língua entre os dentes + vibração', desc: 'Mesma posição da língua, mas vibrando a garganta (parece um "D" suave).', words: ['This', 'That', 'The', 'Mother'] },
+    { symbol: 'H inicial', title: 'Som de "RR" de "rato"', desc: 'Em inglês o H quase nunca é mudo (exceções: hour, honest). Sopre o ar!', words: ['House', 'Happy', 'Hotel', 'Help'] },
+    { symbol: 'R inglês', title: 'Língua enrolada para trás', desc: 'A língua não encosta no céu da boca. Lembra o "R" do interior de São Paulo.', words: ['Red', 'Right', 'Work', 'Water'] },
+    { symbol: 'I curto vs I longo', title: 'Diferença crucial de significado', desc: 'O "i" curto (sit, live) é relaxado; o longo (seat, leave) sorri e estica o som.', words: ['Live', 'Leave', 'Ship', 'Sheep'] },
+    { symbol: 'ED no passado', title: 'Nunca leia "éd" no final!', desc: 'Worked soa "uôrkt", Played soa "pleid". Só vira "id" após T ou D (wanted).', words: ['Worked', 'Played', 'Watched', 'Wanted'] }
+  ];
+
+  const SPEAK_CHALLENGES = [
+    { en: 'Good morning, how are you today?', pt: 'Bom dia, como você está hoje?', phon: 'Gud mórnin, háu ár iu tudei?' },
+    { en: 'I am learning English every day', pt: 'Eu estou aprendendo inglês todos os dias', phon: 'Ai ém lârn-in ínglish évri dei' },
+    { en: 'Could you please speak a little slower?', pt: 'Você poderia falar um pouco mais devagar?', phon: 'Cud iu pliz spik a lírol slôuer?' },
+    { en: 'I would like a cup of coffee please', pt: 'Eu gostaria de uma xícara de café, por favor', phon: 'Ai uud laik a câp óv cófi pliz' },
+    { en: 'Thank you so much for your help', pt: 'Muito obrigado pela sua ajuda', phon: 'Thénk iu sôu mâtch fór iór rélp' },
+    { en: 'Where is the nearest subway station?', pt: 'Onde fica a estação de metrô mais próxima?', phon: 'Uér iz dâ nírest sâb-uei stêishan?' }
+  ];
+
+  // ==================== DIALOGUE SIMULATOR DATA ====================
+  const DIALOGUES = [
+    {
+      id: 'cafe',
+      title: '☕ No Café',
+      level: 'A1',
+      steps: [
+        {
+          botEn: 'Hi there! Welcome to Sunny Coffee. What can I get for you today?',
+          botPt: 'Olá! Bem-vindo ao Sunny Coffee. O que posso preparar para você hoje?',
+          options: [
+            { en: "Hi! I'd like a medium coffee, please.", pt: 'Oi! Eu gostaria de um café médio, por favor.', phon: 'Rái! Aid laik a mídi-am cófi, pliz.' },
+            { en: 'Hello! Can I have an iced tea and a sandwich?', pt: 'Olá! Pode me ver um chá gelado e um sanduíche?', phon: 'Relôu! Kén ai rév én aist ti end a sénd-uitch?' }
+          ]
+        },
+        {
+          botEn: 'Great choice! Is that for here or to go?',
+          botPt: 'Ótima escolha! É para comer aqui ou para viagem?',
+          options: [
+            { en: 'For here, please.', pt: 'Para aqui, por favor.', phon: 'Fór ríer, pliz.' },
+            { en: 'To go, please. I am in a hurry.', pt: 'Para viagem, por favor. Estou com pressa.', phon: 'Tu gôu, pliz. Ai ém in a râri.' }
+          ]
+        },
+        {
+          botEn: 'Perfect! That will be six dollars. Cash or card?',
+          botPt: 'Perfeito! Ficam seis dólares. Dinheiro ou cartão?',
+          options: [
+            { en: 'By card, please. Thank you!', pt: 'No cartão, por favor. Obrigado!', phon: 'Bai kárd, pliz. Thénk iu!' },
+            { en: 'Here is cash. Keep the change!', pt: 'Aqui está em dinheiro. Pode ficar com o troco!', phon: 'Ríer iz késh. Kip dâ tcheindj!' }
+          ]
+        },
+        {
+          botEn: 'All set! Your order will be ready in two minutes. Have a great day!',
+          botPt: 'Tudo certo! Seu pedido fica pronto em dois minutos. Tenha um ótimo dia!',
+          options: []
+        }
+      ]
+    },
+    {
+      id: 'intro',
+      title: '🤝 Conhecendo Alguém',
+      level: 'A1–A2',
+      steps: [
+        {
+          botEn: "Hello! I don't think we've met yet. I'm Alex. What's your name?",
+          botPt: 'Olá! Acho que ainda não nos conhecemos. Sou Alex. Qual é o seu nome?',
+          options: [
+            { en: "Nice to meet you, Alex! I'm from Brazil.", pt: 'Prazer em te conhecer, Alex! Eu sou do Brasil.', phon: 'Nais tu mit iu, Éleks! Aim from Brâzil.' },
+            { en: "Hi Alex! Good to meet you. I'm practicing my English.", pt: 'Oi Alex! Bom te conhecer. Estou praticando meu inglês.', phon: 'Rái Éleks! Gud tu mit iu. Aim préktisin mai ínglish.' }
+          ]
+        },
+        {
+          botEn: 'Awesome! Your English sounds very clear. What do you do for a living?',
+          botPt: 'Incrível! Seu inglês soa muito claro. Com o que você trabalha?',
+          options: [
+            { en: 'I work in technology and I love learning new things.', pt: 'Eu trabalho com tecnologia e adoro aprender coisas novas.', phon: 'Ai uôrk in teknólodji end ai lâv lârn-in niu things.' },
+            { en: "I'm a professional in my field and I study English every day.", pt: 'Sou profissional na minha área e estudo inglês todos os dias.', phon: 'Aim a proféshanal in mai fild end ai stâdi ínglish évri dei.' }
+          ]
+        },
+        {
+          botEn: 'That is really cool! Keep practicing and let us talk again soon!',
+          botPt: 'Que legal! Continue praticando e vamos conversar de novo em breve!',
+          options: []
+        }
+      ]
+    },
+    {
+      id: 'hotel',
+      title: '🏨 Hotel & Viagem',
+      level: 'A2',
+      steps: [
+        {
+          botEn: 'Good evening! Welcome to Central Hotel. How may I assist you?',
+          botPt: 'Boa noite! Bem-vindo ao Central Hotel. Como posso ajudar?',
+          options: [
+            { en: 'Good evening! I have a reservation under my name.', pt: 'Boa noite! Tenho uma reserva no meu nome.', phon: 'Gud ívnin! Ai rév a rézer-vêishan ânder mai neim.' },
+            { en: 'Hi! Do you have any available rooms for tonight?', pt: 'Oi! Vocês têm algum quarto disponível para hoje à noite?', phon: 'Rái! Du iu rév éni avêilabol rums fór tunait?' }
+          ]
+        },
+        {
+          botEn: 'Yes, I found it! Here is your room key. Breakfast is from 7 to 10 a.m.',
+          botPt: 'Sim, encontrei! Aqui está a chave do quarto. O café da manhã é das 7h às 10h.',
+          options: [
+            { en: 'Thank you! What is the Wi-Fi password?', pt: 'Obrigado! Qual é a senha do Wi-Fi?', phon: 'Thénk iu! Uót iz dâ uái-fái péss-uôrd?' },
+            { en: 'Great! Where is the elevator, please?', pt: 'Ótimo! Onde fica o elevador, por favor?', phon: 'Greit! Uér iz dâ éleveiter, pliz?' }
+          ]
+        },
+        {
+          botEn: 'Right around the corner, and the Wi-Fi info is on your key card. Enjoy your stay!',
+          botPt: 'Logo ali na esquina, e os dados do Wi-Fi estão no cartão-chave. Boa estadia!',
+          options: []
+        }
+      ]
+    },
+    {
+      id: 'work',
+      title: '💼 Reunião de Trabalho',
+      level: 'B1–B2',
+      steps: [
+        {
+          botEn: 'Hi everyone, thanks for joining! Can you hear me okay?',
+          botPt: 'Oi pessoal, obrigado por entrarem! Conseguem me ouvir bem?',
+          options: [
+            { en: 'Yes, loud and clear! Thanks for setting this up.', pt: 'Sim, alto e claro! Obrigado por organizar a reunião.', phon: 'Iés, láud end klír! Thénks fór sétin dhis âp.' },
+            { en: 'Yes, I can hear you well. Ready whenever you are.', pt: 'Sim, consigo te ouvir bem. Pronto quando você estiver.', phon: 'Iés, ai kén ríer iu uél. Rédi uénéver iu ár.' }
+          ]
+        },
+        {
+          botEn: 'Great! Could you give us a quick update on your part of the project?',
+          botPt: 'Ótimo! Você poderia nos dar uma atualização rápida da sua parte do projeto?',
+          options: [
+            { en: 'Sure! Everything is on track and I will send the report today.', pt: 'Claro! Está tudo dentro do prazo e vou enviar o relatório hoje.', phon: 'Shur! Évri-thin iz ón trék end ai uil send dâ ripórt tudei.' },
+            { en: 'We finished phase one, and we are aligning the next steps now.', pt: 'Terminamos a fase um e estamos alinhando os próximos passos agora.', phon: 'Ui fínisht feiz uân, end ui ár aláinin dâ nékst stéps náu.' }
+          ]
+        },
+        {
+          botEn: 'Sounds good to me! I appreciate the clear update. Talk soon!',
+          botPt: 'Por mim está ótimo! Agradeço a atualização clara. Falamos em breve!',
+          options: []
+        }
+      ]
+    }
+  ];
+
+  // ==================== GRAMMAR FAQ (PROFESSOR'S DESK) ====================
+  const GRAMMAR_FAQS = [
+    {
+      q: 'Quando usar DO e quando usar DOES?',
+      a: 'Ambos servem para fazer perguntas e negativas no presente. Use <strong>DO</strong> com <em>I, you, we, they</em> ("Do you speak English?"). Use <strong>DOES</strong> apenas com <em>he, she, it</em> ("Does she live here?").',
+      ex: 'Do you work here? / Does he like coffee?'
+    },
+    {
+      q: 'Qual a diferença entre IN, ON e AT?',
+      a: 'Pense numa pirâmide do maior para o mais específico:<br>• <strong>IN</strong> = meses, anos, cidades, dentro de algo (<em>in Brazil, in May, in the box</em>).<br>• <strong>ON</strong> = dias da semana, datas e superfícies (<em>on Monday, on the table</em>).<br>• <strong>AT</strong> = horas exatas e locais específicos (<em>at 8 a.m., at home, at work</em>).',
+      ex: 'I work at 8 a.m. on Monday in São Paulo.'
+    },
+    {
+      q: 'Make vs Do: ambos significam "fazer"?',
+      a: 'Sim! Use <strong>MAKE</strong> quando você cria ou produz algo (<em>make coffee, make a cake, make a decision, make money</em>). Use <strong>DO</strong> para tarefas, atividades e rotinas (<em>do homework, do the dishes, do exercise, do business</em>).',
+      ex: 'I will make coffee after I do my homework.'
+    },
+    {
+      q: 'Much vs Many: quando usar cada um?',
+      a: 'Use <strong>MANY</strong> para coisas que você consegue contar uma por uma (<em>many books, many friends</em>). Use <strong>MUCH</strong> para coisas incontáveis (<em>much water, much time, how much money</em>). Dica: "a lot of" funciona para OS DOIS!',
+      ex: 'How much time do we have? / How many people are coming?'
+    },
+    {
+      q: 'Falsos Cognatos (Palavras que enganam!)',
+      a: '• <strong>Pretend</strong> = fingir (não pretender).<br>• <strong>Push</strong> = empurrar (não puxar! Puxar é <em>Pull</em>).<br>• <strong>Actually</strong> = na verdade (não atualmente).<br>• <strong>Parents</strong> = pais (pai e mãe, não parentes).<br>• <strong>Lunch</strong> = almoço (não lanche).',
+      ex: 'Push the door to enter. / I had lunch with my parents.'
+    },
+    {
+      q: 'To vs For: qual é a regra prática?',
+      a: 'Use <strong>TO</strong> para direção/destino ("go to work") e antes de verbos ("I want to learn"). Use <strong>FOR</strong> para propósito, benefício de alguém ("this gift is for you") ou duração ("for two hours").',
+      ex: 'I bought this book for you to study.'
+    }
+  ];
+
+  // ==================== APP STATE ====================
+  const STORAGE_KEY = 'fluentpath_state_v1';
+  let state = {
+    view: 'trilha',
+    stageFilter: 'all',
+    activeLessonId: 'l0_1',
+    completedLessons: [],
+    xp: 0,
+    savedPhrases: [],
+    accent: 'en-US',
+    rate: 1.0,
+    dailyCategory: 'all',
+    dailySearch: '',
+    dailySavedOnly: false,
+    dialogueId: 'cafe',
+    dialogueStep: 0,
+    dialogueHistory: [],
+    dialogueShowPt: true,
+    labRate: 1.0,
+    speakIdx: 0,
+    fcDeck: 'all',
+    fcIndex: 0,
+    fcFlipped: false,
+    quizMode: 'mixed',
+    quizQuestions: [],
+    quizIndex: 0,
+    quizScore: 0,
+    quizAnswered: false
+  };
+
+  let autoplayActive = false;
+  let autoplayIndex = 0;
+  let autoplayList = [];
+  let recognition = null;
+  let isRecording = false;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state.completedLessons = Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [];
+        state.xp = typeof parsed.xp === 'number' ? parsed.xp : 0;
+        state.savedPhrases = Array.isArray(parsed.savedPhrases) ? parsed.savedPhrases : [];
+        state.accent = parsed.accent === 'en-GB' ? 'en-GB' : 'en-US';
+        state.rate = typeof parsed.rate === 'number' ? parsed.rate : 1.0;
+        if (parsed.activeLessonId && LESSONS.some(l => l.id === parsed.activeLessonId)) {
+          state.activeLessonId = parsed.activeLessonId;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        completedLessons: state.completedLessons,
+        xp: state.xp,
+        savedPhrases: state.savedPhrases,
+        accent: state.accent,
+        rate: state.rate,
+        activeLessonId: state.activeLessonId
+      }));
+    } catch (e) {}
+  }
+
+  // ==================== TOAST NOTIFICATIONS ====================
+  function showToast(msg, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    const colors = {
+      info: 'bg-slate-800 border-sky-500/40 text-slate-100',
+      success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+      warn: 'bg-amber-950/95 border-amber-500/50 text-amber-100'
+    };
+    el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(8px)';
+      setTimeout(() => el.remove(), 300);
+    }, 2800);
+  }
+
+  // ==================== WEB SPEECH API (PRONUNCIATION ENGINE) ====================
+  function speakText(text, customRate, onEndCallback) {
+    if (!('speechSynthesis' in window)) {
+      showToast('Seu navegador não suporta leitura de áudio integrada.', 'warn');
+      if (onEndCallback) onEndCallback();
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = state.accent;
+      utter.rate = typeof customRate === 'number' ? customRate : state.rate;
+
+      const voices = window.speechSynthesis.getVoices();
+      if (voices && voices.length) {
+        const preferred = voices.find(v => v.lang === state.accent && /google|natural|samantha|daniel|zira/i.test(v.name))
+          || voices.find(v => v.lang === state.accent)
+          || voices.find(v => v.lang && v.lang.startsWith('en'));
+        if (preferred) utter.voice = preferred;
+      }
+      if (onEndCallback) {
+        utter.onend = onEndCallback;
+        utter.onerror = onEndCallback;
+      }
+      window.speechSynthesis.speak(utter);
+    } catch (e) {
+      if (onEndCallback) onEndCallback();
+    }
+  }
+
+  function stopAudio() {
+    autoplayActive = false;
+    updateAutoplayBtn();
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  // ==================== HEADER & PROGRESS ====================
+  function updateProgressUI() {
+    const total = LESSONS.length;
+    const done = state.completedLessons.length;
+    const pct = Math.round((done / total) * 100);
+
+    document.getElementById('header-xp').textContent = `${state.xp} XP`;
+    document.getElementById('progress-percent').textContent = `${pct}%`;
+    document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+    document.getElementById('stat-lessons').textContent = `${done}/${total}`;
+    document.getElementById('stat-saved').textContent = String(state.savedPhrases.length);
+    document.getElementById('saved-filter-label').textContent = `Salvas (${state.savedPhrases.length})`;
+
+    let currentLevel = 'Zero';
+    if (done >= 17) currentLevel = 'C2';
+    else if (done >= 15) currentLevel = 'C1';
+    else if (done >= 12) currentLevel = 'B2';
+    else if (done >= 9) currentLevel = 'B1';
+    else if (done >= 6) currentLevel = 'A2';
+    else if (done >= 3) currentLevel = 'A1';
+    else if (done >= 1) currentLevel = 'Pré-A1';
+    document.getElementById('stat-level').textContent = currentLevel;
+
+    const nextLesson = LESSONS.find(l => !state.completedLessons.includes(l.id)) || LESSONS[0];
+    document.getElementById('cta-next-label').textContent = done === 0
+      ? 'Começar pelo Alfabeto (A–Z)'
+      : (done === total ? 'Revisar Trilha Completa' : `Continuar: ${nextLesson.title}`);
+
+    document.getElementById('accent-label').textContent = state.accent === 'en-US' ? '🇺🇸 EUA' : '🇬🇧 UK';
+    document.getElementById('speed-label').textContent = state.rate === 1.0 ? '1.0x' : '0.65x';
+  }
+
+  // ==================== NAVIGATION ====================
+  function switchView(viewName) {
+    stopAudio();
+    state.view = viewName;
+    document.querySelectorAll('.view-section').forEach(sec => {
+      sec.classList.toggle('hidden', sec.id !== `view-${viewName}`);
+    });
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      const active = btn.dataset.view === viewName;
+      btn.className = active
+        ? 'nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 bg-sky-500 text-slate-950 shadow-sm'
+        : 'nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800';
+    });
+    document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
+      const active = btn.dataset.view === viewName;
+      btn.className = active
+        ? 'nav-tab-mobile px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 justify-center bg-sky-500 text-slate-950'
+        : 'nav-tab-mobile px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 justify-center bg-slate-800/80 text-slate-300';
+    });
+    document.getElementById('mobile-nav').classList.add('hidden');
+
+    if (viewName === 'diaadia') renderDailyPhrases();
+    if (viewName === 'pronuncia') renderPronunciationLab();
+    if (viewName === 'professor') renderProfessorView();
+    if (viewName === 'pratica') { renderFlashcard(); if (!state.quizQuestions.length) initQuiz(); }
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // ==================== VIEW 1: TRILHA COMPLETA ====================
+  function renderStageFilters() {
+    const bar = document.getElementById('stage-filter-bar');
+    const pills = [{ id: 'all', label: 'Todos os Níveis (Pré-A1 → C2)' }].concat(
+      STAGES.map(s => ({ id: s.id, label: `${s.code} • ${s.name}` }))
+    );
+    bar.innerHTML = pills.map(p => {
+      const active = state.stageFilter === p.id;
+      return `<button type="button" data-stage-filter="${p.id}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+        active
+          ? 'bg-sky-500 text-slate-950 border-sky-400'
+          : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-600'
+      }">${p.label}</button>`;
+    }).join('');
+  }
+
+  function renderCurriculumList() {
+    const container = document.getElementById('curriculum-list');
+    const visibleStages = state.stageFilter === 'all' ? STAGES : STAGES.filter(s => s.id === state.stageFilter);
+
+    container.innerHTML = visibleStages.map(stage => {
+      const stageLessons = LESSONS.filter(l => l.stage === stage.id);
+      const completedCount = stageLessons.filter(l => state.completedLessons.includes(l.id)).length;
+      return `
+        <div class="glass rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-sky-500/15 text-sky-300 border border-sky-500/30">${stage.code}</span>
+              <span class="text-xs font-bold text-slate-200">${stage.name}</span>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-400">${completedCount}/${stageLessons.length}</span>
+          </div>
+          <div class="space-y-1.5">
+            ${stageLessons.map(lesson => {
+              const isActive = lesson.id === state.activeLessonId;
+              const isDone = state.completedLessons.includes(lesson.id);
+              return `
+                <button type="button" data-lesson-id="${lesson.id}" class="w-full text-left p-3 rounded-xl border transition flex items-start gap-2.5 ${
+                  isActive
+                    ? 'bg-sky-500/15 border-sky-400/70 text-white'
+                    : 'bg-slate-900/60 border-slate-800/80 text-slate-300 hover:border-slate-600 hover:bg-slate-800/60'
+                }">
+                  <div class="mt-0.5 shrink-0">
+                    ${isDone
+                      ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>'
+                      : `<i data-lucide="circle" class="w-4 h-4 ${isActive ? 'text-sky-400' : 'text-slate-600'}"></i>`
+                    }
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-bold leading-snug ${isActive ? 'text-white' : 'text-slate-200'}">${lesson.title}</div>
+                    <div class="text-[11px] text-slate-400 line-clamp-1 mt-0.5">${lesson.subtitle}</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function renderActiveLesson() {
+    const lesson = LESSONS.find(l => l.id === state.activeLessonId) || LESSONS[0];
+    const idx = LESSONS.findIndex(l => l.id === lesson.id);
+    const isDone = state.completedLessons.includes(lesson.id);
+    const nextLesson = LESSONS[idx + 1];
+    const box = document.getElementById('lesson-classroom');
+
+    let alphabetHtml = '';
+    if (lesson.isAlphabet) {
+      alphabetHtml = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider">Alfabeto Interativo (Clique para Ouvir)</h3>
+            <button type="button" id="play-abc-btn" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Ouvir A até Z
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+            ${ALPHABET_DATA.map(a => `
+              <button type="button" data-speak="${a.l}. ${a.ex}" class="p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-sky-400/60 text-left transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-2xl font-extrabold text-white group-hover:text-sky-400">${a.l}</span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">"${a.p}"</span>
+                </div>
+                <div class="mt-1.5 text-xs font-bold text-slate-200">${a.ex}</div>
+                <div class="text-[11px] text-slate-400">${a.pt}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    const itemsHtml = lesson.items.map((item, i) => `
+      <div class="p-4 rounded-xl bg-slate-900/85 border border-slate-800 hover:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="text-base font-bold text-white">${item.en}</div>
+          <div class="text-sm text-slate-300">${item.pt}</div>
+          <div class="flex flex-wrap items-center gap-2 pt-0.5">
+            <span class="text-xs font-mono text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded">Como ler: ${item.phon}</span>
+            <span class="text-[11px] font-mono text-slate-500">${item.ipa}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" data-speak="${escapeAttr(item.en)}" data-speak-rate="1.0"
+            class="px-3 py-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="volume-2" class="w-4 h-4"></i> Ouvir
+          </button>
+          <button type="button" data-speak="${escapeAttr(item.en)}" data-speak-rate="0.65"
+            class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold transition" title="Ouvir bem devagar">
+            🐢 Lento
+          </button>
+        </div>
+      </div>
+    `).join('');
+
+    const miniQuizHtml = lesson.miniQuiz.map((mq, qIdx) => `
+      <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5" data-mq-block="${qIdx}">
+        <div class="text-sm font-bold text-white">${qIdx + 1}. ${mq.q}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${mq.opts.map((opt, oIdx) => `
+            <button type="button" data-mq-q="${qIdx}" data-mq-opt="${oIdx}"
+              class="mq-opt-btn text-left px-3.5 py-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 transition">
+              ${opt}
+            </button>
+          `).join('')}
+        </div>
+        <div id="mq-exp-${qIdx}" class="hidden text-xs p-2.5 rounded-lg"></div>
+      </div>
+    `).join('');
+
+    box.innerHTML = `
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30">Nível ${lesson.level}</span>
+            <span class="text-xs text-slate-400">Lição ${idx + 1} de ${LESSONS.length}</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">${lesson.title}</h2>
+          <p class="text-sm text-slate-400 mt-0.5">${lesson.subtitle}</p>
+        </div>
+        <button type="button" id="toggle-complete-lesson-btn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition ${
+          isDone
+            ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30'
+            : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20'
+        }">
+          <i data-lucide="${isDone ? 'check-circle-2' : 'check'}" class="w-4 h-4"></i>
+          ${isDone ? 'Lição Concluída ✓' : 'Concluir Lição (+50 XP)'}
+        </button>
+      </div>
+
+      <!-- Teacher Explanation -->
+      <div class="rounded-xl bg-indigo-950/40 border border-indigo-500/30 p-4 space-y-2.5">
+        <div class="flex items-center gap-2 text-indigo-300 text-xs font-bold uppercase tracking-wider">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i> Explicação do Professor
+        </div>
+        <p class="text-sm text-slate-200 leading-relaxed">${lesson.teacherNote}</p>
+        <div class="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg p-3 flex items-start gap-2">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+          <span><strong>Dica de Ouro:</strong> ${lesson.tip}</span>
+        </div>
+      </div>
+
+      ${alphabetHtml}
+
+      <!-- Phrases & Pronunciation -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="headphones" class="w-4 h-4 text-sky-400"></i> Frases & Pronúncia da Lição
+        </h3>
+        <div class="space-y-2.5">${itemsHtml}</div>
+      </div>
+
+      <!-- Mini Exercise -->
+      <div class="space-y-3 pt-2 border-t border-slate-800">
+        <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="pencil-ruler" class="w-4 h-4 text-emerald-400"></i> Exercício Rápido de Fixação
+        </h3>
+        <div class="space-y-3">${miniQuizHtml}</div>
+      </div>
+
+      <!-- Next Lesson Footer -->
+      <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+        <button type="button" id="prev-lesson-btn" ${idx === 0 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-semibold text-white transition">
+          ← Lição Anterior
+        </button>
+        ${nextLesson ? `
+          <button type="button" id="next-lesson-btn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">
+            Próxima: ${nextLesson.title} →
+          </button>
+        ` : `<span class="text-xs font-bold text-emerald-400">Você chegou ao último nível (C2)! 🎉</span>`}
+      </div>
+    `;
+
+    // Bind dynamic lesson controls
+    const completeBtn = document.getElementById('toggle-complete-lesson-btn');
+    if (completeBtn) {
+      completeBtn.addEventListener('click', () => {
+        if (state.completedLessons.includes(lesson.id)) {
+          state.completedLessons = state.completedLessons.filter(id => id !== lesson.id);
+          state.xp = Math.max(0, state.xp - 50);
+          showToast('Lição desmarcada.', 'info');
+        } else {
+          state.completedLessons.push(lesson.id);
+          state.xp += 50;
+          showToast('Parabéns! +50 XP pela lição concluída!', 'success');
+        }
+        saveState();
+        updateProgressUI();
+        renderCurriculumList();
+        renderActiveLesson();
+      });
+    }
+
+    const playAbc = document.getElementById('play-abc-btn');
+    if (playAbc) {
+      playAbc.addEventListener('click', () => {
+        speakText(ALPHABET_DATA.map(a => a.l).join(', '), 0.78);
+      });
+    }
+
+    const prevBtn = document.getElementById('prev-lesson-btn');
+    if (prevBtn && idx > 0) {
+      prevBtn.addEventListener('click', () => selectLesson(LESSONS[idx - 1].id));
+    }
+    const nextBtn = document.getElementById('next-lesson-btn');
+    if (nextBtn && nextLesson) {
+      nextBtn.addEventListener('click', () => selectLesson(nextLesson.id));
+    }
+
+    // Mini quiz handlers
+    box.querySelectorAll('.mq-opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const qIdx = Number(btn.dataset.mqQ);
+        const oIdx = Number(btn.dataset.mqOpt);
+        const mq = lesson.miniQuiz[qIdx];
+        const expEl = document.getElementById(`mq-exp-${qIdx}`);
+        const siblingBtns = box.querySelectorAll(`[data-mq-q="${qIdx}"]`);
+        siblingBtns.forEach(b => {
+          b.classList.remove('border-emerald-500', 'bg-emerald-500/20', 'border-rose-500', 'bg-rose-500/20');
+        });
+        if (oIdx === mq.ans) {
+          btn.classList.add('border-emerald-500', 'bg-emerald-500/20');
+          expEl.className = 'text-xs p-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-200';
+          expEl.textContent = `✓ Correto! ${mq.exp}`;
+        } else {
+          btn.classList.add('border-rose-500', 'bg-rose-500/20');
+          expEl.className = 'text-xs p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-200';
+          expEl.textContent = `✗ Quase lá! ${mq.exp}`;
+        }
+      });
+    });
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function selectLesson(id) {
+    state.activeLessonId = id;
+    saveState();
+    renderCurriculumList();
+    renderActiveLesson();
+  }
+
+  // ==================== VIEW 2: DIA A DIA ====================
+  function getFilteredDailyPhrases() {
+    const q = state.dailySearch.trim().toLowerCase();
+    return DAILY_PHRASES.filter(item => {
+      if (state.dailySavedOnly && !state.savedPhrases.includes(item.id)) return false;
+      if (state.dailyCategory !== 'all' && item.cat !== state.dailyCategory) return false;
+      if (q && !item.en.toLowerCase().includes(q) && !item.pt.toLowerCase().includes(q) && !item.tip.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function renderDailyPhrases() {
+    const pillsEl = document.getElementById('daily-category-pills');
+    pillsEl.innerHTML = DAILY_CATEGORIES.map(c => {
+      const active = state.dailyCategory === c.id;
+      return `<button type="button" data-daily-cat="${c.id}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+        active ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-600'
+      }">${c.label}</button>`;
+    }).join('');
+
+    const list = getFilteredDailyPhrases();
+    const grid = document.getElementById('daily-phrases-grid');
+
+    if (!list.length) {
+      grid.innerHTML = `
+        <div class="col-span-full glass rounded-2xl p-8 text-center space-y-2">
+          <p class="text-slate-300 font-semibold">Nenhuma frase encontrada com esses filtros.</p>
+          <p class="text-xs text-slate-400">Limpe a busca ou desative o filtro "Salvas" para ver todas as frases do dia a dia.</p>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = list.map(item => {
+      const isSaved = state.savedPhrases.includes(item.id);
+      const catObj = DAILY_CATEGORIES.find(c => c.id === item.cat);
+      return `
+        <div class="glass glass-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300 bg-sky-500/15 px-2 py-0.5 rounded">${catObj ? catObj.label : item.cat}</span>
+              <button type="button" data-save-phrase="${item.id}" class="p-1.5 rounded-lg hover:bg-slate-800 transition ${isSaved ? 'text-amber-400' : 'text-slate-500 hover:text-slate-300'}" title="${isSaved ? 'Remover das salvas' : 'Salvar para revisar'}">
+                <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-amber-400' : ''}"></i>
+              </button>
+            </div>
+            <div class="text-lg font-extrabold text-white leading-snug">${item.en}</div>
+            <div class="text-sm font-medium text-slate-200">${item.pt}</div>
+            <div class="text-xs font-mono text-emerald-300 bg-emerald-500/10 inline-block px-2 py-0.5 rounded">Pronúncia: ${item.phon}</div>
+            <p class="text-xs text-slate-400 pt-1">${item.tip}</p>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+            <button type="button" data-speak="${escapeAttr(item.en)}" data-speak-rate="1.0"
+              class="flex-1 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="volume-2" class="w-4 h-4"></i> Ouvir Normal
+            </button>
+            <button type="button" data-speak="${escapeAttr(item.en)}" data-speak-rate="0.65"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+              🐢 Devagar
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function updateAutoplayBtn() {
+    const label = document.getElementById('play-all-label');
+    if (label) {
+      label.textContent = autoplayActive ? 'Parar Reprodução' : 'Ouvir Lista (Modo Áudio)';
+    }
+  }
+
+  function runAutoplayNext() {
+    if (!autoplayActive || autoplayIndex >= autoplayList.length) {
+      autoplayActive = false;
+      updateAutoplayBtn();
+      return;
+    }
+    const item = autoplayList[autoplayIndex++];
+    speakText(item.en, state.rate, () => {
+      if (autoplayActive) setTimeout(runAutoplayNext, 700);
+    });
+  }
+
+  // ==================== VIEW 3: PRONUNCIATION LAB ====================
+  function renderPronunciationLab() {
+    const quickEl = document.getElementById('lab-quick-phrases');
+    const samples = [
+      'Nice to meet you!',
+      'How much does this cost?',
+      'Could you please repeat that?',
+      'I am learning English step by step.',
+      'Let me check and get back to you.'
+    ];
+    quickEl.innerHTML = samples.map(s => `
+      <button type="button" data-lab-sample="${escapeAttr(s)}" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 transition">${s}</button>
+    `).join('');
+
+    const challenge = SPEAK_CHALLENGES[state.speakIdx % SPEAK_CHALLENGES.length];
+    document.getElementById('speak-target-en').textContent = challenge.en;
+    document.getElementById('speak-target-pt').textContent = challenge.pt;
+    document.getElementById('speak-target-phon').textContent = `Como ler: ${challenge.phon}`;
+
+    const soundGrid = document.getElementById('sound-guide-grid');
+    soundGrid.innerHTML = SOUND_GUIDE.map(sg => `
+      <div class="p-4 rounded-xl bg-slate-900/85 border border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${sg.symbol}</span>
+        </div>
+        <div class="text-sm font-bold text-white">${sg.title}</div>
+        <p class="text-xs text-slate-400 leading-relaxed">${sg.desc}</p>
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          ${sg.words.map(w => `
+            <button type="button" data-speak="${escapeAttr(w)}" data-speak-rate="0.75"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400 text-xs font-semibold text-sky-300 flex items-center gap-1 transition">
+              <i data-lucide="volume-2" class="w-3 h-3"></i> ${w}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function startSpeechCheck() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const fb = document.getElementById('speak-feedback-box');
+    const btnText = document.getElementById('record-btn-text');
+
+    if (!SpeechRec) {
+      fb.classList.remove('hidden');
+      fb.innerHTML = '<p class="text-amber-300 text-xs">O reconhecimento de voz não está disponível neste navegador (use Chrome ou Edge). Você ainda pode ouvir o modelo e repetir em voz alta!</p>';
+      return;
+    }
+
+    if (isRecording && recognition) {
+      recognition.stop();
+      return;
+    }
+
+    const challenge = SPEAK_CHALLENGES[state.speakIdx % SPEAK_CHALLENGES.length];
+    recognition = new SpeechRec();
+    recognition.lang = state.accent;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    isRecording = true;
+    btnText.textContent = 'Ouvindo...';
+    document.getElementById('speak-record-btn').classList.add('speaking-pulse');
+
+    recognition.onresult = (event) => {
+      const spoken = (event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '').trim();
+      const targetWords = challenge.en.toLowerCase().replace(/[^a-z\s']/g, '').split(/\s+/);
+      const spokenWords = spoken.toLowerCase().replace(/[^a-z\s']/g, '').split(/\s+/);
+      let hits = 0;
+      const rendered = targetWords.map(w => {
+        const ok = spokenWords.includes(w);
+        if (ok) hits++;
+        return `<span class="px-1.5 py-0.5 rounded ${ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${w}</span>`;
+      }).join(' ');
+      const pct = Math.round((hits / Math.max(1, targetWords.length)) * 100);
+      fb.classList.remove('hidden');
+      fb.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-300">Você disse: "${escapeHtml(spoken)}"</span>
+          <span class="text-xs font-extrabold ${pct >= 70 ? 'text-emerald-400' : 'text-amber-400'}">${pct}% de acerto</span>
+        </div>
+        <div class="flex flex-wrap gap-1 pt-1">${rendered}</div>
+      `;
+      if (pct >= 75) {
+        state.xp += 15;
+        saveState();
+        updateProgressUI();
+        showToast('Excelente pronúncia! +15 XP', 'success');
+      }
+    };
+
+    recognition.onerror = () => {
+      fb.classList.remove('hidden');
+      fb.innerHTML = '<p class="text-xs text-amber-300">Não consegui captar o microfone. Verifique a permissão de áudio do navegador e tente novamente.</p>';
+    };
+
+    recognition.onend = () => {
+      isRecording = false;
+      btnText.textContent = 'Falar Agora';
+      document.getElementById('speak-record-btn').classList.remove('speaking-pulse');
+    };
+
+    try { recognition.start(); } catch (e) { isRecording = false; }
+  }
+
+  // ==================== VIEW 4: PROFESSOR & DIALOGUES ====================
+  function initDialogue(id) {
+    state.dialogueId = id;
+    state.dialogueStep = 0;
+    const dlg = DIALOGUES.find(d => d.id === id) || DIALOGUES[0];
+    state.dialogueHistory = [{ role: 'bot', en: dlg.steps[0].botEn, pt: dlg.steps[0].botPt }];
+    renderDialogueUI();
+  }
+
+  function renderDialogueUI() {
+    const tabsEl = document.getElementById('dialogue-scenario-tabs');
+    tabsEl.innerHTML = DIALOGUES.map(d => {
+      const active = d.id === state.dialogueId;
+      return `<button type="button" data-dlg-id="${d.id}" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+        active ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600'
+      }">${d.title} (${d.level})</button>`;
+    }).join('');
+
+    const chatBox = document.getElementById('dialogue-chat-box');
+    chatBox.innerHTML = state.dialogueHistory.map(m => {
+      const isBot = m.role === 'bot';
+      return `
+        <div class="flex ${isBot ? 'justify-start' : 'justify-end'}">
+          <div class="max-w-[88%] rounded-2xl px-4 py-3 space-y-1 ${
+            isBot ? 'bg-slate-800/95 border border-slate-700 text-white' : 'bg-sky-500/20 border border-sky-500/40 text-sky-100'
+          }">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[10px] font-bold uppercase tracking-wider ${isBot ? 'text-sky-400' : 'text-emerald-300'}">${isBot ? 'Professor' : 'Você'}</span>
+              <button type="button" data-speak="${escapeAttr(m.en)}" class="text-slate-300 hover:text-sky-400 transition" title="Ouvir fala">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="text-sm font-semibold">${m.en}</div>
+            ${state.dialogueShowPt ? `<div class="text-xs text-slate-400">${m.pt}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    const dlg = DIALOGUES.find(d => d.id === state.dialogueId) || DIALOGUES[0];
+    const currentStep = dlg.steps[state.dialogueStep];
+    const choicesEl = document.getElementById('dialogue-choices');
+
+    if (currentStep && currentStep.options.length > 0) {
+      choicesEl.innerHTML = `
+        <div class="text-xs font-semibold text-slate-400">Escolha sua resposta em inglês:</div>
+        <div class="grid grid-cols-1 gap-2">
+          ${currentStep.options.map((opt, idx) => `
+            <button type="button" data-dlg-opt="${idx}" class="text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-sky-400 transition space-y-0.5">
+              <div class="text-sm font-bold text-white">${opt.en}</div>
+              ${state.dialogueShowPt ? `<div class="text-xs text-slate-400">${opt.pt}</div>` : ''}
+              <div class="text-[11px] font-mono text-emerald-300">Pronúncia: ${opt.phon}</div>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      choicesEl.innerHTML = `
+        <div class="p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-emerald-300">Diálogo concluído! Mandou bem! 🎉</div>
+            <div class="text-xs text-slate-300">Escolha outro cenário acima ou pratique de novo sem tradução.</div>
+          </div>
+          <button type="button" id="dlg-done-restart" class="px-3.5 py-2 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold shrink-0">Repetir</button>
+        </div>
+      `;
+      const rBtn = document.getElementById('dlg-done-restart');
+      if (rBtn) rBtn.addEventListener('click', () => initDialogue(state.dialogueId));
+    }
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function renderProfessorView() {
+    if (!state.dialogueHistory.length) initDialogue(state.dialogueId);
+    else renderDialogueUI();
+
+    const faqEl = document.getElementById('grammar-faq-list');
+    faqEl.innerHTML = GRAMMAR_FAQS.map((f, i) => `
+      <details class="group rounded-xl bg-slate-900/85 border border-slate-800 open:border-sky-500/40 transition" ${i === 0 ? 'open' : ''}>
+        <summary class="cursor-pointer list-none p-3.5 flex items-center justify-between gap-2 text-sm font-bold text-white">
+          <span>${f.q}</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform shrink-0"></i>
+        </summary>
+        <div class="px-3.5 pb-3.5 space-y-2 border-t border-slate-800/80 pt-2.5">
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${f.a}</p>
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
+            <span class="text-xs font-semibold text-sky-300">${f.ex}</span>
+            <button type="button" data-speak="${escapeAttr(f.ex)}" class="px-2 py-1 rounded bg-sky-500/20 text-sky-300 text-xs font-bold shrink-0">Ouvir</button>
+          </div>
+        </div>
+      </details>
+    `).join('');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // ==================== VIEW 5: FLASHCARDS & QUIZ ====================
+  function getFlashcardPool() {
+    if (state.fcDeck === 'basico') return DAILY_PHRASES.filter(p => p.basic);
+    if (state.fcDeck === 'saved') {
+      const saved = DAILY_PHRASES.filter(p => state.savedPhrases.includes(p.id));
+      return saved.length ? saved : DAILY_PHRASES.slice(0, 8);
+    }
+    return DAILY_PHRASES;
+  }
+
+  function renderFlashcard() {
+    const pool = getFlashcardPool();
+    state.fcIndex = ((state.fcIndex % pool.length) + pool.length) % pool.length;
+    const card = pool[state.fcIndex];
+    const catObj = DAILY_CATEGORIES.find(c => c.id === card.cat);
+
+    document.getElementById('fc-category').textContent = catObj ? catObj.label : card.cat;
+    document.getElementById('fc-en').textContent = card.en;
+    document.getElementById('fc-phon').textContent = card.phon;
+    document.getElementById('fc-pt').textContent = card.pt;
+    document.getElementById('fc-tip').textContent = card.tip;
+    document.getElementById('fc-counter').textContent = `${state.fcIndex + 1} / ${pool.length}`;
+    document.getElementById('flashcard-inner').classList.toggle('is-flipped', state.fcFlipped);
+  }
+
+  function initQuiz() {
+    const shuffled = [...DAILY_PHRASES].sort(() => Math.random() - 0.5).slice(0, 6);
+    state.quizQuestions = shuffled.map(target => {
+      const distractors = DAILY_PHRASES.filter(p => p.id !== target.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+      const opts = [target, ...distractors].sort(() => Math.random() - 0.5);
+      return {
+        target,
+        opts,
+        ansIdx: opts.findIndex(o => o.id === target.id),
+        listeningOnly: state.quizMode === 'listening'
+      };
+    });
+    state.quizIndex = 0;
+    state.quizScore = 0;
+    state.quizAnswered = false;
+    renderQuiz();
+  }
+
+  function renderQuiz() {
+    const container = document.getElementById('quiz-container');
+    if (state.quizIndex >= state.quizQuestions.length) {
+      const pct = Math.round((state.quizScore / state.quizQuestions.length) * 100);
+      container.innerHTML = `
+        <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 text-center space-y-4">
+          <div class="text-4xl font-extrabold ${pct >= 70 ? 'text-emerald-400' : 'text-sky-400'}">${state.quizScore} / ${state.quizQuestions.length}</div>
+          <div class="text-lg font-bold text-white">${pct >= 70 ? 'Mandou muito bem! 🎉' : 'Bom treino! A repetição traz fluência.'}</div>
+          <p class="text-xs text-slate-400">Você acertou ${pct}% das perguntas desta rodada.</p>
+          <button type="button" id="quiz-restart-btn" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">
+            Jogar Nova Rodada
+          </button>
+        </div>
+      `;
+      document.getElementById('quiz-restart-btn').addEventListener('click', initQuiz);
+      return;
+    }
+
+    const q = state.quizQuestions[state.quizIndex];
+    container.innerHTML = `
+      <div class="flex items-center justify-between text-xs text-slate-400">
+        <span>Pergunta ${state.quizIndex + 1} de ${state.quizQuestions.length}</span>
+        <span class="font-bold text-emerald-400">Acertos: ${state.quizScore}</span>
+      </div>
+      <div class="p-5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3 text-center">
+        ${q.listeningOnly ? `
+          <div class="text-xs font-semibold text-sky-400 uppercase">Ouça o áudio e escolha a tradução correta</div>
+          <button type="button" id="quiz-play-audio-btn" class="mx-auto px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm flex items-center gap-2 transition">
+            <i data-lucide="volume-2" class="w-5 h-5"></i> Tocar Áudio da Frase
+          </button>
+        ` : `
+          <div class="text-xs font-semibold text-sky-400 uppercase">Qual o significado desta frase?</div>
+          <div class="text-xl font-extrabold text-white">${q.target.en}</div>
+          <button type="button" id="quiz-play-audio-btn" class="mx-auto px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Ouvir pronúncia
+          </button>
+        `}
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        ${q.opts.map((opt, idx) => `
+          <button type="button" data-quiz-opt="${idx}" class="quiz-opt-btn text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sm font-medium text-slate-200 transition">
+            ${opt.pt}
+          </button>
+        `).join('')}
+      </div>
+      <div id="quiz-feedback" class="hidden p-3.5 rounded-xl text-xs space-y-1"></div>
+      <div class="flex justify-end">
+        <button type="button" id="quiz-next-btn" class="hidden px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">
+          Próxima Pergunta →
+        </button>
+      </div>
+    `;
+
+    document.getElementById('quiz-play-audio-btn').addEventListener('click', () => {
+      speakText(q.target.en, state.rate);
+    });
+
+    container.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.quizAnswered) return;
+        state.quizAnswered = true;
+        const chosen = Number(btn.dataset.quizOpt);
+        const fb = document.getElementById('quiz-feedback');
+        container.querySelectorAll('.quiz-opt-btn').forEach((b, i) => {
+          b.disabled = true;
+          if (i === q.ansIdx) b.classList.add('border-emerald-500', 'bg-emerald-500/20', 'text-emerald-200');
+          else if (i === chosen) b.classList.add('border-rose-500', 'bg-rose-500/20', 'text-rose-200');
+        });
+        if (chosen === q.ansIdx) {
+          state.quizScore++;
+          state.xp += 10;
+          saveState();
+          updateProgressUI();
+          fb.className = 'p-3.5 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/35 text-emerald-200';
+          fb.innerHTML = `<strong>✓ Correto! (+10 XP)</strong> "${q.target.en}" = "${q.target.pt}". Pronúncia: <em>${q.target.phon}</em>.`;
+        } else {
+          fb.className = 'p-3.5 rounded-xl text-xs bg-rose-500/15 border border-rose-500/35 text-rose-200';
+          fb.innerHTML = `<strong>✗ Resposta certa:</strong> "${q.target.en}" significa <strong>"${q.target.pt}"</strong> (${q.target.phon}).`;
+        }
+        document.getElementById('quiz-next-btn').classList.remove('hidden');
+      });
+    });
+
+    document.getElementById('quiz-next-btn').addEventListener('click', () => {
+      state.quizIndex++;
+      state.quizAnswered = false;
+      renderQuiz();
+    });
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // ==================== HELPERS ====================
+  function escapeAttr(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // ==================== GLOBAL EVENT DELEGATION ====================
+  function bindEvents() {
+    // Navigation tabs
+    document.querySelectorAll('.nav-tab, .nav-tab-mobile').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+    document.getElementById('brand-home-btn').addEventListener('click', () => switchView('trilha'));
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    });
+
+    // Global audio settings
+    document.getElementById('toggle-accent-btn').addEventListener('click', () => {
+      state.accent = state.accent === 'en-US' ? 'en-GB' : 'en-US';
+      saveState();
+      updateProgressUI();
+      showToast(state.accent === 'en-US' ? 'Sotaque alterado para Inglês Americano (EUA).' : 'Sotaque alterado para Inglês Britânico (UK).', 'info');
+    });
+
+    document.getElementById('toggle-speed-btn').addEventListener('click', () => {
+      state.rate = state.rate === 1.0 ? 0.65 : 1.0;
+      saveState();
+      updateProgressUI();
+      showToast(state.rate === 1.0 ? 'Velocidade normal (1.0x).' : 'Velocidade lenta para iniciantes (0.65x).', 'info');
+    });
+
+    // Hero CTAs
+    document.getElementById('cta-start-next-lesson').addEventListener('click', () => {
+      const next = LESSONS.find(l => !state.completedLessons.includes(l.id)) || LESSONS[0];
+      state.stageFilter = 'all';
+      renderStageFilters();
+      selectLesson(next.id);
+      document.getElementById('lesson-classroom').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('cta-goto-diaadia').addEventListener('click', () => switchView('diaadia'));
+
+    // Global delegated clicks for speak, stage filters, lessons, daily categories, save phrase, dialogue
+    document.body.addEventListener('click', (e) => {
+      const speakBtn = e.target.closest('[data-speak]');
+      if (speakBtn) {
+        const text = speakBtn.dataset.speak;
+        const rate = speakBtn.dataset.speakRate ? parseFloat(speakBtn.dataset.speakRate) : state.rate;
+        speakText(text, rate);
+        return;
+      }
+
+      const stageBtn = e.target.closest('[data-stage-filter]');
+      if (stageBtn) {
+        state.stageFilter = stageBtn.dataset.stageFilter;
+        renderStageFilters();
+        renderCurriculumList();
+        return;
+      }
+
+      const lessonBtn = e.target.closest('[data-lesson-id]');
+      if (lessonBtn) {
+        selectLesson(lessonBtn.dataset.lessonId);
+        return;
+      }
+
+      const dailyCatBtn = e.target.closest('[data-daily-cat]');
+      if (dailyCatBtn) {
+        state.dailyCategory = dailyCatBtn.dataset.dailyCat;
+        renderDailyPhrases();
+        return;
+      }
+
+      const saveBtn = e.target.closest('[data-save-phrase]');
+      if (saveBtn) {
+        const id = saveBtn.dataset.savePhrase;
+        if (state.savedPhrases.includes(id)) {
+          state.savedPhrases = state.savedPhrases.filter(x => x !== id);
+          showToast('Frase removida das salvas.', 'info');
+        } else {
+          state.savedPhrases.push(id);
+          showToast('Frase salva para revisar nos Flashcards!', 'success');
+        }
+        saveState();
+        updateProgressUI();
+        renderDailyPhrases();
+        return;
+      }
+
+      const labSampleBtn = e.target.closest('[data-lab-sample]');
+      if (labSampleBtn) {
+        const text = labSampleBtn.dataset.labSample;
+        document.getElementById('custom-tts-input').value = text;
+        speakText(text, state.labRate);
+        return;
+      }
+
+      const dlgTabBtn = e.target.closest('[data-dlg-id]');
+      if (dlgTabBtn) {
+        initDialogue(dlgTabBtn.dataset.dlgId);
+        return;
+      }
+
+      const dlgOptBtn = e.target.closest('[data-dlg-opt]');
+      if (dlgOptBtn) {
+        const optIdx = Number(dlgOptBtn.dataset.dlgOpt);
+        const dlg = DIALOGUES.find(d => d.id === state.dialogueId);
+        const step = dlg.steps[state.dialogueStep];
+        const chosen = step.options[optIdx];
+        state.dialogueHistory.push({ role: 'user', en: chosen.en, pt: chosen.pt });
+        state.dialogueStep++;
+        const nextStep = dlg.steps[state.dialogueStep];
+        if (nextStep) {
+          state.dialogueHistory.push({ role: 'bot', en: nextStep.botEn, pt: nextStep.botPt });
+          speakText(nextStep.botEn, state.rate);
+        }
+        if (!nextStep || nextStep.options.length === 0) {
+          state.xp += 20;
+          saveState();
+          updateProgressUI();
+          showToast('Diálogo concluído! +20 XP', 'success');
+        }
+        renderDialogueUI();
+        return;
+      }
+    });
+
+    // Daily view controls
+    document.getElementById('daily-search-input').addEventListener('input', (e) => {
+      state.dailySearch = e.target.value;
+      renderDailyPhrases();
+    });
+    document.getElementById('toggle-saved-only-btn').addEventListener('click', () => {
+      state.dailySavedOnly = !state.dailySavedOnly;
+      const btn = document.getElementById('toggle-saved-only-btn');
+      btn.classList.toggle('border-amber-400', state.dailySavedOnly);
+      btn.classList.toggle('bg-amber-500/15', state.dailySavedOnly);
+      renderDailyPhrases();
+    });
+    document.getElementById('play-all-daily-btn').addEventListener('click', () => {
+      if (autoplayActive) {
+        stopAudio();
+        return;
+      }
+      autoplayList = getFilteredDailyPhrases();
+      if (!autoplayList.length) return;
+      autoplayActive = true;
+      autoplayIndex = 0;
+      updateAutoplayBtn();
+      showToast(`Reproduzindo ${autoplayList.length} frases em sequência...`, 'info');
+      runAutoplayNext();
+    });
+
+    // Pronunciation Lab controls
+    document.querySelectorAll('.lab-rate-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.labRate = parseFloat(btn.dataset.rate);
+        document.querySelectorAll('.lab-rate-btn').forEach(b => {
+          const active = parseFloat(b.dataset.rate) === state.labRate;
+          b.className = active
+            ? 'lab-rate-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 border border-sky-400'
+            : 'lab-rate-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300';
+        });
+      });
+    });
+    document.getElementById('lab-speak-btn').addEventListener('click', () => {
+      const txt = document.getElementById('custom-tts-input').value.trim();
+      if (!txt) { showToast('Digite uma palavra ou frase em inglês primeiro.', 'warn'); return; }
+      speakText(txt, state.labRate);
+    });
+    document.getElementById('lab-stop-btn').addEventListener('click', stopAudio);
+    document.getElementById('speak-listen-model-btn').addEventListener('click', () => {
+      const ch = SPEAK_CHALLENGES[state.speakIdx % SPEAK_CHALLENGES.length];
+      speakText(ch.en, 0.85);
+    });
+    document.getElementById('speak-record-btn').addEventListener('click', startSpeechCheck);
+    document.getElementById('next-speak-challenge-btn').addEventListener('click', () => {
+      state.speakIdx = (state.speakIdx + 1) % SPEAK_CHALLENGES.length;
+      document.getElementById('speak-feedback-box').classList.add('hidden');
+      renderPronunciationLab();
+    });
+
+    // Dialogue controls
+    document.getElementById('toggle-dialogue-pt-btn').addEventListener('click', () => {
+      state.dialogueShowPt = !state.dialogueShowPt;
+      document.getElementById('toggle-dialogue-pt-btn').textContent = state.dialogueShowPt ? 'Tradução: Visível' : 'Tradução: Oculta';
+      renderDialogueUI();
+    });
+    document.getElementById('restart-dialogue-btn').addEventListener('click', () => initDialogue(state.dialogueId));
+
+    // Flashcards controls
+    document.getElementById('flashcard-stage').addEventListener('click', () => {
+      state.fcFlipped = !state.fcFlipped;
+      renderFlashcard();
+    });
+    document.getElementById('fc-prev-btn').addEventListener('click', () => {
+      state.fcIndex--;
+      state.fcFlipped = false;
+      renderFlashcard();
+    });
+    document.getElementById('fc-next-btn').addEventListener('click', () => {
+      state.fcIndex++;
+      state.fcFlipped = false;
+      renderFlashcard();
+    });
+    document.getElementById('fc-listen-btn').addEventListener('click', () => {
+      const pool = getFlashcardPool();
+      const card = pool[((state.fcIndex % pool.length) + pool.length) % pool.length];
+      speakText(card.en, state.rate);
+    });
+    document.getElementById('flashcard-deck-select').addEventListener('change', (e) => {
+      state.fcDeck = e.target.value;
+      state.fcIndex = 0;
+      state.fcFlipped = false;
+      renderFlashcard();
+    });
+
+    // Quiz mode buttons
+    document.querySelectorAll('.quiz-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.quizMode = btn.dataset.qmode;
+        document.querySelectorAll('.quiz-mode-btn').forEach(b => {
+          const active = b.dataset.qmode === state.quizMode;
+          b.className = active
+            ? 'quiz-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950'
+            : 'quiz-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+        });
+        initQuiz();
+      });
+    });
+
+    // Reset modal
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    });
+    document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.add('hidden');
+    });
+    document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+      state.completedLessons = [];
+      state.xp = 0;
+      state.savedPhrases = [];
+      state.activeLessonId = 'l0_1';
+      saveState();
+      updateProgressUI();
+      renderCurriculumList();
+      renderActiveLesson();
+      renderDailyPhrases();
+      document.getElementById('reset-modal').classList.add('hidden');
+      showToast('Progresso zerado com sucesso.', 'info');
+    });
+  }
+
+  // ==================== INIT ====================
+  function init() {
+    loadState();
+    bindEvents();
+    updateProgressUI();
+    renderStageFilters();
+    renderCurriculumList();
+    renderActiveLesson();
+    switchView('trilha');
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html
