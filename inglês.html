@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -98,19 +99,22 @@
 
         <!-- Desktop Navigation -->
         <nav class="hidden lg:flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800" aria-label="Navegação principal">
-          <button type="button" data-view="trilha" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          <button type="button" data-view="trilha" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
             <i data-lucide="map" class="w-4 h-4"></i> Trilha A–Z até C2
           </button>
-          <button type="button" data-view="diaadia" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          <button type="button" data-view="estruturas" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="grid-3x3" class="w-4 h-4"></i> 4 Estruturas
+          </button>
+          <button type="button" data-view="diaadia" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
             <i data-lucide="message-circle" class="w-4 h-4"></i> Dia a Dia
           </button>
-          <button type="button" data-view="pronuncia" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          <button type="button" data-view="pronuncia" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
             <i data-lucide="volume-2" class="w-4 h-4"></i> Pronúncia
           </button>
-          <button type="button" data-view="professor" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          <button type="button" data-view="professor" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
             <i data-lucide="sparkles" class="w-4 h-4"></i> Professor & Diálogos
           </button>
-          <button type="button" data-view="pratica" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          <button type="button" data-view="pratica" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
             <i data-lucide="trophy" class="w-4 h-4"></i> Prática & Quiz
           </button>
         </nav>
@@ -119,19 +123,19 @@
         <div class="flex items-center gap-2">
           <!-- Accent Toggle -->
           <button type="button" id="toggle-accent-btn" title="Alternar sotaque de pronúncia (EUA / Reino Unido)"
-            class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+            class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap shrink-0 transition">
             <span id="accent-label">🇺🇸 EUA</span>
           </button>
 
           <!-- Speed Toggle -->
           <button type="button" id="toggle-speed-btn" title="Alternar velocidade da voz (Normal / Lento para iniciantes)"
-            class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1 transition">
+            class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1 whitespace-nowrap shrink-0 transition">
             <i data-lucide="gauge" class="w-3.5 h-3.5 text-sky-400"></i>
             <span id="speed-label">1.0x</span>
           </button>
 
           <!-- XP Badge -->
-          <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+          <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold whitespace-nowrap shrink-0">
             <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i>
             <span id="header-xp">0 XP</span>
           </div>
@@ -145,9 +149,12 @@
 
       <!-- Mobile Navigation Drawer -->
       <div id="mobile-nav" class="hidden lg:hidden pb-3 pt-1 border-t border-slate-800/80">
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
           <button type="button" data-view="trilha" class="nav-tab-mobile px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 justify-center">
             <i data-lucide="map" class="w-3.5 h-3.5"></i> Trilha A–C2
+          </button>
+          <button type="button" data-view="estruturas" class="nav-tab-mobile px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 justify-center">
+            <i data-lucide="grid-3x3" class="w-3.5 h-3.5"></i> 4 Estruturas
           </button>
           <button type="button" data-view="diaadia" class="nav-tab-mobile px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 justify-center">
             <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Dia a Dia
@@ -189,6 +196,10 @@
               <button type="button" id="cta-start-next-lesson" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition flex items-center gap-2 shadow-lg shadow-sky-500/20">
                 <i data-lucide="play" class="w-4 h-4"></i>
                 <span id="cta-next-label">Começar pelo Alfabeto (A–Z)</span>
+              </button>
+              <button type="button" id="cta-goto-estruturas" class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-sm transition flex items-center gap-2">
+                <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+                4 Estruturas (Matriz 3×3)
               </button>
               <button type="button" id="cta-goto-diaadia" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm transition flex items-center gap-2">
                 <i data-lucide="message-square-heart" class="w-4 h-4 text-emerald-400"></i>
@@ -487,6 +498,78 @@
 
           <div id="quiz-container" class="space-y-4"></div>
         </div>
+      </div>
+    </section>
+
+
+    <!-- ==================== VIEW 6: AS 4 ESTRUTURAS (MATRIZ 3x3) ==================== -->
+    <section id="view-estruturas" class="view-section hidden space-y-6">
+      <!-- Header -->
+      <div class="glass rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> O Coração do Inglês
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+            As 4 Estruturas Que Resolvem Quase Todo o Inglês
+          </h2>
+          <p class="text-sm text-slate-300 max-w-2xl">
+            Domine o padrão 3×3 (Presente, Passado e Futuro × Afirmativa, Negativa e Pergunta) em cada família de verbos. Troque o verbo e o sujeito para ver a matriz se adaptar na hora!
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="play-matrix-seq-btn" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm flex items-center gap-2 transition shadow-lg shadow-sky-500/20">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span id="play-matrix-seq-label">Ouvir as 9 Formas em Sequência</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Structure Selector Cards -->
+      <div id="struct-tabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- Dynamic Controls: Subject + Verb / Variant -->
+      <div class="glass rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Sujeito:</span>
+          <button type="button" data-struct-subj="iy" class="struct-subj-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Eu / Você (I / You)</button>
+          <button type="button" data-struct-subj="hs" class="struct-subj-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Ele / Ela (He / She)</button>
+        </div>
+        <div id="struct-verb-bar" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <!-- 3x3 Interactive Matrix -->
+      <div class="glass rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="hidden md:grid grid-cols-12 gap-3 px-2 text-xs font-extrabold uppercase tracking-wider text-slate-400">
+          <div class="col-span-2">Tempo</div>
+          <div class="col-span-3 text-emerald-400">✓ Afirmativa</div>
+          <div class="col-span-3 text-rose-400">✗ Negativa</div>
+          <div class="col-span-4 text-sky-400">? Pergunta</div>
+        </div>
+        <div id="matrix-grid" class="space-y-3"></div>
+      </div>
+
+      <!-- Teacher Tip & Rule Guardrail -->
+      <div id="struct-teacher-tip" class="rounded-2xl bg-indigo-950/45 border border-indigo-500/35 p-4 sm:p-5 space-y-2"></div>
+
+      <!-- Treino Relâmpago: Qual Estrutura Usar? -->
+      <div class="glass rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="zap" class="w-5 h-5 text-amber-400"></i>
+              Treino Relâmpago: Qual Estrutura Usar?
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-400">Veja a frase em português e escolha a forma correta em inglês sem misturar os auxiliares.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="drill-score-badge" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">Acertos: 0</span>
+            <button type="button" id="drill-next-btn" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-300 transition">
+              Próxima Frase →
+            </button>
+          </div>
+        </div>
+        <div id="struct-drill-box" class="space-y-3"></div>
       </div>
     </section>
 
@@ -1132,8 +1215,19 @@
     quizQuestions: [],
     quizIndex: 0,
     quizScore: 0,
-    quizAnswered: false
+    quizAnswered: false,
+    structId: 1,
+    structSubj: 'iy',
+    structVerb1: 'like',
+    structVerb3: 'doing',
+    struct4PastMode: 'able',
+    drillIndex: 0,
+    drillScore: 0,
+    drillAnswered: false
   };
+  let matrixSeqActive = false;
+  let matrixSeqIndex = 0;
+  let matrixSeqItems = [];
 
   let autoplayActive = false;
   let autoplayIndex = 0;
@@ -1222,7 +1316,9 @@
 
   function stopAudio() {
     autoplayActive = false;
+    matrixSeqActive = false;
     updateAutoplayBtn();
+    updateMatrixSeqBtn();
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
@@ -1270,8 +1366,8 @@
     document.querySelectorAll('.nav-tab').forEach(btn => {
       const active = btn.dataset.view === viewName;
       btn.className = active
-        ? 'nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 bg-sky-500 text-slate-950 shadow-sm'
-        : 'nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800';
+        ? 'nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap bg-sky-500 text-slate-950 shadow-sm'
+        : 'nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800';
     });
     document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
       const active = btn.dataset.view === viewName;
@@ -1281,6 +1377,7 @@
     });
     document.getElementById('mobile-nav').classList.add('hidden');
 
+    if (viewName === 'estruturas') renderEstruturasView();
     if (viewName === 'diaadia') renderDailyPhrases();
     if (viewName === 'pronuncia') renderPronunciationLab();
     if (viewName === 'professor') renderProfessorView();
@@ -1979,6 +2076,427 @@
     if (window.lucide) lucide.createIcons();
   }
 
+
+  // ==================== VIEW 6: AS 4 ESTRUTURAS (MATRIZ 3x3) ====================
+  const STRUCT_META = [
+    {
+      id: 1,
+      badge: 'Estrutura 1',
+      title: 'Verbos Comuns',
+      subtitle: 'Quase todos os verbos: like, work, need, want, go, have, buy...',
+      rule: 'Usa auxiliares DO / DOES (presente), DID (passado) e WILL (futuro). Nunca misture "am/are" aqui!'
+    },
+    {
+      id: 2,
+      badge: 'Estrutura 2',
+      title: 'Ser e Estar (To Be)',
+      subtitle: 'Exclusiva para SER e ESTAR (am / is / are / was / were / will be).',
+      rule: 'O próprio verbo To Be faz a negativa (not) e a pergunta (invertendo). Nunca use "do/don\'t/did" com To Be!'
+    },
+    {
+      id: 3,
+      badge: 'Estrutura 3',
+      title: 'Gerúndio (-ing)',
+      subtitle: 'Ações em andamento: fazendo, trabalhando, falando, viajando...',
+      rule: 'Sempre junta To Be + verbo com -ING. Para negar ou perguntar, mexe só no To Be (igual à Estrutura 2).'
+    },
+    {
+      id: 4,
+      badge: 'Estrutura 4',
+      title: 'Poder e Conseguir',
+      subtitle: 'Exclusiva para habilidade e permissão (Can / Be able to / Could).',
+      rule: 'No presente usa CAN / CAN\'T (nunca "don\'t can"). No passado pode usar WAS ABLE TO (conseguiu numa situação) ou COULD (podia/conseguia). No futuro sempre WILL BE ABLE TO.'
+    }
+  ];
+
+  const STRUCT1_VERBS = {
+    like: { ptInf: 'gostar', ptPres1: 'gosto', ptPres3: 'gosta', ptPast1: 'gostei', ptPast3: 'gostou', ptFut1: 'gostarei', ptFut3: 'gostará', s3: 'likes', past: 'liked', irreg: false, phonBase: 'laik', phonS3: 'laiks', phonPast: 'laikt (uma sílaba, som de T!)' },
+    work: { ptInf: 'trabalhar', ptPres1: 'trabalho', ptPres3: 'trabalha', ptPast1: 'trabalhei', ptPast3: 'trabalhou', ptFut1: 'trabalharei', ptFut3: 'trabalhará', s3: 'works', past: 'worked', irreg: false, phonBase: 'uôrk', phonS3: 'uôrks', phonPast: 'uôrkt (som de T no final!)' },
+    need: { ptInf: 'precisar', ptPres1: 'preciso', ptPres3: 'precisa', ptPast1: 'precisei', ptPast3: 'precisou', ptFut1: 'precisarei', ptFut3: 'precisará', s3: 'needs', past: 'needed', irreg: false, phonBase: 'nid', phonS3: 'nids', phonPast: 'ní-ded' },
+    want: { ptInf: 'querer', ptPres1: 'quero', ptPres3: 'quer', ptPast1: 'quis', ptPast3: 'quis', ptFut1: 'quererei', ptFut3: 'quererá', s3: 'wants', past: 'wanted', irreg: false, phonBase: 'uânt', phonS3: 'uânts', phonPast: 'uân-ted' },
+    go:   { ptInf: 'ir', ptPres1: 'vou', ptPres3: 'vai', ptPast1: 'fui', ptPast3: 'foi', ptFut1: 'irei', ptFut3: 'irá', s3: 'goes', past: 'went', irreg: true, phonBase: 'gôu', phonS3: 'gôuz', phonPast: 'uênt (irregular!)' },
+    have: { ptInf: 'ter', ptPres1: 'tenho', ptPres3: 'tem', ptPast1: 'tive', ptPast3: 'teve', ptFut1: 'terei', ptFut3: 'terá', s3: 'has', past: 'had', irreg: true, phonBase: 'rév', phonS3: 'réz', phonPast: 'réd (irregular!)' },
+    buy:  { ptInf: 'comprar', ptPres1: 'compro', ptPres3: 'compra', ptPast1: 'comprei', ptPast3: 'comprou', ptFut1: 'comprarei', ptFut3: 'comprará', s3: 'buys', past: 'bought', irreg: true, phonBase: 'bái', phonS3: 'báis', phonPast: 'bót (irregular!)' }
+  };
+
+  const STRUCT3_VERBS = {
+    doing:     { pt: 'fazendo', phon: 'dú-in' },
+    working:   { pt: 'trabalhando', phon: 'uôr-kin' },
+    speaking:  { pt: 'falando', phon: 'spí-kin' },
+    traveling: { pt: 'viajando', phon: 'tré-ve-lin' },
+    studying:  { pt: 'estudando', phon: 'stâ-di-in' }
+  };
+
+  const STRUCT_DRILL_QUESTIONS = [
+    {
+      pt: 'Você gosta de café?',
+      struct: 'Estrutura 1 (Verbos comuns)',
+      opts: ['Do you like coffee?', 'Are you like coffee?', 'Can you like coffee?', 'Did you like coffee?'],
+      ans: 0,
+      exp: '"Gostar" é um verbo comum no presente → Estrutura 1 usa "Do you...?" (nunca "Are you like?").'
+    },
+    {
+      pt: 'Eu não estou cansado.',
+      struct: 'Estrutura 2 (Ser e Estar)',
+      opts: ["I don't tired.", "I'm not tired.", "I didn't tired.", "I can't tired."],
+      ans: 1,
+      exp: '"Estar" é exclusivo da Estrutura 2 (Verbo To Be) → "I\'m not tired" (nunca "I don\'t").'
+    },
+    {
+      pt: 'Você estava trabalhando ontem?',
+      struct: 'Estrutura 3 (Gerúndio -ing)',
+      opts: ['Did you working yesterday?', 'Were you working yesterday?', 'Do you working yesterday?', 'Are you working yesterday?'],
+      ans: 1,
+      exp: 'Ação em andamento no passado ("estava trabalhando") → Estrutura 3 usa "Were you + verbo-ing?".'
+    },
+    {
+      pt: 'Eu não consigo ir hoje.',
+      struct: 'Estrutura 4 (Poder e Conseguir)',
+      opts: ["I don't can go today.", "I'm not can go today.", "I can't go today.", "I wasn't able go today."],
+      ans: 2,
+      exp: '"Conseguir/Poder" no presente é Estrutura 4 → "I can\'t go" (nunca misture "don\'t" com "can").'
+    },
+    {
+      pt: 'Ela não gostou do filme.',
+      struct: 'Estrutura 1 (Verbos comuns)',
+      opts: ["She wasn't like the movie.", "She doesn't liked the movie.", "She didn't like the movie.", "She won't like the movie."],
+      ans: 2,
+      exp: 'Verbo comum na negativa do passado → Estrutura 1 usa "didn\'t + verbo normal": "She didn\'t like".'
+    },
+    {
+      pt: 'Você estará pronto amanhã?',
+      struct: 'Estrutura 2 (Ser e Estar)',
+      opts: ['Will you be ready tomorrow?', 'Do you be ready tomorrow?', 'Are you will ready tomorrow?', 'Will you ready tomorrow?'],
+      ans: 0,
+      exp: 'Futuro do verbo To Be (Estrutura 2) → sempre precisa do "be": "Will you be ready?".'
+    },
+    {
+      pt: 'Nós vamos conseguir terminar!',
+      struct: 'Estrutura 4 (Poder e Conseguir)',
+      opts: ['We will can finish!', 'We will be able to finish!', 'We are can finish!', 'We do able to finish!'],
+      ans: 1,
+      exp: 'No inglês não existe "will can"! No futuro da Estrutura 4 usamos "will be able to".'
+    },
+    {
+      pt: 'Ele está estudando inglês agora.',
+      struct: 'Estrutura 3 (Gerúndio -ing)',
+      opts: ['He studying English now.', 'He does studying English now.', 'He is studying English now.', 'He will studying English now.'],
+      ans: 2,
+      exp: 'Gerúndio no presente (Estrutura 3) sempre precisa do To Be antes do -ing: "He is studying".'
+    }
+  ];
+
+  function buildMatrixRows() {
+    const isHS = state.structSubj === 'hs';
+    if (state.structId === 1) {
+      const v = STRUCT1_VERBS[state.structVerb1] || STRUCT1_VERBS.like;
+      const base = state.structVerb1;
+      return [
+        {
+          tense: 'Presente',
+          cells: [
+            { en: isHS ? `She ${v.s3}` : `I ${base}`, pt: isHS ? `Ela ${v.ptPres3}` : `Eu ${v.ptPres1}`, phon: isHS ? `Shi ${v.phonS3}` : `Ai ${v.phonBase}` },
+            { en: isHS ? `She doesn't ${base}` : `I don't ${base}`, pt: isHS ? `Ela NÃO ${v.ptPres3}` : `Eu NÃO ${v.ptPres1}`, phon: isHS ? `Shi dâznt ${v.phonBase}` : `Ai dôunt ${v.phonBase}` },
+            { en: isHS ? `Does she ${base}?` : `Do you ${base}?`, pt: isHS ? `Ela ${v.ptPres3}?` : `Você ${v.ptPres3}?`, phon: isHS ? `Dâz shi ${v.phonBase}?` : `Du iu ${v.phonBase}?` }
+          ]
+        },
+        {
+          tense: 'Passado',
+          cells: [
+            { en: isHS ? `She ${v.past}` : `I ${v.past}`, pt: isHS ? `Ela ${v.ptPast3}` : `Eu ${v.ptPast1}`, phon: isHS ? `Shi ${v.phonPast}` : `Ai ${v.phonPast}`, badge: v.irreg ? 'Irregular' : '-ed' },
+            { en: isHS ? `She didn't ${base}` : `I didn't ${base}`, pt: isHS ? `Ela NÃO ${v.ptPast3}` : `Eu NÃO ${v.ptPast1}`, phon: isHS ? `Shi dídnt ${v.phonBase}` : `Ai dídnt ${v.phonBase}` },
+            { en: isHS ? `Did she ${base}?` : `Did you ${base}?`, pt: isHS ? `Ela ${v.ptPast3}?` : `Você ${v.ptPast3}?`, phon: isHS ? `Did shi ${v.phonBase}?` : `Did iu ${v.phonBase}?` }
+          ]
+        },
+        {
+          tense: 'Futuro',
+          cells: [
+            { en: isHS ? `She will ${base}` : `I will ${base}`, pt: isHS ? `Ela ${v.ptFut3}` : `Eu ${v.ptFut1}`, phon: isHS ? `Shi uil ${v.phonBase}` : `Ai uil ${v.phonBase}` },
+            { en: isHS ? `She won't ${base}` : `I won't ${base}`, pt: isHS ? `Ela NÃO ${v.ptFut3}` : `Eu NÃO ${v.ptFut1}`, phon: isHS ? `Shi uôunt ${v.phonBase}` : `Ai uôunt ${v.phonBase}` },
+            { en: isHS ? `Will she ${base}?` : `Will you ${base}?`, pt: isHS ? `Ela ${v.ptFut3}?` : `Você ${v.ptFut3}?`, phon: isHS ? `Uil shi ${v.phonBase}?` : `Uil iu ${v.phonBase}?` }
+          ]
+        }
+      ];
+    }
+
+    if (state.structId === 2) {
+      return [
+        {
+          tense: 'Presente',
+          cells: [
+            { en: isHS ? 'He is' : 'I am', pt: isHS ? 'Ele é / está' : 'Eu sou / estou', phon: isHS ? 'Ri iz' : 'Ai ém' },
+            { en: isHS ? "He isn't" : "I'm not", pt: isHS ? 'Ele NÃO é / está' : 'Eu NÃO sou / estou', phon: isHS ? 'Ri íznt' : 'Aim nót' },
+            { en: isHS ? 'Is he?' : 'Are you?', pt: isHS ? 'Ele é / está?' : 'Você é / está?', phon: isHS ? 'Iz ri?' : 'Ár iu?' }
+          ]
+        },
+        {
+          tense: 'Passado',
+          cells: [
+            { en: isHS ? 'He was' : 'I was', pt: isHS ? 'Ele era / estava' : 'Eu era / estava', phon: isHS ? 'Ri uóz' : 'Ai uóz' },
+            { en: isHS ? "He wasn't" : "I wasn't", pt: isHS ? 'Ele NÃO era / estava' : 'Eu NÃO era / estava', phon: isHS ? 'Ri uóznt' : 'Ai uóznt' },
+            { en: isHS ? 'Was he?' : 'Were you?', pt: isHS ? 'Ele era / estava?' : 'Você era / estava?', phon: isHS ? 'Uóz ri?' : 'Uêr iu?' }
+          ]
+        },
+        {
+          tense: 'Futuro',
+          cells: [
+            { en: isHS ? 'He will be' : 'I will be', pt: isHS ? 'Ele será / estará' : 'Eu serei / estarei', phon: isHS ? 'Ri uil bi' : 'Ai uil bi' },
+            { en: isHS ? "He won't be" : "I won't be", pt: isHS ? 'Ele NÃO será / estará' : 'Eu NÃO serei / estarei', phon: isHS ? 'Ri uôunt bi' : 'Ai uôunt bi' },
+            { en: isHS ? 'Will he be?' : 'Will you be?', pt: isHS ? 'Ele será / estará?' : 'Você será / estará?', phon: isHS ? 'Uil ri bi?' : 'Uil iu bi?' }
+          ]
+        }
+      ];
+    }
+
+    if (state.structId === 3) {
+      const v3 = STRUCT3_VERBS[state.structVerb3] || STRUCT3_VERBS.doing;
+      const g = state.structVerb3;
+      return [
+        {
+          tense: 'Presente',
+          cells: [
+            { en: isHS ? `He's ${g}` : `I'm ${g}`, pt: isHS ? `Ele está ${v3.pt}` : `Eu estou ${v3.pt}`, phon: isHS ? `Riz ${v3.phon}` : `Aim ${v3.phon}` },
+            { en: isHS ? `He isn't ${g}` : `I'm not ${g}`, pt: isHS ? `Ele NÃO está ${v3.pt}` : `Eu NÃO estou ${v3.pt}`, phon: isHS ? `Ri íznt ${v3.phon}` : `Aim nót ${v3.phon}` },
+            { en: isHS ? `Is he ${g}?` : `Are you ${g}?`, pt: isHS ? `Ele está ${v3.pt}?` : `Você está ${v3.pt}?`, phon: isHS ? `Iz ri ${v3.phon}?` : `Ár iu ${v3.phon}?` }
+          ]
+        },
+        {
+          tense: 'Passado',
+          cells: [
+            { en: isHS ? `He was ${g}` : `I was ${g}`, pt: isHS ? `Ele estava ${v3.pt}` : `Eu estava ${v3.pt}`, phon: isHS ? `Ri uóz ${v3.phon}` : `Ai uóz ${v3.phon}` },
+            { en: isHS ? `He wasn't ${g}` : `I wasn't ${g}`, pt: isHS ? `Ele NÃO estava ${v3.pt}` : `Eu NÃO estava ${v3.pt}`, phon: isHS ? `Ri uóznt ${v3.phon}` : `Ai uóznt ${v3.phon}` },
+            { en: isHS ? `Was he ${g}?` : `Were you ${g}?`, pt: isHS ? `Ele estava ${v3.pt}?` : `Você estava ${v3.pt}?`, phon: isHS ? `Uóz ri ${v3.phon}?` : `Uêr iu ${v3.phon}?` }
+          ]
+        },
+        {
+          tense: 'Futuro',
+          cells: [
+            { en: isHS ? `He will be ${g}` : `I will be ${g}`, pt: isHS ? `Ele estará ${v3.pt}` : `Eu estarei ${v3.pt}`, phon: isHS ? `Ri uil bi ${v3.phon}` : `Ai uil bi ${v3.phon}` },
+            { en: isHS ? `He won't be ${g}` : `I won't be ${g}`, pt: isHS ? `Ele NÃO estará ${v3.pt}` : `Eu NÃO estarei ${v3.pt}`, phon: isHS ? `Ri uôunt bi ${v3.phon}` : `Ai uôunt bi ${v3.phon}` },
+            { en: isHS ? `Will he be ${g}?` : `Will you be ${g}?`, pt: isHS ? `Ele estará ${v3.pt}?` : `Você estará ${v3.pt}?`, phon: isHS ? `Uil ri bi ${v3.phon}?` : `Uil iu bi ${v3.phon}?` }
+          ]
+        }
+      ];
+    }
+
+    // Estrutura 4: Can / Be able to / Could
+    const useCould = state.struct4PastMode === 'could';
+    return [
+      {
+        tense: 'Presente',
+        cells: [
+          { en: isHS ? 'She can' : 'I can', pt: isHS ? 'Ela pode / consegue' : 'Eu posso / consigo', phon: isHS ? 'Shi kén' : 'Ai kén' },
+          { en: isHS ? "She can't" : "I can't", pt: isHS ? 'Ela NÃO pode / consegue' : 'Eu NÃO posso / consigo', phon: isHS ? 'Shi ként' : 'Ai ként' },
+          { en: isHS ? 'Can she?' : 'Can you?', pt: isHS ? 'Ela pode / consegue?' : 'Você pode / consegue?', phon: isHS ? 'Kén shi?' : 'Kén iu?' }
+        ]
+      },
+      {
+        tense: 'Passado',
+        cells: useCould ? [
+          { en: isHS ? 'She could' : 'I could', pt: isHS ? 'Ela podia / conseguia' : 'Eu podia / conseguia', phon: isHS ? 'Shi cud' : 'Ai cud' },
+          { en: isHS ? "She couldn't" : "I couldn't", pt: isHS ? 'Ela NÃO podia / conseguia' : 'Eu NÃO podia / conseguia', phon: isHS ? 'Shi cúdnt' : 'Ai cúdnt' },
+          { en: isHS ? 'Could she?' : 'Could you?', pt: isHS ? 'Ela podia / conseguia?' : 'Você podia / conseguia?', phon: isHS ? 'Cud shi?' : 'Cud iu?' }
+        ] : [
+          { en: isHS ? 'She was able' : 'I was able', pt: isHS ? 'Ela pôde / conseguiu' : 'Eu pude / consegui', phon: isHS ? 'Shi uóz êibol' : 'Ai uóz êibol' },
+          { en: isHS ? "She wasn't able" : "I wasn't able", pt: isHS ? 'Ela NÃO pôde / conseguiu' : 'Eu NÃO pude / consegui', phon: isHS ? 'Shi uóznt êibol' : 'Ai uóznt êibol' },
+          { en: isHS ? 'Was she able?' : 'Were you able?', pt: isHS ? 'Ela pôde / conseguiu?' : 'Você pôde / conseguiu?', phon: isHS ? 'Uóz shi êibol?' : 'Uêr iu êibol?' }
+        ]
+      },
+      {
+        tense: 'Futuro',
+        cells: [
+          { en: isHS ? 'She will be able' : 'I will be able', pt: isHS ? 'Ela poderá / conseguirá' : 'Eu poderei / conseguirei', phon: isHS ? 'Shi uil bi êibol' : 'Ai uil bi êibol' },
+          { en: isHS ? "She won't be able" : "I won't be able", pt: isHS ? 'Ela NÃO poderá / conseguirá' : 'Eu NÃO poderei / conseguirei', phon: isHS ? 'Shi uôunt bi êibol' : 'Ai uôunt bi êibol' },
+          { en: isHS ? 'Will she be able?' : 'Will you be able?', pt: isHS ? 'Ela poderá / conseguirá?' : 'Você poderá / conseguirá?', phon: isHS ? 'Uil shi bi êibol?' : 'Uil iu bi êibol?' }
+        ]
+      }
+    ];
+  }
+
+  function updateMatrixSeqBtn() {
+    const lbl = document.getElementById('play-matrix-seq-label');
+    if (lbl) lbl.textContent = matrixSeqActive ? 'Parar Sequência' : 'Ouvir as 9 Formas em Sequência';
+    if (!matrixSeqActive) {
+      document.querySelectorAll('.matrix-cell-card').forEach(c => c.classList.remove('ring-2', 'ring-sky-400', 'bg-sky-500/15'));
+    }
+  }
+
+  function runMatrixSeqNext() {
+    if (!matrixSeqActive || matrixSeqIndex >= matrixSeqItems.length) {
+      matrixSeqActive = false;
+      updateMatrixSeqBtn();
+      return;
+    }
+    document.querySelectorAll('.matrix-cell-card').forEach(c => c.classList.remove('ring-2', 'ring-sky-400', 'bg-sky-500/15'));
+    const card = document.getElementById(`matrix-cell-${matrixSeqIndex}`);
+    if (card) card.classList.add('ring-2', 'ring-sky-400', 'bg-sky-500/15');
+    const text = matrixSeqItems[matrixSeqIndex++];
+    speakText(text, state.rate, () => {
+      if (matrixSeqActive) setTimeout(runMatrixSeqNext, 550);
+    });
+  }
+
+  function renderEstruturasView() {
+    // 1. Structure selector cards
+    const tabsEl = document.getElementById('struct-tabs');
+    tabsEl.innerHTML = STRUCT_META.map(m => {
+      const active = m.id === state.structId;
+      return `
+        <button type="button" data-struct-id="${m.id}" class="text-left p-4 rounded-2xl border transition ${
+          active
+            ? 'bg-sky-500/15 border-sky-400 shadow-lg shadow-sky-500/10'
+            : 'glass hover:border-slate-600'
+        }">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded ${active ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-sky-300'}">${m.badge}</span>
+          </div>
+          <div class="text-sm sm:text-base font-extrabold text-white">${m.title}</div>
+          <div class="text-xs text-slate-400 mt-0.5 leading-snug">${m.subtitle}</div>
+        </button>
+      `;
+    }).join('');
+
+    // 2. Subject buttons
+    document.querySelectorAll('.struct-subj-btn').forEach(btn => {
+      const active = btn.dataset.structSubj === state.structSubj;
+      btn.className = active
+        ? 'struct-subj-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-sky-500 text-slate-950'
+        : 'struct-subj-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500';
+    });
+
+    // 3. Verb / Variant bar
+    const verbBar = document.getElementById('struct-verb-bar');
+    if (state.structId === 1) {
+      verbBar.innerHTML = `<span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Verbo:</span>` +
+        Object.keys(STRUCT1_VERBS).map(k => {
+          const v = STRUCT1_VERBS[k];
+          const active = state.structVerb1 === k;
+          return `<button type="button" data-struct-v1="${k}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
+            active ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
+          }">${k} (${v.ptInf})${v.irreg ? ' ★' : ''}</button>`;
+        }).join('');
+    } else if (state.structId === 3) {
+      verbBar.innerHTML = `<span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Ação (-ing):</span>` +
+        Object.keys(STRUCT3_VERBS).map(k => {
+          const v = STRUCT3_VERBS[k];
+          const active = state.structVerb3 === k;
+          return `<button type="button" data-struct-v3="${k}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
+            active ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
+          }">${k} (${v.pt})</button>`;
+        }).join('');
+    } else if (state.structId === 4) {
+      verbBar.innerHTML = `<span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Passado:</span>
+        <button type="button" data-struct-p4="able" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${state.struct4PastMode === 'able' ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold' : 'bg-slate-900 text-slate-300 border-slate-700'}">was able (conseguiu)</button>
+        <button type="button" data-struct-p4="could" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${state.struct4PastMode === 'could' ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold' : 'bg-slate-900 text-slate-300 border-slate-700'}">could (podia / conseguia)</button>`;
+    } else {
+      verbBar.innerHTML = `<span class="text-xs text-slate-400">Exclusiva para <strong class="text-sky-300">Ser e Estar</strong> — basta adicionar qualquer adjetivo (ex.: <em>happy, ready, tired</em>).</span>`;
+    }
+
+    // 4. 3x3 Matrix Grid
+    const rows = buildMatrixRows();
+    const formLabels = ['Afirmativa', 'Negativa', 'Pergunta'];
+    const formColors = ['text-emerald-400', 'text-rose-400', 'text-sky-400'];
+    let cellCounter = 0;
+    const gridEl = document.getElementById('matrix-grid');
+    gridEl.innerHTML = rows.map(row => `
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+        <div class="md:col-span-2 flex items-center">
+          <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-extrabold uppercase tracking-wider text-slate-200 w-full text-center md:text-left">${row.tense}</span>
+        </div>
+        ${row.cells.map((cell, ci) => {
+          const cid = cellCounter++;
+          const colSpan = ci === 2 ? 'md:col-span-4' : 'md:col-span-3';
+          return `
+            <div id="matrix-cell-${cid}" class="matrix-cell-card ${colSpan} p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-sky-500/50 flex flex-col justify-between gap-2 transition">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="md:hidden text-[10px] font-bold uppercase ${formColors[ci]}">${formLabels[ci]}</span>
+                  ${cell.badge ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${cell.badge}</span>` : '<span></span>'}
+                </div>
+                <div class="text-base sm:text-lg font-extrabold text-amber-300 leading-snug">${cell.en}</div>
+                <div class="text-xs sm:text-sm font-medium text-slate-200">${cell.pt}</div>
+                <div class="text-[11px] font-mono text-emerald-300 bg-emerald-500/10 inline-block px-2 py-0.5 rounded">Ler: ${cell.phon}</div>
+              </div>
+              <div class="flex items-center gap-1.5 pt-1 border-t border-slate-800/80">
+                <button type="button" data-speak="${escapeAttr(cell.en)}" data-speak-rate="1.0"
+                  class="flex-1 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-bold flex items-center justify-center gap-1 transition">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Ouvir
+                </button>
+                <button type="button" data-speak="${escapeAttr(cell.en)}" data-speak-rate="0.65"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold transition" title="Ouvir devagar">
+                  🐢
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `).join('');
+
+    // 5. Teacher Tip
+    const meta = STRUCT_META.find(m => m.id === state.structId) || STRUCT_META[0];
+    document.getElementById('struct-teacher-tip').innerHTML = `
+      <div class="flex items-center gap-2 text-indigo-300 text-xs font-bold uppercase tracking-wider">
+        <i data-lucide="graduation-cap" class="w-4 h-4"></i> Regra de Ouro — ${meta.badge}: ${meta.title}
+      </div>
+      <p class="text-sm text-slate-200 leading-relaxed">${meta.rule}</p>
+    `;
+
+    // 6. Render Drill
+    renderStructDrill();
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function renderStructDrill() {
+    const q = STRUCT_DRILL_QUESTIONS[state.drillIndex % STRUCT_DRILL_QUESTIONS.length];
+    document.getElementById('drill-score-badge').textContent = `Acertos: ${state.drillScore}`;
+    const box = document.getElementById('struct-drill-box');
+    box.innerHTML = `
+      <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Como dizer em inglês?</span>
+          <div class="text-lg sm:text-xl font-extrabold text-white mt-0.5">"${q.pt}"</div>
+        </div>
+        <span class="text-xs font-semibold text-slate-400">Desafio ${(state.drillIndex % STRUCT_DRILL_QUESTIONS.length) + 1} de ${STRUCT_DRILL_QUESTIONS.length}</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        ${q.opts.map((opt, idx) => `
+          <button type="button" data-drill-opt="${idx}" class="drill-opt-btn text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sm font-bold text-slate-100 transition">
+            ${opt}
+          </button>
+        `).join('')}
+      </div>
+      <div id="drill-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm"></div>
+    `;
+
+    box.querySelectorAll('.drill-opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.drillAnswered) return;
+        state.drillAnswered = true;
+        const chosen = Number(btn.dataset.drillOpt);
+        const fb = document.getElementById('drill-feedback');
+        box.querySelectorAll('.drill-opt-btn').forEach((b, i) => {
+          b.disabled = true;
+          if (i === q.ans) b.classList.add('border-emerald-500', 'bg-emerald-500/20', 'text-emerald-200');
+          else if (i === chosen) b.classList.add('border-rose-500', 'bg-rose-500/20', 'text-rose-200');
+        });
+        speakText(q.opts[q.ans], state.rate);
+        if (chosen === q.ans) {
+          state.drillScore++;
+          state.xp += 15;
+          saveState();
+          updateProgressUI();
+          document.getElementById('drill-score-badge').textContent = `Acertos: ${state.drillScore}`;
+          fb.className = 'p-3.5 rounded-xl text-xs sm:text-sm bg-emerald-500/15 border border-emerald-500/35 text-emerald-200';
+          fb.innerHTML = `<strong>✓ Perfeito! (+15 XP) • ${q.struct}:</strong> ${q.exp}`;
+        } else {
+          fb.className = 'p-3.5 rounded-xl text-xs sm:text-sm bg-rose-500/15 border border-rose-500/35 text-rose-200';
+          fb.innerHTML = `<strong>✗ Atenção • ${q.struct}:</strong> ${q.exp}`;
+        }
+      });
+    });
+  }
+
   // ==================== HELPERS ====================
   function escapeAttr(str) {
     return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2021,7 +2539,26 @@
       selectLesson(next.id);
       document.getElementById('lesson-classroom').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+    document.getElementById('cta-goto-estruturas').addEventListener('click', () => switchView('estruturas'));
     document.getElementById('cta-goto-diaadia').addEventListener('click', () => switchView('diaadia'));
+    document.getElementById('play-matrix-seq-btn').addEventListener('click', () => {
+      if (matrixSeqActive) {
+        stopAudio();
+        return;
+      }
+      const rows = buildMatrixRows();
+      matrixSeqItems = [];
+      rows.forEach(r => r.cells.forEach(c => matrixSeqItems.push(c.en)));
+      matrixSeqActive = true;
+      matrixSeqIndex = 0;
+      updateMatrixSeqBtn();
+      runMatrixSeqNext();
+    });
+    document.getElementById('drill-next-btn').addEventListener('click', () => {
+      state.drillIndex++;
+      state.drillAnswered = false;
+      renderStructDrill();
+    });
 
     // Global delegated clicks for speak, stage filters, lessons, daily categories, save phrase, dialogue
     document.body.addEventListener('click', (e) => {
@@ -2030,6 +2567,46 @@
         const text = speakBtn.dataset.speak;
         const rate = speakBtn.dataset.speakRate ? parseFloat(speakBtn.dataset.speakRate) : state.rate;
         speakText(text, rate);
+        return;
+      }
+
+      const structTab = e.target.closest('[data-struct-id]');
+      if (structTab) {
+        stopAudio();
+        state.structId = Number(structTab.dataset.structId);
+        renderEstruturasView();
+        return;
+      }
+
+      const subjBtn = e.target.closest('[data-struct-subj]');
+      if (subjBtn) {
+        stopAudio();
+        state.structSubj = subjBtn.dataset.structSubj;
+        renderEstruturasView();
+        return;
+      }
+
+      const v1Btn = e.target.closest('[data-struct-v1]');
+      if (v1Btn) {
+        stopAudio();
+        state.structVerb1 = v1Btn.dataset.structV1;
+        renderEstruturasView();
+        return;
+      }
+
+      const v3Btn = e.target.closest('[data-struct-v3]');
+      if (v3Btn) {
+        stopAudio();
+        state.structVerb3 = v3Btn.dataset.structV3;
+        renderEstruturasView();
+        return;
+      }
+
+      const p4Btn = e.target.closest('[data-struct-p4]');
+      if (p4Btn) {
+        stopAudio();
+        state.struct4PastMode = p4Btn.dataset.structP4;
+        renderEstruturasView();
         return;
       }
 
@@ -2253,4 +2830,4 @@
 })();
 </script>
 </body>
-</html
+</html>
