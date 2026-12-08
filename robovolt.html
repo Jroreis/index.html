@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Binance TradeLab — Robô Sniper (Fase 1.5 • Simulador)</title>
+  <meta name="theme-color" content="#0B0E11" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TradeLab Pro" />
+  <title>Binance TradeLab Pro — Robô Sniper Bidirecional v2.0</title>
 
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27,6 +31,7 @@
             upGreen: '#0ecb81',
             downRed: '#f6465d',
             infoBlue: '#3b82f6',
+            emaPurple: '#a855f7',
             textPrimary: '#eaecef',
             textSecondary: '#848e9c',
           }
@@ -53,13 +58,13 @@
     input[type="number"] { -moz-appearance: textfield; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-bgMain text-textPrimary antialiased selection:bg-accentYellow/30 selection:text-accentYellow">
+<body class="min-h-screen flex flex-col bg-bgMain text-textPrimary antialiased selection:bg-accentYellow/30 selection:text-accentYellow overflow-x-hidden">
 
   <!-- Container de Toasts -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- =========================================================
-       1. CABEÇALHO E AVISO HONESTO DE MERCADO
+       1. CABEÇALHO + BOTÃO INSTALAR APP + KPIS SUPERIORES
        ========================================================= -->
   <header class="sticky top-0 z-30 bg-bgCard/95 backdrop-blur border-b border-borderSubtle">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-4 py-3 flex flex-col gap-3">
@@ -67,31 +72,34 @@
       <!-- Linha Superior -->
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-accentYellow/15 border border-accentYellow/40 flex items-center justify-center text-accentYellow shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <circle cx="12" cy="12" r="9" />
-              <circle cx="12" cy="12" r="3" />
-              <line x1="12" y1="2" x2="12" y2="6" />
-              <line x1="12" y1="18" x2="12" y2="22" />
-              <line x1="2" y1="12" x2="6" y2="12" />
-              <line x1="18" y1="12" x2="22" y2="12" />
-            </svg>
-          </div>
+          <img id="header-app-icon" alt="TradeLab Pro" class="w-9 h-9 rounded-xl border border-accentYellow/50 shrink-0 bg-bgMain" />
           <div class="leading-tight">
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-textPrimary">
-                Binance <span class="text-accentYellow">TradeLab</span> — Robô Sniper
+                Binance <span class="text-accentYellow">TradeLab Pro</span>
               </h1>
               <span class="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide uppercase bg-accentYellow/15 text-accentYellow border border-accentYellow/30">
-                Fase 1.5 • Simulador
+                v2.0 • Sniper 1m
               </span>
             </div>
-            <p class="text-[11px] text-textSecondary">Análise Técnica 6/6 + Proteção Breakeven · Taxa Spot 0,1% + 0,1%</p>
+            <p class="text-[11px] text-textSecondary">LONG &amp; SHORT Calibrado · Volume Projetado · Breakeven + Trailing</p>
           </div>
         </div>
 
         <!-- Controles do Cabeçalho -->
         <div class="flex items-center gap-2 flex-wrap">
+          <!-- Indicador de Varredura Ultra-Rápida -->
+          <div id="scan-pulse-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-bgInput border border-borderSubtle text-textSecondary">
+            <span id="scan-pulse-dot" class="w-2 h-2 rounded-full bg-accentYellow animate-ping"></span>
+            <span id="scan-pulse-text">⚡ Varredura • 250ms (0/s)</span>
+          </div>
+
+          <button id="install-app-btn"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-accentYellow hover:bg-accentYellow/90 text-bgMain transition shadow-md shadow-accentYellow/15">
+            <span>📲</span>
+            <span>Instalar App</span>
+          </button>
+
           <div id="connection-badge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-bgInput border border-borderSubtle text-textSecondary">
             <span id="connection-dot" class="w-2 h-2 rounded-full bg-textSecondary animate-pulse"></span>
             <span id="connection-text">Conectando...</span>
@@ -100,30 +108,20 @@
           <button id="sound-toggle-btn" title="Ativar/Desativar Som"
             class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-bgInput border border-borderSubtle hover:border-accentYellow/50 text-textPrimary transition">
             <span id="sound-icon">🔊</span>
-            <span class="hidden sm:inline" id="sound-label">Som: ON</span>
+            <span class="hidden md:inline" id="sound-label">Som: ON</span>
           </button>
 
           <button id="reset-bankroll-btn"
             class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-bgInput hover:bg-borderSubtle border border-borderSubtle text-textPrimary transition">
             <span>↺</span>
-            <span>Resetar Banca (1.000 USDT)</span>
+            <span class="hidden sm:inline">Resetar Banca</span>
+            <span class="sm:hidden">Reset</span>
           </button>
         </div>
       </div>
 
-      <!-- Banner Honesto de Mercado (fechável) -->
-      <div id="honest-banner" class="bg-bgInput/90 border border-accentYellow/30 rounded-xl px-3.5 py-2.5 flex items-start justify-between gap-3 text-xs">
-        <div class="flex items-start gap-2.5">
-          <span class="text-accentYellow text-sm shrink-0 mt-0.5">🛡️</span>
-          <p class="text-textSecondary leading-relaxed">
-            <strong class="text-textPrimary">Transparência de Mercado:</strong> no mercado real não existe garantia absoluta de 100% de ganho em todas as operações. Por isso, o <strong class="text-accentYellow">Modo Sniper</strong> exige <strong class="text-upGreen">100% de confirmação técnica (6/6 filtros)</strong> antes de investir, combinado com <strong class="text-textPrimary">Stop Loss</strong> e <strong class="text-textPrimary">Breakeven Automático</strong> para filtrar entradas ruins e proteger seu capital.
-          </p>
-        </div>
-        <button id="close-banner-btn" class="text-textSecondary hover:text-textPrimary px-1.5 py-0.5 rounded-lg hover:bg-bgCard transition shrink-0" title="Fechar aviso">✕</button>
-      </div>
-
-      <!-- 2. QUATRO CARDS SUPERIORES DE KPI (2x2 no mobile/tablet, 4 cols no desktop) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <!-- 5 CARDS SUPERIORES DE KPI -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
         <div class="bg-bgInput/80 border border-borderSubtle rounded-xl px-3.5 py-2.5">
           <span class="block text-[11px] text-textSecondary">Saldo Disponível</span>
           <span id="kpi-balance" class="text-base sm:text-lg font-extrabold tabular-nums text-accentYellow">1.000,00 USDT</span>
@@ -133,15 +131,19 @@
           <span id="kpi-equity" class="text-base sm:text-lg font-extrabold tabular-nums text-textPrimary">1.000,00 USDT</span>
         </div>
         <div class="bg-bgInput/80 border border-borderSubtle rounded-xl px-3.5 py-2.5">
-          <span class="block text-[11px] text-textSecondary">Lucro / Prejuízo Acumulado</span>
+          <span class="block text-[11px] text-textSecondary">Lucro / Prejuízo Acum.</span>
           <span id="kpi-pnl" class="text-base sm:text-lg font-extrabold tabular-nums text-textPrimary">0,00 USDT</span>
         </div>
-        <div class="bg-bgInput/80 border border-borderSubtle rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="bg-bgInput/80 border border-borderSubtle rounded-xl px-3.5 py-2.5">
+          <span class="block text-[11px] text-textSecondary">Win Rate &amp; Trades</span>
+          <span id="kpi-winrate" class="text-base sm:text-lg font-extrabold tabular-nums text-textPrimary">0% (0)</span>
+        </div>
+        <div class="col-span-2 sm:col-span-2 lg:col-span-1 bg-bgInput/80 border border-borderSubtle rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <span class="block text-[11px] text-textSecondary">Estado do Robô</span>
             <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide mt-0.5 truncate">
               <span id="bot-status-dot" class="w-2 h-2 rounded-full bg-textSecondary shrink-0"></span>
-              <span id="bot-status-text" class="text-textSecondary truncate">PARADO</span>
+              <span id="bot-status-text" class="text-textSecondary truncate">AGUARDANDO</span>
             </span>
           </div>
           <div class="text-right shrink-0">
@@ -154,25 +156,48 @@
   </header>
 
   <!-- =========================================================
+       MINI SCANNER MULTI-MOEDAS EM TEMPO REAL
+       ========================================================= -->
+  <section class="max-w-[1600px] w-full mx-auto px-3 sm:px-4 pt-3.5">
+    <div class="bg-bgCard border border-borderSubtle rounded-2xl p-3 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-accentYellow text-sm">📡</span>
+          <h2 class="text-xs font-extrabold uppercase tracking-wide text-textPrimary">Mini Scanner Multi-Moedas (Tempo Real)</h2>
+          <span id="scanner-tf-label" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-bgInput text-accentYellow border border-borderSubtle">1m</span>
+        </div>
+        <label class="inline-flex items-center gap-2 cursor-pointer text-xs bg-bgInput/80 border border-borderSubtle hover:border-accentYellow/50 rounded-lg px-2.5 py-1 transition">
+          <input type="checkbox" id="auto-switch-toggle" class="accent-[#f0b90b] w-3.5 h-3.5 rounded" />
+          <span class="font-semibold text-textPrimary text-[11px]">🔄 Auto-buscar moeda 6/6</span>
+        </label>
+      </div>
+
+      <div id="scanner-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+        <!-- Preenchido dinamicamente -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
        CORPO PRINCIPAL
        ========================================================= -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4">
 
     <!-- COLUNA ESQUERDA (4 cols): CONFIGURAÇÃO DO ROBÔ SNIPER -->
     <section class="lg:col-span-4 flex flex-col gap-4 min-w-0">
-      <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col gap-4">
+      <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col gap-3.5">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="text-accentYellow text-base">🎯</span>
-            <h2 class="text-sm font-bold text-textPrimary">Configuração do Robô Sniper</h2>
+            <h2 class="text-sm font-bold text-textPrimary">Controle Sniper Bidirecional</h2>
           </div>
-          <span class="text-[11px] text-textSecondary">Sem compras cegas</span>
+          <span class="text-[11px] text-textSecondary">Alta &amp; Queda</span>
         </div>
 
         <!-- Moeda e Timeframe -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="flex flex-col gap-3">
           <div>
-            <label for="pair-select" class="block text-[11px] font-medium text-textSecondary mb-1">Moeda (Par)</label>
+            <label for="pair-select" class="block text-[11px] font-medium text-textSecondary mb-1">Moeda Selecionada (Par)</label>
             <select id="pair-select"
               class="w-full bg-bgInput border border-borderSubtle hover:border-accentYellow/60 text-textPrimary font-bold text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-accentYellow transition cursor-pointer">
               <option value="BTCUSDT">BTC / USDT</option>
@@ -183,20 +208,43 @@
             </select>
           </div>
           <div>
-            <span class="block text-[11px] font-medium text-textSecondary mb-1">Tempo Gráfico</span>
-            <div class="grid grid-cols-4 gap-1 bg-bgInput border border-borderSubtle rounded-xl p-1" id="tf-group">
-              <button data-tf="1m" class="tf-btn py-1.5 rounded-lg text-xs font-semibold text-textSecondary hover:text-textPrimary transition">1m</button>
-              <button data-tf="5m" class="tf-btn py-1.5 rounded-lg text-xs font-bold bg-accentYellow text-bgMain transition">5m</button>
+            <span class="block text-[11px] font-medium text-textSecondary mb-1">Tempo Gráfico (Análise Instantânea)</span>
+            <div class="grid grid-cols-5 gap-1 bg-bgInput border border-borderSubtle rounded-xl p-1" id="tf-group">
+              <button data-tf="1m" class="tf-btn py-1.5 rounded-lg text-xs font-bold bg-accentYellow text-bgMain transition">1m</button>
+              <button data-tf="3m" class="tf-btn py-1.5 rounded-lg text-xs font-semibold text-textSecondary hover:text-textPrimary transition">3m</button>
+              <button data-tf="5m" class="tf-btn py-1.5 rounded-lg text-xs font-semibold text-textSecondary hover:text-textPrimary transition">5m</button>
               <button data-tf="15m" class="tf-btn py-1.5 rounded-lg text-xs font-semibold text-textSecondary hover:text-textPrimary transition">15m</button>
               <button data-tf="1h" class="tf-btn py-1.5 rounded-lg text-xs font-semibold text-textSecondary hover:text-textPrimary transition">1h</button>
             </div>
           </div>
         </div>
 
+        <!-- Direção + Nível de Rigor -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="direction-mode" class="block text-[11px] font-medium text-textSecondary mb-1">Direção de Operação</label>
+            <select id="direction-mode"
+              class="w-full bg-bgInput border border-borderSubtle focus:border-accentYellow rounded-xl px-3 py-2 text-xs font-bold text-textPrimary focus:outline-none cursor-pointer">
+              <option value="BOTH" selected>Automático (Alta &amp; Queda)</option>
+              <option value="LONG">Somente Alta (▲ LONG)</option>
+              <option value="SHORT">Somente Queda (▼ SHORT)</option>
+            </select>
+          </div>
+          <div>
+            <label for="rigor-select" class="block text-[11px] font-medium text-textSecondary mb-1">Nível de Rigor</label>
+            <select id="rigor-select"
+              class="w-full bg-bgInput border border-borderSubtle focus:border-accentYellow rounded-xl px-3 py-2 text-xs font-bold text-textPrimary focus:outline-none cursor-pointer">
+              <option value="6" selected>6/6 Sniper (100% Calibrado)</option>
+              <option value="5">5/6 Equilibrado (Mais Ágil)</option>
+              <option value="4">4/6 Turbo Scalp (Alta Freq.)</option>
+            </select>
+          </div>
+        </div>
+
         <!-- Valor para Investir -->
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label for="invest-amount" class="text-[11px] font-medium text-textSecondary">Valor para Investir (USDT)</label>
+            <label for="invest-amount" class="text-[11px] font-medium text-textSecondary">Valor por Operação (USDT)</label>
             <span class="text-[11px] text-textSecondary">Disp: <strong id="avail-inline" class="text-accentYellow tabular-nums">1.000,00</strong></span>
           </div>
           <input type="number" id="invest-amount" value="250" min="10" step="10"
@@ -207,9 +255,8 @@
             <button data-pct="50" class="pct-btn py-1.5 rounded-lg text-xs font-semibold bg-bgInput hover:bg-borderSubtle border border-borderSubtle text-textSecondary hover:text-textPrimary transition">50%</button>
             <button data-pct="100" class="pct-btn py-1.5 rounded-lg text-xs font-semibold bg-bgInput hover:bg-borderSubtle border border-borderSubtle text-textSecondary hover:text-textPrimary transition">100%</button>
           </div>
-          <!-- Aviso amigável de gestão de risco (>50% da banca) -->
           <div id="risk-warning-box" class="hidden mt-2 bg-accentYellow/10 border border-accentYellow/40 rounded-xl px-3 py-2 text-[11px] text-accentYellow leading-snug">
-            ⚠️ <strong>Gestão de Risco:</strong> você selecionou mais de 50% da sua banca em uma única operação. No mercado real, recomenda-se dividir o capital para reduzir riscos.
+            ⚠️ <strong>Gestão de Risco:</strong> mais de 50% da banca em uma única operação aumenta a exposição em caso de reversão.
           </div>
         </div>
 
@@ -217,66 +264,67 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="tp-pct" class="block text-[11px] font-medium text-upGreen mb-1">Meta de Lucro — TP (%)</label>
-            <input type="number" id="tp-pct" value="2.0" min="0.5" max="15" step="0.1"
+            <input type="number" id="tp-pct" value="1.5" min="0.4" max="15" step="0.1"
               class="w-full bg-bgInput border border-borderSubtle focus:border-upGreen rounded-xl px-3 py-2 text-sm font-bold tabular-nums text-upGreen focus:outline-none" />
-            <span class="block text-[10px] text-textSecondary mt-1">De 0,5% a 15%</span>
           </div>
           <div>
             <label for="sl-pct" class="block text-[11px] font-medium text-downRed mb-1">Proteção — Stop (%)</label>
-            <input type="number" id="sl-pct" value="1.0" min="0.5" max="10" step="0.1"
+            <input type="number" id="sl-pct" value="0.8" min="0.3" max="10" step="0.1"
               class="w-full bg-bgInput border border-borderSubtle focus:border-downRed rounded-xl px-3 py-2 text-sm font-bold tabular-nums text-downRed focus:outline-none" />
-            <span class="block text-[10px] text-textSecondary mt-1">De 0,5% a 10%</span>
           </div>
         </div>
 
-        <!-- Rigor da Análise -->
-        <div>
-          <label for="rigor-select" class="block text-[11px] font-medium text-textSecondary mb-1">Rigor da Análise Sniper</label>
-          <select id="rigor-select"
-            class="w-full bg-bgInput border border-borderSubtle focus:border-accentYellow rounded-xl px-3 py-2.5 text-xs font-bold text-textPrimary focus:outline-none cursor-pointer">
-            <option value="6" selected>Máximo — 100% (6/6 filtros) [Recomendado]</option>
-            <option value="5">Alto — 83% (5/6 filtros)</option>
-          </select>
-        </div>
+        <!-- Opções Avançadas -->
+        <div class="flex flex-col gap-2">
+          <div class="bg-bgInput/60 border border-borderSubtle rounded-xl p-2.5">
+            <label class="inline-flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" id="protection-toggle" checked class="mt-0.5 accent-[#f0b90b] w-4 h-4 rounded shrink-0" />
+              <div class="text-xs">
+                <span class="font-bold text-textPrimary block">🛡️ Proteção Breakeven + Trailing Stop</span>
+                <span class="text-[11px] text-textSecondary leading-snug block mt-0.5">
+                  Em 50% do alvo trava risco zero (Breakeven). Acima de 65% o Trailing Stop acompanha o preço travando lucro.
+                </span>
+              </div>
+            </label>
+          </div>
 
-        <!-- Proteção de Lucro (Breakeven Automático) -->
-        <div class="bg-bgInput/60 border border-borderSubtle rounded-xl p-3 flex flex-col gap-1.5">
-          <label class="inline-flex items-start gap-2.5 cursor-pointer">
-            <input type="checkbox" id="breakeven-toggle" checked class="mt-0.5 accent-[#f0b90b] w-4 h-4 rounded shrink-0" />
-            <div class="text-xs">
-              <span class="font-bold text-textPrimary block">🛡️ Ativar Proteção de Lucro (Breakeven Automático)</span>
-              <span class="text-[11px] text-textSecondary leading-snug block mt-0.5">
-                Quando o lucro atingir 50% do caminho até o Alvo (TP), move o Stop automaticamente para o preço de entrada + taxas (0,25%), travando risco zero!
-              </span>
-            </div>
-          </label>
-        </div>
+          <div class="bg-bgInput/60 border border-borderSubtle rounded-xl p-2.5">
+            <label class="inline-flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" id="continuous-toggle" class="mt-0.5 accent-[#f0b90b] w-4 h-4 rounded shrink-0" />
+              <div class="text-xs">
+                <span class="font-bold text-textPrimary block">🔄 Modo Contínuo (Auto-recomeçar em 3s)</span>
+                <span class="text-[11px] text-textSecondary leading-snug block mt-0.5">
+                  Após encerrar e creditar no saldo, aguarda 3 segundos e volta automaticamente a buscar o próximo sinal.
+                </span>
+              </div>
+            </label>
+          </div>
 
-        <!-- Modo Treino Acelerado (5x) -->
-        <div class="bg-bgInput/60 border border-borderSubtle rounded-xl p-3 flex flex-col gap-1.5">
-          <label class="inline-flex items-start gap-2.5 cursor-pointer">
-            <input type="checkbox" id="training-toggle" class="mt-0.5 accent-[#f0b90b] w-4 h-4 rounded shrink-0" />
-            <div class="text-xs">
-              <span class="font-bold text-accentYellow block">⚡ Modo Treino Acelerado (5x)</span>
-              <span class="text-[11px] text-textSecondary leading-snug block mt-0.5">
-                Simula candles rápidos alternando fases de queda (onde o robô bloqueia a entrada e espera) e reversão de alta (onde os 6/6 filtros ficam verdes, ele compra sozinho e busca o alvo).
-              </span>
-            </div>
-          </label>
+          <div class="bg-bgInput/60 border border-borderSubtle rounded-xl p-2.5">
+            <label class="inline-flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" id="training-toggle" class="mt-0.5 accent-[#f0b90b] w-4 h-4 rounded shrink-0" />
+              <div class="text-xs">
+                <span class="font-bold text-accentYellow block">⚡ Modo Treino Acelerado (5x)</span>
+                <span class="text-[11px] text-textSecondary leading-snug block mt-0.5">
+                  Gera ciclos claros de alta e queda acelerados para testar o robô fechando 6/6 em LONG e SHORT em poucos segundos.
+                </span>
+              </div>
+            </label>
+          </div>
         </div>
 
         <!-- Botão Principal -->
         <button id="main-sniper-btn"
           class="w-full py-3.5 rounded-xl font-extrabold text-sm bg-accentYellow hover:bg-accentYellow/90 active:scale-[0.99] text-bgMain transition flex items-center justify-center gap-2 shadow-lg shadow-accentYellow/15">
-          <span id="main-sniper-btn-text">🎯 Iniciar Análise Sniper</span>
+          <span id="main-sniper-btn-text">🎯 Iniciar Análise Sniper (Alta &amp; Queda)</span>
         </button>
       </div>
     </section>
 
-    <!-- COLUNA DIREITA (8 cols): OPERAÇÃO ATIVA + CENTRAL SNIPER 6/6 + GRÁFICO + HISTÓRICO/LOG -->
+    <!-- COLUNA DIREITA (8 cols): OPERAÇÃO ATIVA + CENTRAL BIDIRECIONAL + GRÁFICO + LOG/HISTÓRICO -->
     <section class="lg:col-span-8 flex flex-col gap-4 min-w-0">
 
-      <!-- 5. CARD "OPERAÇÃO EM ANDAMENTO" -->
+      <!-- CARD "OPERAÇÃO EM ANDAMENTO" -->
       <div id="active-trade-card" class="hidden bg-bgCard border-2 border-accentYellow/60 rounded-2xl p-4 flex flex-col gap-3.5 shadow-xl shadow-accentYellow/5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
@@ -284,8 +332,11 @@
             <h2 class="text-sm font-extrabold text-textPrimary">
               OPERAÇÃO EM ANDAMENTO • <span id="act-symbol" class="text-accentYellow">BTCUSDT</span>
             </h2>
-            <span id="act-entry-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-upGreen/15 text-upGreen border border-upGreen/30">
-              Entrada Sniper: 6/6 (100%)
+            <span id="act-dir-badge" class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-upGreen/15 text-upGreen border border-upGreen/40">
+              ▲ LONG / ALTA
+            </span>
+            <span id="act-entry-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-bgInput text-textSecondary border border-borderSubtle">
+              Sniper 6/6
             </span>
           </div>
           <button id="close-trade-now-btn"
@@ -322,69 +373,80 @@
           </div>
         </div>
 
-        <!-- Badge Status Breakeven -->
-        <div id="breakeven-status-bar" class="flex items-center justify-between gap-2 bg-bgInput/70 border border-borderSubtle rounded-xl px-3 py-2 text-xs">
-          <span id="breakeven-status-text" class="font-semibold text-textSecondary">🛡️ Breakeven arma em +1,00%</span>
-          <span class="text-[10px] text-textSecondary">Taxa Spot: 0,1% + 0,1%</span>
+        <!-- Barra Status Proteção -->
+        <div class="flex items-center justify-between gap-2 bg-bgInput/70 border border-borderSubtle rounded-xl px-3 py-2 text-xs">
+          <span id="protection-status-text" class="font-semibold text-textSecondary">🛡️ Breakeven arma em +0,75%</span>
+          <span class="text-[10px] text-textSecondary">Taxas Binance: 0,1% + 0,1%</span>
         </div>
 
-        <!-- Barra de Progresso Visual -->
+        <!-- Barra de Progresso Visual entre Stop e Alvo -->
         <div class="flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-[11px] font-semibold">
-            <span id="bar-sl-label" class="text-downRed">Stop (-1.0%)</span>
+            <span id="bar-sl-label" class="text-downRed">Stop (-0.8%)</span>
             <span id="act-pnl-display" class="text-base font-extrabold tabular-nums text-textPrimary">0,00 USDT (0,00%)</span>
-            <span id="bar-tp-label" class="text-upGreen">Alvo (+2.0%)</span>
+            <span id="bar-tp-label" class="text-upGreen">Alvo (+1.5%)</span>
           </div>
           <div class="relative w-full h-3.5 bg-bgInput rounded-full overflow-hidden border border-borderSubtle">
             <div class="absolute inset-0 flex">
               <div class="w-1/2 h-full bg-downRed/15 border-r border-borderSubtle"></div>
               <div class="w-1/2 h-full bg-upGreen/15"></div>
             </div>
-            <div id="trade-progress-marker" class="absolute top-0 bottom-0 w-2.5 -ml-1.5 rounded-full bg-accentYellow shadow-md transition-all duration-200" style="left: 50%"></div>
+            <div id="trade-progress-marker" class="absolute top-0 bottom-0 w-2.5 -ml-1.5 rounded-full bg-accentYellow shadow-md transition-all duration-150" style="left: 50%"></div>
           </div>
         </div>
       </div>
 
-      <!-- 4. CENTRAL DE ANÁLISE EM TEMPO REAL (PAINEL SNIPER 6/6) -->
-      <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col gap-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-accentYellow">📡</span>
-            <h2 class="text-sm font-bold text-textPrimary">Central de Análise Sniper (6/6 Filtros)</h2>
+      <!-- CENTRAL DE ANÁLISE SNIPER BIDIRECIONAL (LONG & SHORT LADO A LADO) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Painel LONG -->
+        <div id="panel-long-box" class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-upGreen text-sm font-bold">▲</span>
+              <h2 class="text-xs sm:text-sm font-extrabold text-textPrimary">LONG (Lucro na Alta)</h2>
+            </div>
+            <span id="long-score-badge" class="text-xs font-extrabold tabular-nums px-2.5 py-0.5 rounded-full bg-bgInput text-textSecondary">0/6 (0%)</span>
           </div>
-          <span id="sniper-confirm-badge" class="text-xs font-extrabold tabular-nums px-3 py-1 rounded-full bg-bgInput text-textSecondary">
-            Confirmação Técnica: 0% (0/6)
-          </span>
+          <div class="w-full h-2.5 bg-bgInput rounded-full overflow-hidden border border-borderSubtle">
+            <div id="long-progress-bar" class="h-full bg-upGreen transition-all duration-200" style="width: 0%"></div>
+          </div>
+          <div id="long-missing-hint" class="text-[11px] text-textSecondary bg-bgInput/50 border border-borderSubtle/60 rounded-lg px-2.5 py-1.5">
+            Aguardando leitura em tempo real...
+          </div>
+          <div id="long-filters-list" class="flex flex-col gap-1.5 text-xs"></div>
         </div>
 
-        <!-- Barra Horizontal Grande -->
-        <div class="w-full h-3 bg-bgInput rounded-full overflow-hidden border border-borderSubtle">
-          <div id="sniper-progress-bar" class="h-full bg-downRed transition-all duration-300" style="width: 0%"></div>
-        </div>
-
-        <!-- Status Descritivo em Linguagem Simples -->
-        <div id="sniper-status-msg" class="bg-bgInput/80 border border-borderSubtle rounded-xl px-3.5 py-2.5 text-xs text-textSecondary leading-relaxed">
-          Carregando candles para avaliar os 6 filtros técnicos em tempo real...
-        </div>
-
-        <!-- Grade com os 6 Cards Individuais -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5" id="sniper-filters-grid">
-          <!-- Renderizado dinamicamente via JS -->
+        <!-- Painel SHORT -->
+        <div id="panel-short-box" class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-downRed text-sm font-bold">▼</span>
+              <h2 class="text-xs sm:text-sm font-extrabold text-textPrimary">SHORT (Lucro na Queda)</h2>
+            </div>
+            <span id="short-score-badge" class="text-xs font-extrabold tabular-nums px-2.5 py-0.5 rounded-full bg-bgInput text-textSecondary">0/6 (0%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-bgInput rounded-full overflow-hidden border border-borderSubtle">
+            <div id="short-progress-bar" class="h-full bg-downRed transition-all duration-200" style="width: 0%"></div>
+          </div>
+          <div id="short-missing-hint" class="text-[11px] text-textSecondary bg-bgInput/50 border border-borderSubtle/60 rounded-lg px-2.5 py-1.5">
+            Aguardando leitura em tempo real...
+          </div>
+          <div id="short-filters-list" class="flex flex-col gap-1.5 text-xs"></div>
         </div>
       </div>
 
-      <!-- 6. GRÁFICO INTERATIVO EM TEMPO REAL -->
+      <!-- GRÁFICO INTERATIVO EM TEMPO REAL -->
       <div class="bg-bgCard border border-borderSubtle rounded-2xl overflow-hidden flex flex-col">
         <div class="px-4 py-2.5 border-b border-borderSubtle flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-3 text-xs flex-wrap">
-            <span id="chart-title" class="font-bold text-textPrimary">BTCUSDT · 5m</span>
+            <span id="chart-title" class="font-bold text-textPrimary">BTCUSDT · 1m</span>
             <span class="inline-flex items-center gap-1 text-[#f0b90b]"><span class="w-2.5 h-0.5 bg-[#f0b90b]"></span>EMA 9</span>
             <span class="inline-flex items-center gap-1 text-[#3b82f6]"><span class="w-2.5 h-0.5 bg-[#3b82f6]"></span>EMA 21</span>
             <span class="inline-flex items-center gap-1 text-[#a855f7]"><span class="w-2.5 h-0.5 bg-[#a855f7]"></span>EMA 50</span>
           </div>
           <span id="chart-engine-label" class="text-[11px] text-textSecondary">TradingView Chart</span>
         </div>
-        <div class="relative w-full h-[320px] sm:h-[380px]">
+        <div class="relative w-full h-[320px] sm:h-[370px]">
           <div id="chart-container" class="w-full h-full"></div>
           <canvas id="fallback-canvas" class="hidden w-full h-full block"></canvas>
           <div id="chart-loading" class="absolute inset-0 bg-bgCard/85 flex items-center justify-center z-10">
@@ -393,15 +455,15 @@
         </div>
       </div>
 
-      <!-- 7. LOG DO ROBÔ + HISTÓRICO E ESTATÍSTICAS -->
+      <!-- LOG DO ROBÔ + HISTÓRICO -->
       <div class="bg-bgCard border border-borderSubtle rounded-2xl overflow-hidden flex flex-col">
         <div class="px-4 py-2.5 border-b border-borderSubtle flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <button id="tab-log-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-accentYellow text-bgMain transition">
-              Log Sniper (<span id="log-count">0</span>)
+              Log do Robô (<span id="log-count">0</span>)
             </button>
             <button id="tab-hist-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-bgInput text-textSecondary hover:text-textPrimary transition">
-              Histórico &amp; Estatísticas (<span id="hist-count">0</span>)
+              Histórico (<span id="hist-count">0</span>)
             </button>
           </div>
           <button id="clear-hist-btn" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-bgInput hover:bg-downRed/20 hover:text-downRed border border-borderSubtle text-textSecondary transition">
@@ -410,56 +472,97 @@
         </div>
 
         <!-- ABA: LOG -->
-        <div id="panel-log" class="p-3.5 max-h-[260px] overflow-y-auto flex flex-col gap-1.5 font-mono text-xs">
+        <div id="panel-log" class="p-3.5 max-h-[240px] overflow-y-auto flex flex-col gap-1.5 font-mono text-xs">
           <div class="text-textSecondary text-center py-6 font-sans">As decisões do Robô Sniper aparecerão aqui em tempo real.</div>
         </div>
 
-        <!-- ABA: HISTÓRICO & ESTATÍSTICAS -->
-        <div id="panel-hist" class="hidden p-4 flex flex-col gap-4">
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
-              <span class="block text-[11px] text-textSecondary">Total de Trades</span>
-              <span id="stat-total" class="text-base font-extrabold tabular-nums text-textPrimary">0</span>
-            </div>
-            <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
-              <span class="block text-[11px] text-textSecondary">Taxa de Acerto (Win Rate)</span>
-              <span id="stat-winrate" class="text-base font-extrabold tabular-nums text-textPrimary">0%</span>
-            </div>
-            <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
-              <span class="block text-[11px] text-textSecondary">Lucro Médio</span>
-              <span id="stat-avgpnl" class="text-base font-extrabold tabular-nums text-textPrimary">0,00 USDT</span>
-            </div>
-            <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
-              <span class="block text-[11px] text-textSecondary">Lucro Líquido Total</span>
-              <span id="stat-netpnl" class="text-base font-extrabold tabular-nums text-textPrimary">0,00 USDT</span>
-            </div>
+        <!-- ABA: HISTÓRICO -->
+        <div id="panel-hist" class="hidden p-4 overflow-x-auto">
+          <div id="hist-empty" class="text-center py-6 text-xs text-textSecondary">
+            Nenhuma operação finalizada ainda. Inicie a Análise Sniper para registrar seu histórico.
           </div>
-
-          <div class="overflow-x-auto">
-            <div id="hist-empty" class="text-center py-6 text-xs text-textSecondary">
-              Nenhuma operação finalizada ainda. Inicie a Análise Sniper para registrar seu histórico.
-            </div>
-            <table id="hist-table" class="hidden w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="text-textSecondary border-b border-borderSubtle">
-                  <th class="pb-2 font-medium">Data/Hora</th>
-                  <th class="pb-2 font-medium">Moeda</th>
-                  <th class="pb-2 font-medium">Investido</th>
-                  <th class="pb-2 font-medium">Entrada → Saída</th>
-                  <th class="pb-2 font-medium">Motivo</th>
-                  <th class="pb-2 font-medium text-right">Lucro Líquido</th>
-                </tr>
-              </thead>
-              <tbody id="hist-tbody" class="divide-y divide-borderSubtle/60"></tbody>
-            </table>
-          </div>
+          <table id="hist-table" class="hidden w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="text-textSecondary border-b border-borderSubtle">
+                <th class="pb-2 font-medium">Data/Hora</th>
+                <th class="pb-2 font-medium">Par</th>
+                <th class="pb-2 font-medium">Direção</th>
+                <th class="pb-2 font-medium">Entrada → Saída</th>
+                <th class="pb-2 font-medium">Investido</th>
+                <th class="pb-2 font-medium">Motivo</th>
+                <th class="pb-2 font-medium text-right">Resultado Líquido</th>
+              </tr>
+            </thead>
+            <tbody id="hist-tbody" class="divide-y divide-borderSubtle/60"></tbody>
+          </table>
         </div>
       </div>
     </section>
   </main>
 
   <!-- =========================================================
-       MODAL DE RESULTADO AO FINALIZAR OPERAÇÃO
+       RODAPÉ EDUCACIONAL
+       ========================================================= -->
+  <footer class="border-t border-borderSubtle bg-bgCard/60 mt-4">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 text-[11px] text-textSecondary leading-relaxed text-center">
+      ⚠️ <strong>Simulador Educacional (Fase 1.5 — Saldo Virtual):</strong> Os dados de preço vêm da Binance em tempo real (com fallback simulado). No mercado real, nenhum indicador garante 100% de acerto; operações de venda na queda (<strong>SHORT</strong>) na Binance exigem conta de <strong>Futuros ou Margem</strong>.
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODAL: INSTALAR NO NAVEGADOR / BAIXAR WEBAPP (PWA)
+       ========================================================= -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-bgCard border border-borderSubtle rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-accentYellow text-lg">📲</span>
+          <h3 class="text-base font-extrabold text-textPrimary">Instalar no Navegador / Baixar</h3>
+        </div>
+        <button id="close-install-modal-x" class="p-1 rounded-lg text-textSecondary hover:text-textPrimary hover:bg-bgInput">✕</button>
+      </div>
+
+      <div class="p-5 flex flex-col gap-4 text-xs">
+        <div class="flex items-center gap-4 bg-bgInput/80 border border-borderSubtle rounded-xl p-3.5">
+          <img id="modal-app-icon-preview" alt="Ícone TradeLab Pro" class="w-16 h-16 rounded-2xl border-2 border-accentYellow shadow-lg shrink-0" />
+          <div>
+            <h4 class="text-sm font-extrabold text-textPrimary">Binance TradeLab Pro v2.0</h4>
+            <p class="text-[11px] text-textSecondary mt-0.5">Robô Sniper Bidirecional (Alta &amp; Queda)</p>
+            <span class="inline-block mt-1.5 px-2 py-0.5 rounded bg-accentYellow/15 text-accentYellow text-[10px] font-bold">PWA • 512x512 HD</span>
+          </div>
+        </div>
+
+        <button id="native-install-btn"
+          class="w-full py-3 rounded-xl font-extrabold text-sm bg-accentYellow hover:bg-accentYellow/90 text-bgMain transition flex items-center justify-center gap-2">
+          <span>📲</span>
+          <span id="native-install-btn-text">Instalar no Dispositivo</span>
+        </button>
+
+        <div class="bg-bgInput/50 border border-borderSubtle rounded-xl p-3 text-[11px] text-textSecondary leading-relaxed">
+          <strong class="text-textPrimary block mb-1">Como instalar manualmente (3 passos):</strong>
+          1. Abra o menu do navegador (<strong>⋮</strong> no Chrome/Android ou <strong>Compartilhar</strong> no Safari/iOS).<br />
+          2. Toque em <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar aplicativo"</strong>.<br />
+          3. Confirme em <strong>Instalar</strong> para criar o atalho com o ícone oficial!
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="download-html-btn"
+            class="py-2.5 px-3 rounded-xl font-bold text-xs bg-bgInput hover:bg-borderSubtle border border-borderSubtle text-textPrimary transition flex items-center justify-center gap-1.5">
+            <span>⬇️</span>
+            <span>Baixar WebApp (.html)</span>
+          </button>
+          <button id="download-icon-btn"
+            class="py-2.5 px-3 rounded-xl font-bold text-xs bg-bgInput hover:bg-borderSubtle border border-borderSubtle text-textPrimary transition flex items-center justify-center gap-1.5">
+            <span>🖼️</span>
+            <span>Baixar Ícone (.png)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: RESULTADO DA OPERAÇÃO
        ========================================================= -->
   <div id="result-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-bgCard border border-borderSubtle rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
@@ -478,7 +581,7 @@
 
         <div class="bg-bgInput/60 rounded-xl p-3.5 flex flex-col gap-2 border border-borderSubtle/70">
           <div class="flex justify-between">
-            <span class="text-textSecondary">Moeda:</span>
+            <span class="text-textSecondary">Par &amp; Direção:</span>
             <strong id="res-modal-symbol" class="text-textPrimary">--</strong>
           </div>
           <div class="flex justify-between">
@@ -490,7 +593,7 @@
             <span id="res-modal-fees" class="tabular-nums text-textSecondary">--</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-textSecondary">Valor Creditado no Saldo:</span>
+            <span class="text-textSecondary">Creditado no Saldo:</span>
             <strong id="res-modal-returned" class="tabular-nums text-accentYellow">--</strong>
           </div>
           <div class="h-px bg-borderSubtle my-1"></div>
@@ -498,6 +601,10 @@
             <span class="font-bold text-textPrimary">Novo Saldo Disponível:</span>
             <strong id="res-modal-new-balance" class="tabular-nums text-accentYellow">--</strong>
           </div>
+        </div>
+
+        <div id="res-modal-auto-note" class="hidden text-center text-[11px] text-accentYellow font-semibold">
+          🔄 Modo Contínuo ativo: retomando análise em 3 segundos...
         </div>
 
         <button id="close-res-modal-btn" class="w-full py-3 rounded-xl font-extrabold text-sm bg-accentYellow hover:bg-accentYellow/90 text-bgMain transition">
@@ -515,8 +622,127 @@
       'use strict';
 
       // =======================================================
-      // 1. CONFIGURAÇÕES E ESTADO GLOBAL
+      // 1. GERADOR DE ÍCONE CUSTOMIZADO (CANVAS 2D) + PWA MANIFEST
       // =======================================================
+      let icon192DataUrl = '';
+      let icon512DataUrl = '';
+      let deferredInstallPrompt = null;
+
+      function drawAppIcon(size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const r = size * 0.2;
+
+        ctx.fillStyle = '#0B0E11';
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.arcTo(size, 0, size, size, r);
+        ctx.arcTo(size, size, 0, size, r);
+        ctx.arcTo(0, size, 0, 0, r);
+        ctx.arcTo(0, 0, size, 0, r);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#F0B90B';
+        ctx.lineWidth = size * 0.045;
+        ctx.stroke();
+
+        const cx = size * 0.5, cy = size * 0.5;
+        ctx.strokeStyle = 'rgba(240, 185, 11, 0.35)';
+        ctx.lineWidth = size * 0.02;
+        ctx.beginPath();
+        ctx.arc(cx, cy, size * 0.34, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx, size * 0.1); ctx.lineTo(cx, size * 0.22);
+        ctx.moveTo(cx, size * 0.78); ctx.lineTo(cx, size * 0.9);
+        ctx.moveTo(size * 0.1, cy); ctx.lineTo(size * 0.22, cy);
+        ctx.moveTo(size * 0.78, cy); ctx.lineTo(size * 0.9, cy);
+        ctx.stroke();
+
+        // Candle vermelho
+        ctx.fillStyle = '#F6465D';
+        ctx.strokeStyle = '#F6465D';
+        ctx.lineWidth = size * 0.025;
+        ctx.beginPath();
+        ctx.moveTo(size * 0.33, size * 0.27);
+        ctx.lineTo(size * 0.33, size * 0.72);
+        ctx.stroke();
+        ctx.fillRect(size * 0.27, size * 0.36, size * 0.12, size * 0.25);
+
+        // Candle verde
+        ctx.fillStyle = '#0ECB81';
+        ctx.strokeStyle = '#0ECB81';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.67, size * 0.24);
+        ctx.lineTo(size * 0.67, size * 0.74);
+        ctx.stroke();
+        ctx.fillRect(size * 0.61, size * 0.34, size * 0.12, size * 0.28);
+
+        // Raio dourado
+        ctx.fillStyle = '#F0B90B';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.54, size * 0.22);
+        ctx.lineTo(size * 0.41, size * 0.53);
+        ctx.lineTo(size * 0.50, size * 0.53);
+        ctx.lineTo(size * 0.46, size * 0.78);
+        ctx.lineTo(size * 0.60, size * 0.46);
+        ctx.lineTo(size * 0.51, size * 0.46);
+        ctx.closePath();
+        ctx.fill();
+
+        return canvas.toDataURL('image/png');
+      }
+
+      function setupPWAAndIcons() {
+        icon192DataUrl = drawAppIcon(192);
+        icon512DataUrl = drawAppIcon(512);
+
+        document.getElementById('header-app-icon').src = icon192DataUrl;
+        document.getElementById('modal-app-icon-preview').src = icon512DataUrl;
+
+        const addHeadLink = (rel, href, sizes) => {
+          const link = document.createElement('link');
+          link.rel = rel;
+          link.href = href;
+          if (sizes) link.sizes = sizes;
+          document.head.appendChild(link);
+        };
+        addHeadLink('icon', icon192DataUrl, '192x192');
+        addHeadLink('apple-touch-icon', icon512DataUrl, '512x512');
+
+        try {
+          const manifest = {
+            name: 'Binance TradeLab Pro v2.0',
+            short_name: 'TradeLab Pro',
+            description: 'Robô Sniper Bidirecional (Alta & Queda) com análise 6/6 ultra-rápida.',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#0B0E11',
+            theme_color: '#0B0E11',
+            icons: [
+              { src: icon192DataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: icon512DataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          addHeadLink('manifest', URL.createObjectURL(blob));
+        } catch {}
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          document.getElementById('native-install-btn-text').textContent = 'Instalar Agora no Dispositivo (PWA)';
+        });
+      }
+
+      // =======================================================
+      // 2. CONFIGURAÇÕES E ESTADO GLOBAL
+      // =======================================================
+      const PAIR_LIST = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT'];
       const PAIRS = {
         BTCUSDT: { base: 'BTC', priceDec: 2, qtyDec: 5, demoPrice: 96500 },
         ETHUSDT: { base: 'ETH', priceDec: 2, qtyDec: 4, demoPrice: 3450 },
@@ -525,37 +751,45 @@
         XRPUSDT: { base: 'XRP', priceDec: 4, qtyDec: 1, demoPrice: 2.35 }
       };
 
-      const TF_SECONDS = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600 };
-      const STORAGE_KEY = 'binance_tradelab_sniper_v15';
-      const FEE_RATE = 0.001; // 0,1% compra + 0,1% venda
+      const TF_SECONDS = { '1m': 60, '3m': 180, '5m': 300, '15m': 900, '1h': 3600 };
+      const STORAGE_KEY = 'binance_tradelab_pro_v2';
+      const FEE_RATE = 0.001; // 0,10% entrada + 0,10% saída
 
       const state = {
         symbol: 'BTCUSDT',
-        interval: '5m',
+        interval: '1m',
         candles: [],
         livePrice: 0,
         ema9: [],
         ema21: [],
         ema50: [],
-        sniperEval: { passed: 0, pct: 0, filters: [], statusMsg: '' },
+        evalLong: { passed: 0, pct: 0, filters: [], strength: 0 },
+        evalShort: { passed: 0, pct: 0, filters: [], strength: 0 },
 
-        // Estado do Robô: PARADO | ANALISANDO | OPERACAO
-        botStatus: 'PARADO',
+        botStatus: 'AGUARDANDO', // AGUARDANDO | ANALISANDO | OPERACAO
         soundEnabled: true,
         trainingMode: false,
         trainingTickCount: 0,
 
-        // Conexão
         ws: null,
         simTimer: null,
+        scannerTimer: null,
+        continuousTimeout: null,
+        lastEvalAt: 0,
+        evalCountWindow: 0,
+        evalPerSec: 0,
         lastRejectLogAt: 0,
 
-        // Carteira persistente
+        scannerData: {}, // { BTCUSDT: { price, longPassed, shortPassed } }
         wallet: loadWallet()
       };
 
+      PAIR_LIST.forEach(sym => {
+        state.scannerData[sym] = { price: PAIRS[sym].demoPrice, longPassed: 0, shortPassed: 0 };
+      });
+
       // =======================================================
-      // 2. PERSISTÊNCIA (LOCALSTORAGE)
+      // 3. PERSISTÊNCIA (LOCALSTORAGE)
       // =======================================================
       function defaultWallet() {
         return { balance: 1000, activeTrade: null, history: [] };
@@ -578,7 +812,7 @@
       }
 
       // =======================================================
-      // 3. UTILITÁRIOS (FORMATAÇÃO, TOAST, SOM WEB AUDIO API)
+      // 4. UTILITÁRIOS (FORMATAÇÃO, TOAST, SOM WEB AUDIO API)
       // =======================================================
       const getPriceDec = (sym = state.symbol) => PAIRS[sym]?.priceDec ?? 2;
       const getQtyDec = (sym = state.symbol) => PAIRS[sym]?.qtyDec ?? 4;
@@ -610,7 +844,7 @@
         setTimeout(() => {
           el.classList.add('opacity-0', 'translate-y-2');
           setTimeout(() => el.remove(), 300);
-        }, 3800);
+        }, 3600);
       }
 
       let audioCtx = null;
@@ -653,8 +887,24 @@
         } catch {}
       }
 
+      // Contador de análises/seg no cabeçalho
+      setInterval(() => {
+        state.evalPerSec = state.evalCountWindow;
+        state.evalCountWindow = 0;
+        const txt = document.getElementById('scan-pulse-text');
+        const dot = document.getElementById('scan-pulse-dot');
+        if (txt) {
+          txt.textContent = `⚡ Varredura • 250ms (${state.evalPerSec}/s)`;
+        }
+        if (dot) {
+          dot.className = state.botStatus === 'ANALISANDO'
+            ? 'w-2 h-2 rounded-full bg-upGreen animate-ping'
+            : 'w-2 h-2 rounded-full bg-accentYellow animate-pulse';
+        }
+      }, 1000);
+
       // =======================================================
-      // 4. LOG EM TEMPO REAL DO ROBÔ SNIPER
+      // 5. LOG EM TEMPO REAL
       // =======================================================
       const botLogs = [];
       function addLog(msg, type = 'info') {
@@ -680,7 +930,7 @@
       }
 
       // =======================================================
-      // 5. MOTOR DE GRÁFICO (LIGHTWEIGHT CHARTS + FALLBACK CANVAS 2D)
+      // 6. MOTOR DE GRÁFICO (LIGHTWEIGHT CHARTS + FALLBACK CANVAS 2D)
       // =======================================================
       const chartContainer = document.getElementById('chart-container');
       const fallbackCanvas = document.getElementById('fallback-canvas');
@@ -741,16 +991,20 @@
           if (trade && trade.symbol === state.symbol) {
             tradeLines.entry = candleSeries.createPriceLine({
               price: trade.entryPrice, color: '#f0b90b', lineWidth: 1.5,
-              lineStyle: LightweightCharts.LineStyle.Solid, axisLabelVisible: true, title: 'ENTRADA'
+              lineStyle: LightweightCharts.LineStyle.Solid, axisLabelVisible: true,
+              title: `ENTRADA ${trade.direction}`
             });
             tradeLines.tp = candleSeries.createPriceLine({
               price: trade.tpPrice, color: '#0ecb81', lineWidth: 1.5,
               lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: 'ALVO (TP)'
             });
             tradeLines.sl = candleSeries.createPriceLine({
-              price: trade.slPrice, color: trade.breakevenActive ? '#3b82f6' : '#f6465d', lineWidth: 1.5,
-              lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true,
-              title: trade.breakevenActive ? 'BREAKEVEN' : 'STOP (SL)'
+              price: trade.slPrice,
+              color: trade.trailingActive ? '#0ecb81' : (trade.breakevenActive ? '#3b82f6' : '#f6465d'),
+              lineWidth: 1.5,
+              lineStyle: LightweightCharts.LineStyle.Dashed,
+              axisLabelVisible: true,
+              title: trade.trailingActive ? 'TRAILING' : (trade.breakevenActive ? 'BREAKEVEN' : 'STOP (SL)')
             });
           }
         } else {
@@ -789,14 +1043,14 @@
         let maxP = Math.max(...slice.map(c => c.high));
         const trade = state.wallet.activeTrade;
         if (trade && trade.symbol === state.symbol) {
-          minP = Math.min(minP, trade.slPrice);
-          maxP = Math.max(maxP, trade.tpPrice);
+          minP = Math.min(minP, trade.slPrice, trade.tpPrice);
+          maxP = Math.max(maxP, trade.slPrice, trade.tpPrice);
         }
         const pad = (maxP - minP) * 0.1 || 1;
         minP -= pad; maxP += pad;
         const yOf = p => h - ((p - minP) / (maxP - minP)) * (h - 24) - 12;
 
-        const step = (w - 60) / slice.length;
+        const step = (w - 64) / slice.length;
         slice.forEach((c, i) => {
           const x = 10 + i * step + step / 2;
           const up = c.close >= c.open;
@@ -810,24 +1064,24 @@
 
         if (trade && trade.symbol === state.symbol) {
           [
-            { p: trade.entryPrice, color: '#f0b90b', lbl: 'ENTRADA' },
+            { p: trade.entryPrice, color: '#f0b90b', lbl: trade.direction },
             { p: trade.tpPrice, color: '#0ecb81', lbl: 'TP' },
-            { p: trade.slPrice, color: trade.breakevenActive ? '#3b82f6' : '#f6465d', lbl: trade.breakevenActive ? 'BE' : 'SL' }
+            { p: trade.slPrice, color: trade.breakevenActive ? '#3b82f6' : '#f6465d', lbl: trade.trailingActive ? 'TRL' : (trade.breakevenActive ? 'BE' : 'SL') }
           ].forEach(l => {
             const y = yOf(l.p);
             ctx.strokeStyle = l.color;
             ctx.setLineDash([4, 4]);
-            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w - 50, y); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w - 54, y); ctx.stroke();
             ctx.setLineDash([]);
             ctx.fillStyle = l.color;
             ctx.font = '10px Inter, sans-serif';
-            ctx.fillText(l.lbl, w - 48, y + 3);
+            ctx.fillText(l.lbl, w - 50, y + 3);
           });
         }
       }
 
       // =======================================================
-      // 6. CÁLCULOS TÉCNICOS (EMA 9/21/50, RSI 14, MACD, ATR 14, VOLUME)
+      // 7. MOTOR SNIPER BIDIRECIONAL CALIBRADO (FIX 1m + VOLUME PROJETADO)
       // =======================================================
       function calcEMAValues(values, period) {
         if (values.length < period) return [];
@@ -872,7 +1126,7 @@
         return res;
       }
 
-      function calcMACDHistogram(closes) {
+      function calcMACDData(closes) {
         const ema12 = calcEMAValues(closes, 12);
         const ema26 = calcEMAValues(closes, 26);
         const macdLine = [];
@@ -881,151 +1135,324 @@
         }
         const signal = calcEMAValues(macdLine, 9);
         const hist = [];
+        let lastMacd = 0, lastSig = 0;
         for (let i = 0; i < macdLine.length; i++) {
-          if (signal[i] !== null) hist.push(macdLine[i] - signal[i]);
+          if (signal[i] !== null) {
+            hist.push(macdLine[i] - signal[i]);
+            lastMacd = macdLine[i];
+            lastSig = signal[i];
+          }
         }
-        return hist;
+        return {
+          macd: lastMacd,
+          signal: lastSig,
+          histNow: hist[hist.length - 1] ?? 0,
+          histPrev: hist[hist.length - 2] ?? 0
+        };
       }
 
-      function calcATR(candles, period = 14) {
-        if (candles.length <= period) return 0;
-        const trs = [];
-        for (let i = 1; i < candles.length; i++) {
-          const h = candles[i].high, l = candles[i].low, pc = candles[i - 1].close;
-          trs.push(Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc)));
+      // Função pura reutilizável (usada tanto na moeda principal quanto no Mini Scanner!)
+      function evaluateCandles(candles, interval, symbol) {
+        if (!candles || candles.length < 36) {
+          return {
+            long: { passed: 0, pct: 0, filters: [], strength: 0 },
+            short: { passed: 0, pct: 0, filters: [], strength: 0 }
+          };
         }
-        let atr = trs.slice(0, period).reduce((a, b) => a + b, 0) / period;
-        for (let i = period; i < trs.length; i++) atr = (atr * (period - 1) + trs[i]) / period;
-        return atr;
+
+        const closes = candles.map(x => x.close);
+        const last = candles[candles.length - 1];
+        const prev = candles[candles.length - 2];
+        const prev2 = candles[candles.length - 3] || prev;
+
+        const ema9Arr = calcEMAValues(closes, 9);
+        const ema21Arr = calcEMAValues(closes, 21);
+        const e9 = ema9Arr[ema9Arr.length - 1];
+        const e9Prev = ema9Arr[ema9Arr.length - 2] ?? e9;
+        const e21 = ema21Arr[ema21Arr.length - 1];
+
+        const rsiArr = calcRSIValues(closes, 14);
+        const rsiNow = rsiArr[rsiArr.length - 1] ?? 50;
+
+        const macdData = calcMACDData(closes);
+
+        // FIX CRÍTICO DO 1m: Volume Projetado pelo tempo decorrido do candle atual OU último candle fechado >= 65% da média 20
+        const volSlice = candles.slice(-21, -1);
+        const avgVol = volSlice.reduce((s, x) => s + (x.volume || 1), 0) / (volSlice.length || 1);
+        const tfSec = TF_SECONDS[interval] || 60;
+        const nowSec = Math.floor(Date.now() / 1000);
+        const elapsedSec = Math.max(1, nowSec - last.time);
+        const elapsedFraction = Math.min(1, Math.max(elapsedSec / tfSec, 0.15));
+        const projectedVol = (last.volume || 0) / elapsedFraction;
+        const prevVol = prev.volume || 0;
+        const bestVolRatio = Math.max(projectedVol / avgVol, prevVol / avgVol);
+        const volPct = Math.round(bestVolRatio * 100);
+        const volOk = bestVolRatio >= 0.65;
+
+        const price = last.close;
+
+        // 6 Filtros LONG (Alta) — Calibrados e sem contradição
+        const longFilters = [
+          {
+            name: '1. Tendência Curta (EMA 9/21)',
+            ok: e9 >= e21 || (price > e9 && e9 > e9Prev),
+            detail: `E9 ${fmtPrice(e9, symbol)} / E21 ${fmtPrice(e21, symbol)}`,
+            miss: 'EMA 9 precisa cruzar ≥ EMA 21'
+          },
+          {
+            name: '2. Posição Preço (≥ EMA 21)',
+            ok: price >= e21,
+            detail: `Preço ${fmtPrice(price, symbol)}`,
+            miss: `Preço precisa ≥ ${fmtPrice(e21, symbol)}`
+          },
+          {
+            name: '3. Força RSI (45 a 78)',
+            ok: rsiNow >= 45 && rsiNow <= 78,
+            detail: `RSI ${rsiNow.toFixed(1)}`,
+            miss: rsiNow < 45 ? `RSI ${rsiNow.toFixed(1)} / precisa ≥ 45` : `RSI ${rsiNow.toFixed(1)} / sobrecomprado > 78`
+          },
+          {
+            name: '4. Momentum MACD',
+            ok: macdData.macd >= macdData.signal || macdData.histNow >= macdData.histPrev,
+            detail: `Hist ${macdData.histNow >= 0 ? '+' : ''}${macdData.histNow.toFixed(3)}`,
+            miss: 'Histograma MACD precisa acelerar para cima'
+          },
+          {
+            name: '5. Fluxo / Ação do Preço',
+            ok: last.close >= last.open || price > Math.max(prev.open, prev2.open),
+            detail: last.close >= last.open ? 'Candle Verde' : 'Retomada',
+            miss: 'Candle precisa virar comprador (verde)'
+          },
+          {
+            name: '6. Volume Projetado (≥ 65%)',
+            ok: volOk,
+            detail: `${volPct}% da média`,
+            miss: `Volume ${volPct}% / precisa ≥ 65%`
+          }
+        ];
+
+        // 6 Filtros SHORT (Queda) — Espelho exato
+        const shortFilters = [
+          {
+            name: '1. Tendência Curta (EMA 9/21)',
+            ok: e9 <= e21 || (price < e9 && e9 < e9Prev),
+            detail: `E9 ${fmtPrice(e9, symbol)} / E21 ${fmtPrice(e21, symbol)}`,
+            miss: 'EMA 9 precisa cruzar ≤ EMA 21'
+          },
+          {
+            name: '2. Posição Preço (≤ EMA 21)',
+            ok: price <= e21,
+            detail: `Preço ${fmtPrice(price, symbol)}`,
+            miss: `Preço precisa ≤ ${fmtPrice(e21, symbol)}`
+          },
+          {
+            name: '3. Força RSI (22 a 55)',
+            ok: rsiNow >= 22 && rsiNow <= 55,
+            detail: `RSI ${rsiNow.toFixed(1)}`,
+            miss: rsiNow > 55 ? `RSI ${rsiNow.toFixed(1)} / precisa ≤ 55` : `RSI ${rsiNow.toFixed(1)} / sobrevendido < 22`
+          },
+          {
+            name: '4. Momentum MACD',
+            ok: macdData.macd <= macdData.signal || macdData.histNow <= macdData.histPrev,
+            detail: `Hist ${macdData.histNow >= 0 ? '+' : ''}${macdData.histNow.toFixed(3)}`,
+            miss: 'Histograma MACD precisa acelerar para baixo'
+          },
+          {
+            name: '5. Fluxo / Ação do Preço',
+            ok: last.close <= last.open || price < Math.min(prev.open, prev2.open),
+            detail: last.close <= last.open ? 'Candle Vermelho' : 'Rejeição',
+            miss: 'Candle precisa virar vendedor (vermelho)'
+          },
+          {
+            name: '6. Volume Projetado (≥ 65%)',
+            ok: volOk,
+            detail: `${volPct}% da média`,
+            miss: `Volume ${volPct}% / precisa ≥ 65%`
+          }
+        ];
+
+        const lp = longFilters.filter(f => f.ok).length;
+        const sp = shortFilters.filter(f => f.ok).length;
+
+        return {
+          long: { passed: lp, pct: Math.round((lp / 6) * 100), filters: longFilters, strength: rsiNow + (macdData.histNow > 0 ? 10 : 0) },
+          short: { passed: sp, pct: Math.round((sp / 6) * 100), filters: shortFilters, strength: (100 - rsiNow) + (macdData.histNow < 0 ? 10 : 0) }
+        };
       }
 
-      function evaluateSniperFilters() {
+      function evaluateMainSymbol() {
         const c = state.candles;
-        if (c.length < 55) return;
+        if (c.length < 36) return;
 
         state.ema9 = calcEMASeries(c, 9);
         state.ema21 = calcEMASeries(c, 21);
         state.ema50 = calcEMASeries(c, 50);
 
-        const closes = c.map(x => x.close);
-        const last = c[c.length - 1];
-        const e9 = state.ema9[state.ema9.length - 1]?.value;
-        const e21 = state.ema21[state.ema21.length - 1]?.value;
-        const e50 = state.ema50[state.ema50.length - 1]?.value;
-        const e50Prev = state.ema50[state.ema50.length - 2]?.value ?? e50;
+        const res = evaluateCandles(c, state.interval, state.symbol);
+        state.evalLong = res.long;
+        state.evalShort = res.short;
 
-        const rsiArr = calcRSIValues(closes, 14);
-        const rsiNow = rsiArr[rsiArr.length - 1] ?? 50;
-        const rsiPrev = rsiArr[rsiArr.length - 2] ?? rsiNow;
+        // Atualiza também o cartão da moeda atual no Mini Scanner
+        state.scannerData[state.symbol] = {
+          price: state.livePrice,
+          longPassed: res.long.passed,
+          shortPassed: res.short.passed
+        };
 
-        const macdHist = calcMACDHistogram(closes);
-        const histNow = macdHist[macdHist.length - 1] ?? 0;
-        const histPrev = macdHist[macdHist.length - 2] ?? histNow;
-
-        const atr = calcATR(c, 14);
-        const atrPct = (atr / last.close) * 100;
-
-        const volSlice = c.slice(-11, -1);
-        const avgVol = volSlice.reduce((s, x) => s + (x.volume || 1), 0) / (volSlice.length || 1);
-        const volRatio = ((last.volume || avgVol) / (avgVol || 1)) * 100;
-
-        // 6 Filtros Sniper
-        const f1 = last.close > e50 || e50 > e50Prev;
-        const f2 = e9 > e21;
-        const f3 = rsiNow >= 45 && rsiNow <= 68 && rsiNow >= rsiPrev;
-        const f4 = histNow > 0 && histNow >= histPrev;
-        const f5 = last.close > last.open;
-        const f6 = volRatio >= 90 && atrPct <= 2.5;
-
-        const filters = [
-          {
-            id: 1, name: 'Tendência Macro', ok: f1,
-            val: last.close > e50 ? 'Acima EMA 50' : (e50 > e50Prev ? 'EMA 50 Subindo' : 'Abaixo EMA 50'),
-            desc: 'Preço > EMA 50 ou média apontando para cima'
-          },
-          {
-            id: 2, name: 'Tendência Curta', ok: f2,
-            val: f2 ? 'EMA 9 > EMA 21' : 'EMA 9 < EMA 21',
-            desc: 'Cruzamento comprador de curto prazo'
-          },
-          {
-            id: 3, name: 'Força RSI (14)', ok: f3,
-            val: `${rsiNow.toFixed(1)} (${rsiNow >= rsiPrev ? '↑' : '↓'})`,
-            desc: 'Ideal entre 45 e 68 apontando para cima'
-          },
-          {
-            id: 4, name: 'Momentum MACD', ok: f4,
-            val: `${histNow >= 0 ? '+' : ''}${histNow.toFixed(4)}`,
-            desc: 'Histograma positivo e ganhando força'
-          },
-          {
-            id: 5, name: 'Candle Comprador', ok: f5,
-            val: f5 ? 'Verde (Alta)' : 'Vermelho (Queda)',
-            desc: 'Fechamento atual acima da abertura'
-          },
-          {
-            id: 6, name: 'Volume & Risco', ok: f6,
-            val: `Vol ${volRatio.toFixed(0)}% | ATR ${atrPct.toFixed(2)}%`,
-            desc: 'Volume >= 90% da média e risco controlado'
-          }
-        ];
-
-        const passed = filters.filter(f => f.ok).length;
-        const pct = Math.round((passed / 6) * 100);
-        const required = parseInt(document.getElementById('rigor-select').value, 10) || 6;
-
-        let statusMsg = '';
-        if (passed >= required) {
-          statusMsg = `✅ Momento ideal confirmado! ${passed} de 6 filtros aprovados (${pct}%). ${state.botStatus === 'ANALISANDO' ? 'Executando entrada Sniper agora!' : 'Clique em "Iniciar Análise Sniper" para operar.'}`;
-        } else if (!f5 || !f2) {
-          statusMsg = `⏳ Aguardando momento ideal: ${passed} de 6 filtros aprovados. O robô NÃO vai comprar agora porque o preço está em queda ou sem força compradora.`;
-        } else {
-          statusMsg = `⏳ Analisando gráfico: ${passed} de 6 filtros aprovados. Aguardando confirmação completa (${required}/6) para liberar a entrada com segurança.`;
-        }
-
-        state.sniperEval = { passed, pct, filters, statusMsg };
-        renderSniperPanel();
+        state.evalCountWindow++;
+        renderBidirectionalPanels();
+        renderScannerGrid();
       }
 
-      function renderSniperPanel() {
-        const { passed, pct, filters, statusMsg } = state.sniperEval;
+      function renderBidirectionalPanels() {
+        const dirMode = document.getElementById('direction-mode').value;
         const required = parseInt(document.getElementById('rigor-select').value, 10) || 6;
+        document.getElementById('panel-long-box').style.opacity = dirMode === 'SHORT' ? '0.45' : '1';
+        document.getElementById('panel-short-box').style.opacity = dirMode === 'LONG' ? '0.45' : '1';
 
-        const badge = document.getElementById('sniper-confirm-badge');
-        const bar = document.getElementById('sniper-progress-bar');
-        badge.textContent = `Confirmação Técnica: ${pct}% (${passed}/6 critérios aprovados)`;
-        bar.style.width = `${pct}%`;
+        const renderSide = (evalObj, badgeId, barId, hintId, listId, accentClass, readyText) => {
+          const badge = document.getElementById(badgeId);
+          badge.textContent = `${evalObj.passed}/6 (${evalObj.pct}%)`;
+          badge.className = evalObj.passed >= required
+            ? 'text-xs font-extrabold tabular-nums px-2.5 py-0.5 rounded-full bg-accentYellow text-bgMain animate-pulse'
+            : 'text-xs font-extrabold tabular-nums px-2.5 py-0.5 rounded-full bg-bgInput text-textSecondary';
 
-        if (passed >= required) {
-          badge.className = 'text-xs font-extrabold tabular-nums px-3 py-1 rounded-full bg-upGreen/15 text-upGreen border border-upGreen/30';
-          bar.className = 'h-full bg-upGreen transition-all duration-300';
-        } else if (passed >= 4) {
-          badge.className = 'text-xs font-extrabold tabular-nums px-3 py-1 rounded-full bg-accentYellow/15 text-accentYellow border border-accentYellow/30';
-          bar.className = 'h-full bg-accentYellow transition-all duration-300';
-        } else {
-          badge.className = 'text-xs font-extrabold tabular-nums px-3 py-1 rounded-full bg-downRed/15 text-downRed border border-downRed/30';
-          bar.className = 'h-full bg-downRed transition-all duration-300';
-        }
+          document.getElementById(barId).style.width = `${evalObj.pct}%`;
 
-        document.getElementById('sniper-status-msg').textContent = statusMsg;
+          const hintEl = document.getElementById(hintId);
+          const missing = evalObj.filters.filter(f => !f.ok);
+          if (evalObj.passed >= required) {
+            hintEl.innerHTML = `<span class="text-upGreen font-bold">⚡ ${readyText} (${evalObj.passed}/6 aprovado!)</span>`;
+          } else if (missing.length === 1) {
+            hintEl.innerHTML = `<span class="text-accentYellow font-semibold">Falta apenas 1 filtro:</span> ${missing[0].miss}`;
+          } else {
+            hintEl.innerHTML = `<span class="text-textSecondary">Faltam ${missing.length} filtros (próximo: ${missing[0]?.miss || '--'})</span>`;
+          }
 
-        const grid = document.getElementById('sniper-filters-grid');
-        grid.innerHTML = filters.map(f => `
-          <div class="rounded-xl p-2.5 border transition ${f.ok ? 'bg-upGreen/5 border-upGreen/35' : 'bg-bgInput/60 border-borderSubtle'}">
-            <div class="flex items-center justify-between gap-1 mb-1">
-              <span class="text-xs font-bold text-textPrimary">${f.id}. ${f.name}</span>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${f.ok ? 'bg-upGreen/15 text-upGreen' : 'bg-downRed/15 text-downRed'}">
-                ${f.ok ? '✅ Aprovado' : '❌ Bloqueado'}
-              </span>
+          document.getElementById(listId).innerHTML = evalObj.filters.map(f => `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-bgInput/60 border ${f.ok ? accentClass : 'border-borderSubtle/60'}">
+              <div class="min-w-0">
+                <span class="text-[11px] font-medium text-textPrimary block truncate">${f.name}</span>
+                <span class="text-[10px] text-textSecondary">${f.detail}</span>
+              </div>
+              <span class="text-[10px] font-bold shrink-0 ${f.ok ? 'text-upGreen' : 'text-downRed'}">${f.ok ? '✅ OK' : '❌ Falta'}</span>
             </div>
-            <div class="text-xs font-extrabold tabular-nums ${f.ok ? 'text-upGreen' : 'text-textSecondary'}">${f.val}</div>
-            <div class="text-[10px] text-textSecondary mt-0.5 leading-snug">${f.desc}</div>
-          </div>
-        `).join('');
+          `).join('');
+        };
+
+        renderSide(state.evalLong, 'long-score-badge', 'long-progress-bar', 'long-missing-hint', 'long-filters-list', 'border-upGreen/40', 'SINAL LONG PRONTO');
+        renderSide(state.evalShort, 'short-score-badge', 'short-progress-bar', 'short-missing-hint', 'short-filters-list', 'border-downRed/40', 'SINAL SHORT PRONTO');
       }
 
       // =======================================================
-      // 7. MOTOR DO ROBÔ SNIPER (ENTRADA, BREAKEVEN E SAÍDA)
+      // 8. MINI SCANNER MULTI-MOEDAS EM TEMPO REAL
+      // =======================================================
+      function renderScannerGrid() {
+        const grid = document.getElementById('scanner-grid');
+        const required = parseInt(document.getElementById('rigor-select').value, 10) || 6;
+        const dirMode = document.getElementById('direction-mode').value;
+
+        grid.innerHTML = PAIR_LIST.map(sym => {
+          const d = state.scannerData[sym] || { price: 0, longPassed: 0, shortPassed: 0 };
+          const active = sym === state.symbol;
+          const longReady = (dirMode === 'BOTH' || dirMode === 'LONG') && d.longPassed >= required;
+          const shortReady = (dirMode === 'BOTH' || dirMode === 'SHORT') && d.shortPassed >= required;
+          const isReady = longReady || shortReady;
+
+          return `
+            <button data-scan-sym="${sym}"
+              class="text-left rounded-xl p-2.5 border transition flex flex-col gap-1 ${
+                active
+                  ? 'bg-bgInput border-accentYellow shadow-md shadow-accentYellow/10'
+                  : (isReady ? 'bg-bgInput/90 border-upGreen/60 hover:border-upGreen' : 'bg-bgInput/50 border-borderSubtle hover:border-textSecondary/50')
+              }">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold text-textPrimary">${PAIRS[sym].base}<span class="text-textSecondary font-normal">/USDT</span></span>
+                ${isReady ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-accentYellow text-bgMain animate-pulse">⚡ ${required}/6 PRONTO!</span>` : ''}
+              </div>
+              <span class="text-xs font-bold tabular-nums text-textPrimary">${fmtPrice(d.price, sym)}</span>
+              <div class="flex items-center justify-between text-[10px] font-bold tabular-nums mt-0.5">
+                <span class="${d.longPassed >= required ? 'text-upGreen' : 'text-textSecondary'}">▲ ${d.longPassed}/6</span>
+                <span class="${d.shortPassed >= required ? 'text-downRed' : 'text-textSecondary'}">▼ ${d.shortPassed}/6</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('button[data-scan-sym]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sym = btn.dataset.scanSym;
+            if (sym !== state.symbol) {
+              state.symbol = sym;
+              document.getElementById('pair-select').value = sym;
+              addLog(`📡 Moeda trocada via Scanner para ${sym}.`, 'info');
+              loadMarket();
+            }
+          });
+        });
+      }
+
+      async function pollOtherCoinsScanner() {
+        if (state.trainingMode) {
+          // No modo treino, espelha scores realistas nas outras moedas
+          PAIR_LIST.forEach(sym => {
+            if (sym === state.symbol) return;
+            const d = state.scannerData[sym];
+            const drift = (Math.random() - 0.5) * 0.002;
+            d.price = (d.price || PAIRS[sym].demoPrice) * (1 + drift);
+            d.longPassed = Math.min(6, Math.max(1, Math.round(3 + Math.random() * 2)));
+            d.shortPassed = Math.min(6, Math.max(1, Math.round(3 + Math.random() * 2)));
+          });
+          renderScannerGrid();
+          return;
+        }
+
+        const others = PAIR_LIST.filter(s => s !== state.symbol);
+        const required = parseInt(document.getElementById('rigor-select').value, 10) || 6;
+        const dirMode = document.getElementById('direction-mode').value;
+        const autoSwitch = document.getElementById('auto-switch-toggle').checked;
+
+        for (const sym of others) {
+          try {
+            const raw = await fetchJsonFallback([
+              `https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${state.interval}&limit=60`,
+              `https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${state.interval}&limit=60`
+            ], 2500);
+            const candles = raw.map(k => ({
+              time: Math.floor(k[0] / 1000),
+              open: parseFloat(k[1]),
+              high: parseFloat(k[2]),
+              low: parseFloat(k[3]),
+              close: parseFloat(k[4]),
+              volume: parseFloat(k[5])
+            }));
+            const res = evaluateCandles(candles, state.interval, sym);
+            state.scannerData[sym] = {
+              price: candles[candles.length - 1].close,
+              longPassed: res.long.passed,
+              shortPassed: res.short.passed
+            };
+
+            // Auto-buscar moeda 6/6 quando em modo ANALISANDO
+            if (autoSwitch && state.botStatus === 'ANALISANDO' && !state.wallet.activeTrade) {
+              const longHit = (dirMode === 'BOTH' || dirMode === 'LONG') && res.long.passed >= required;
+              const shortHit = (dirMode === 'BOTH' || dirMode === 'SHORT') && res.short.passed >= required;
+              if (longHit || shortHit) {
+                state.symbol = sym;
+                document.getElementById('pair-select').value = sym;
+                addLog(`🔄 Auto-Busca encontrou ${sym} com sinal ${longHit ? 'LONG' : 'SHORT'} (${required}/6)! Alternando...`, 'buy');
+                showToast(`🔄 Auto-Busca: sinal pronto em ${sym}!`, 'success');
+                await loadMarket();
+                return;
+              }
+            }
+          } catch {}
+        }
+        renderScannerGrid();
+      }
+
+      // =======================================================
+      // 9. MOTOR DE EXECUÇÃO (LONG & SHORT + BREAKEVEN + TRAILING)
       // =======================================================
       function setBotStatus(status) {
         state.botStatus = status;
@@ -1036,52 +1463,70 @@
 
         if (status === 'ANALISANDO') {
           dot.className = 'w-2 h-2 rounded-full bg-accentYellow animate-ping shrink-0';
-          txt.textContent = 'ANALISANDO GRÁFICO...';
+          txt.textContent = `ANALISANDO • ${state.interval}`;
           txt.className = 'text-accentYellow truncate';
           btn.className = 'w-full py-3.5 rounded-xl font-extrabold text-sm bg-downRed hover:bg-downRed/90 text-white transition flex items-center justify-center gap-2 shadow-lg';
           btnText.textContent = '⏹️ Cancelar Análise';
         } else if (status === 'OPERACAO') {
-          dot.className = 'w-2 h-2 rounded-full bg-upGreen animate-pulse shrink-0';
-          txt.textContent = 'OPERAÇÃO EM ANDAMENTO';
-          txt.className = 'text-upGreen truncate';
+          const dir = state.wallet.activeTrade?.direction || 'LONG';
+          dot.className = `w-2 h-2 rounded-full ${dir === 'LONG' ? 'bg-upGreen' : 'bg-downRed'} animate-pulse shrink-0`;
+          txt.textContent = `${dir} EM ANDAMENTO`;
+          txt.className = `${dir === 'LONG' ? 'text-upGreen' : 'text-downRed'} truncate`;
           btn.className = 'w-full py-3.5 rounded-xl font-extrabold text-sm bg-bgInput text-textSecondary border border-borderSubtle cursor-not-allowed flex items-center justify-center gap-2';
           btnText.textContent = '🔒 Operação em Andamento';
         } else {
           dot.className = 'w-2 h-2 rounded-full bg-textSecondary shrink-0';
-          txt.textContent = 'PARADO';
+          txt.textContent = 'AGUARDANDO';
           txt.className = 'text-textSecondary truncate';
           btn.className = 'w-full py-3.5 rounded-xl font-extrabold text-sm bg-accentYellow hover:bg-accentYellow/90 text-bgMain transition flex items-center justify-center gap-2 shadow-lg shadow-accentYellow/15';
-          btnText.textContent = '🎯 Iniciar Análise Sniper';
+          btnText.textContent = '🎯 Iniciar Análise Sniper (Alta & Queda)';
         }
       }
 
-      function executeSniperBuy() {
-        if (state.wallet.activeTrade) return;
-        const amount = parseFloat(document.getElementById('invest-amount').value);
-        const tpPct = parseFloat(document.getElementById('tp-pct').value);
-        const slPct = parseFloat(document.getElementById('sl-pct').value);
-        const breakevenEnabled = document.getElementById('breakeven-toggle').checked;
+      function computeTradePnL(trade, currentPrice) {
+        const grossVar = trade.direction === 'LONG'
+          ? (currentPrice - trade.entryPrice) / trade.entryPrice
+          : (trade.entryPrice - currentPrice) / trade.entryPrice;
 
-        if (!Number.isFinite(amount) || amount < 10 || amount > state.wallet.balance) {
-          showToast('Saldo insuficiente para executar a compra.', 'error');
-          setBotStatus('PARADO');
+        const grossPnl = trade.invested * grossVar;
+        const exitValueGross = Math.max(0, trade.invested + grossPnl);
+        const totalFees = trade.invested * FEE_RATE + exitValueGross * FEE_RATE;
+        const netPnl = grossPnl - totalFees;
+        const netReturn = Math.max(0, trade.invested + netPnl);
+        const netPnlPct = (netPnl / trade.invested) * 100;
+        return { grossVar, netPnl, netPnlPct, netReturn, totalFees };
+      }
+
+      function openSniperTrade(direction, scorePassed) {
+        if (state.wallet.activeTrade) return;
+        let amount = parseFloat(document.getElementById('invest-amount').value);
+        if (!Number.isFinite(amount) || amount < 10) amount = Math.min(250, state.wallet.balance);
+        if (amount > state.wallet.balance) amount = Math.floor(state.wallet.balance * 100) / 100;
+        if (amount < 10) {
+          showToast('Saldo insuficiente (mínimo 10 USDT).', 'error');
+          setBotStatus('AGUARDANDO');
           return;
         }
 
+        const tpPct = parseFloat(document.getElementById('tp-pct').value) || 1.5;
+        const slPct = parseFloat(document.getElementById('sl-pct').value) || 0.8;
+        const protectionEnabled = document.getElementById('protection-toggle').checked;
         const entryPrice = state.livePrice;
-        const buyFee = amount * FEE_RATE;
-        const netInvested = amount - buyFee;
-        const qty = netInvested / entryPrice;
-        const tpPrice = entryPrice * (1 + tpPct / 100);
-        const slPrice = entryPrice * (1 - slPct / 100);
-        const breakevenTriggerPct = tpPct * 0.5; // 50% do caminho até o alvo
+        const qty = amount / entryPrice;
+
+        const tpPrice = direction === 'LONG'
+          ? entryPrice * (1 + tpPct / 100)
+          : entryPrice * (1 - tpPct / 100);
+        const slPrice = direction === 'LONG'
+          ? entryPrice * (1 - slPct / 100)
+          : entryPrice * (1 + slPct / 100);
 
         state.wallet.balance -= amount;
         state.wallet.activeTrade = {
           id: Date.now(),
           symbol: state.symbol,
+          direction,
           invested: amount,
-          buyFee,
           qty,
           entryPrice,
           tpPrice,
@@ -1089,22 +1534,20 @@
           initialSlPrice: slPrice,
           tpPct,
           slPct,
-          breakevenEnabled,
+          protectionEnabled,
           breakevenActive: false,
-          breakevenTriggerPct,
-          entryScorePassed: state.sniperEval.passed,
-          entryScorePct: state.sniperEval.pct,
+          trailingActive: false,
+          bestPrice: entryPrice,
+          scorePassed,
           openedAt: new Date().toISOString()
         };
 
         saveWallet();
         setBotStatus('OPERACAO');
         playSound('buy');
-        addLog(
-          `🎯 ENTRADA SNIPER (${state.sniperEval.passed}/6 = ${state.sniperEval.pct}%) em ${state.symbol} a ${fmtPrice(entryPrice)} | Investido: ${fmtUSDT(amount)} USDT | Alvo: +${tpPct}% | Stop: -${slPct}%`,
-          'buy'
-        );
-        showToast(`Entrada Sniper executada em ${state.symbol} (${state.sniperEval.passed}/6)!`, 'success');
+        const dirLabel = direction === 'LONG' ? '▲ LONG / ALTA' : '▼ SHORT / QUEDA';
+        addLog(`🎯 ENTRADA SNIPER ${dirLabel} (${scorePassed}/6) em ${state.symbol} a ${fmtPrice(entryPrice)} | Investido: ${fmtUSDT(amount)} USDT | TP: ${fmtPrice(tpPrice)} | SL: ${fmtPrice(slPrice)}`, 'buy');
+        showToast(`Entrada ${dirLabel} executada em ${state.symbol} (${scorePassed}/6)!`, 'success');
         updateAllUI();
         updateChartTradeLines();
       }
@@ -1113,19 +1556,14 @@
         const trade = state.wallet.activeTrade;
         if (!trade) return;
 
-        const grossReturn = trade.qty * exitPrice;
-        const sellFee = grossReturn * FEE_RATE;
-        const netReturn = grossReturn - sellFee;
-        const totalFees = trade.buyFee + sellFee;
-        const netPnl = netReturn - trade.invested;
-        const netPnlPct = (netPnl / trade.invested) * 100;
-
+        const { netPnl, netPnlPct, netReturn, totalFees } = computeTradePnL(trade, exitPrice);
         state.wallet.balance += netReturn;
         state.wallet.activeTrade = null;
 
         const rec = {
           id: trade.id,
           symbol: trade.symbol,
+          direction: trade.direction,
           invested: trade.invested,
           returned: netReturn,
           entryPrice: trade.entryPrice,
@@ -1139,57 +1577,108 @@
         state.wallet.history.unshift(rec);
         saveWallet();
 
-        setBotStatus('PARADO');
+        const continuous = document.getElementById('continuous-toggle').checked;
+        setBotStatus('AGUARDANDO');
         playSound(netPnl >= 0 ? 'win' : 'loss');
+
         addLog(
-          `${netPnl >= 0 ? '✅' : '🛡️'} SAÍDA (${reason}) em ${trade.symbol} a ${fmtPrice(exitPrice, trade.symbol)} | Líquido: ${netPnl >= 0 ? '+' : ''}${fmtUSDT(netPnl)} USDT (${netPnlPct >= 0 ? '+' : ''}${netPnlPct.toFixed(2)}%) | Saldo: ${fmtUSDT(state.wallet.balance)} USDT`,
+          `${netPnl >= 0 ? '✅' : '🛡️'} SAÍDA ${trade.direction} (${reason}) em ${trade.symbol} a ${fmtPrice(exitPrice, trade.symbol)} | Líquido: ${netPnl >= 0 ? '+' : ''}${fmtUSDT(netPnl)} USDT (${netPnlPct >= 0 ? '+' : ''}${netPnlPct.toFixed(2)}%) | Saldo: ${fmtUSDT(state.wallet.balance)} USDT`,
           netPnl >= 0 ? 'win' : 'loss'
         );
 
         updateAllUI();
         updateChartTradeLines();
-        openResultModal(rec);
+        openResultModal(rec, continuous);
+
+        if (continuous) {
+          if (state.continuousTimeout) clearTimeout(state.continuousTimeout);
+          state.continuousTimeout = setTimeout(() => {
+            if (!state.wallet.activeTrade && document.getElementById('continuous-toggle').checked) {
+              setBotStatus('ANALISANDO');
+              addLog('🔄 Modo Contínuo: retomando análise Sniper em tempo real...', 'info');
+              processTick(true);
+            }
+          }, 3000);
+        }
       }
 
-      function onPriceTick() {
-        evaluateSniperFilters();
+      // Throttle suave de 250ms para ticks de alta frequência (aggTrade)
+      function processTick(force = false) {
+        const now = Date.now();
+        if (!force && now - state.lastEvalAt < 250) return;
+        state.lastEvalAt = now;
+
+        evaluateMainSymbol();
         renderChart(false);
 
         const trade = state.wallet.activeTrade;
         if (trade && trade.symbol === state.symbol) {
-          // 1. Verificar Breakeven Automático
-          const curReturn = trade.qty * state.livePrice * (1 - FEE_RATE);
-          const curNetPnlPct = ((curReturn - trade.invested) / trade.invested) * 100;
+          const p = state.livePrice;
+          const isLong = trade.direction === 'LONG';
 
-          if (trade.breakevenEnabled && !trade.breakevenActive && curNetPnlPct >= trade.breakevenTriggerPct) {
-            trade.breakevenActive = true;
-            trade.slPrice = trade.entryPrice * 1.0025; // Entrada + 0,25% (cobre taxas)
-            saveWallet();
-            updateChartTradeLines();
-            playSound('buy');
-            addLog(`🛡️ BREAKEVEN ATIVADO em ${trade.symbol}! Lucro atingiu +${curNetPnlPct.toFixed(2)}%. Stop movido para ${fmtPrice(trade.slPrice)} (risco zero).`, 'shield');
-            showToast('🛡️ Lucro protegido! Stop movido para Breakeven.', 'success');
+          if (isLong && p > trade.bestPrice) trade.bestPrice = p;
+          if (!isLong && p < trade.bestPrice) trade.bestPrice = p;
+
+          const progressToTP = isLong
+            ? ((p - trade.entryPrice) / (trade.tpPrice - trade.entryPrice))
+            : ((trade.entryPrice - p) / (trade.entryPrice - trade.tpPrice));
+
+          if (trade.protectionEnabled) {
+            if (!trade.breakevenActive && progressToTP >= 0.50) {
+              trade.breakevenActive = true;
+              trade.slPrice = isLong ? trade.entryPrice * 1.0025 : trade.entryPrice * 0.9975;
+              saveWallet();
+              updateChartTradeLines();
+              playSound('buy');
+              addLog(`🛡️ BREAKEVEN ATIVADO (${trade.direction})! Stop movido para ${fmtPrice(trade.slPrice)} (risco zero).`, 'shield');
+              showToast('🛡️ Breakeven ativado! Risco zero garantido.', 'success');
+            }
+            if (progressToTP >= 0.65) {
+              const trailDist = Math.abs(trade.tpPrice - trade.entryPrice) * 0.30;
+              const newStop = isLong ? (trade.bestPrice - trailDist) : (trade.bestPrice + trailDist);
+              const improved = isLong ? newStop > trade.slPrice : newStop < trade.slPrice;
+              if (improved) {
+                trade.trailingActive = true;
+                trade.slPrice = newStop;
+                saveWallet();
+                updateChartTradeLines();
+              }
+            }
           }
 
-          // 2. Verificar Alvo (TP) e Stop (SL / Breakeven)
-          if (state.livePrice >= trade.tpPrice) {
+          const hitTP = isLong ? p >= trade.tpPrice : p <= trade.tpPrice;
+          const hitSL = isLong ? p <= trade.slPrice : p >= trade.slPrice;
+
+          if (hitTP) {
             closeActiveTrade(trade.tpPrice, 'Meta de Lucro (TP) Atingida');
             return;
           }
-          if (state.livePrice <= trade.slPrice) {
-            closeActiveTrade(trade.slPrice, trade.breakevenActive ? 'Stop Protegido (Breakeven)' : 'Stop Loss Acionado');
+          if (hitSL) {
+            const reason = trade.trailingActive
+              ? 'Trailing Stop (Lucro Travado)'
+              : (trade.breakevenActive ? 'Breakeven (Risco Zero)' : 'Stop Loss Acionado');
+            closeActiveTrade(trade.slPrice, reason);
             return;
           }
         } else if (state.botStatus === 'ANALISANDO' && !trade) {
           const required = parseInt(document.getElementById('rigor-select').value, 10) || 6;
-          if (state.sniperEval.passed >= required) {
-            executeSniperBuy();
-          } else {
-            const now = Date.now();
-            if (now - state.lastRejectLogAt > 5000) {
-              state.lastRejectLogAt = now;
-              addLog(`⏳ Entrada recusada por segurança em ${state.symbol}: apenas ${state.sniperEval.passed}/6 filtros aprovados (exigido: ${required}/6).`, 'info');
-            }
+          const dirMode = document.getElementById('direction-mode').value;
+          const canLong = dirMode === 'BOTH' || dirMode === 'LONG';
+          const canShort = dirMode === 'BOTH' || dirMode === 'SHORT';
+
+          const longReady = canLong && state.evalLong.passed >= required;
+          const shortReady = canShort && state.evalShort.passed >= required;
+
+          if (longReady && shortReady) {
+            const bestDir = state.evalLong.strength >= state.evalShort.strength ? 'LONG' : 'SHORT';
+            openSniperTrade(bestDir, bestDir === 'LONG' ? state.evalLong.passed : state.evalShort.passed);
+          } else if (longReady) {
+            openSniperTrade('LONG', state.evalLong.passed);
+          } else if (shortReady) {
+            openSniperTrade('SHORT', state.evalShort.passed);
+          } else if (now - state.lastRejectLogAt > 6000) {
+            state.lastRejectLogAt = now;
+            addLog(`⏳ Varredura ${state.symbol} (${state.interval}): LONG ${state.evalLong.passed}/6 | SHORT ${state.evalShort.passed}/6 (exigido: ${required}/6).`, 'info');
           }
         }
 
@@ -1197,7 +1686,7 @@
       }
 
       // =======================================================
-      // 8. ATUALIZAÇÃO DA INTERFACE
+      // 10. ATUALIZAÇÃO DA INTERFACE
       // =======================================================
       function checkRiskWarning() {
         const amt = parseFloat(document.getElementById('invest-amount').value) || 0;
@@ -1211,14 +1700,18 @@
         let openValue = 0;
         if (trade) {
           const refP = trade.symbol === state.symbol ? state.livePrice : trade.entryPrice;
-          openValue = trade.qty * refP * (1 - FEE_RATE);
+          openValue = computeTradePnL(trade, refP).netReturn;
         }
         const equity = balance + openValue;
-        const totalHistPnl = state.wallet.history.reduce((s, h) => s + h.netPnl, 0);
+        const hist = state.wallet.history;
+        const totalHistPnl = hist.reduce((s, h) => s + h.netPnl, 0);
+        const wins = hist.filter(h => h.netPnl > 0).length;
+        const winRate = hist.length ? (wins / hist.length) * 100 : 0;
 
         document.getElementById('kpi-balance').textContent = `${fmtUSDT(balance)} USDT`;
         document.getElementById('avail-inline').textContent = fmtUSDT(balance);
         document.getElementById('kpi-equity').textContent = `${fmtUSDT(equity)} USDT`;
+        document.getElementById('kpi-winrate').textContent = `${winRate.toFixed(0)}% (${hist.length})`;
 
         const pnlEl = document.getElementById('kpi-pnl');
         pnlEl.textContent = `${totalHistPnl >= 0 ? '+' : ''}${fmtUSDT(totalHistPnl)} USDT`;
@@ -1226,20 +1719,26 @@
 
         document.getElementById('kpi-symbol').textContent = state.symbol;
         document.getElementById('kpi-price').textContent = fmtPrice(state.livePrice);
-
         checkRiskWarning();
 
-        // Card Operação Ativa
         const actCard = document.getElementById('active-trade-card');
         if (trade) {
           actCard.classList.remove('hidden');
           const curP = trade.symbol === state.symbol ? state.livePrice : trade.entryPrice;
-          const curReturn = trade.qty * curP * (1 - FEE_RATE);
-          const floatPnl = curReturn - trade.invested;
-          const floatPct = (floatPnl / trade.invested) * 100;
+          const { netPnl, netPnlPct } = computeTradePnL(trade, curP);
+          const isLong = trade.direction === 'LONG';
 
           document.getElementById('act-symbol').textContent = trade.symbol;
-          document.getElementById('act-entry-badge').textContent = `Entrada Sniper: ${trade.entryScorePassed}/6 (${trade.entryScorePct}%)`;
+          const dirBadge = document.getElementById('act-dir-badge');
+          if (isLong) {
+            dirBadge.textContent = '▲ LONG / ALTA';
+            dirBadge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-upGreen/15 text-upGreen border border-upGreen/40';
+          } else {
+            dirBadge.textContent = '▼ SHORT / QUEDA';
+            dirBadge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-downRed/15 text-downRed border border-downRed/40';
+          }
+
+          document.getElementById('act-entry-badge').textContent = `Sniper ${trade.scorePassed}/6`;
           document.getElementById('act-invested').textContent = `${fmtUSDT(trade.invested)} USDT`;
           document.getElementById('act-qty').textContent = `${trade.qty.toFixed(getQtyDec(trade.symbol))} ${PAIRS[trade.symbol].base}`;
           document.getElementById('act-entry').textContent = fmtPrice(trade.entryPrice, trade.symbol);
@@ -1250,10 +1749,15 @@
           const slBox = document.getElementById('act-sl-box');
           const slTitle = document.getElementById('act-sl-title');
           const slVal = document.getElementById('act-sl');
-          if (trade.breakevenActive) {
+          if (trade.trailingActive) {
+            slBox.className = 'bg-bgInput rounded-xl p-2.5 border border-upGreen/50';
+            slTitle.className = 'block text-[10px] text-upGreen font-semibold';
+            slTitle.textContent = 'Trailing Stop';
+            slVal.className = 'font-bold tabular-nums text-upGreen';
+          } else if (trade.breakevenActive) {
             slBox.className = 'bg-bgInput rounded-xl p-2.5 border border-infoBlue/50';
             slTitle.className = 'block text-[10px] text-infoBlue font-semibold';
-            slTitle.textContent = 'Stop Protegido (BE)';
+            slTitle.textContent = 'Breakeven';
             slVal.className = 'font-bold tabular-nums text-infoBlue';
           } else {
             slBox.className = 'bg-bgInput rounded-xl p-2.5 border border-downRed/30';
@@ -1262,30 +1766,35 @@
             slVal.className = 'font-bold tabular-nums text-downRed';
           }
 
-          const beText = document.getElementById('breakeven-status-text');
-          if (!trade.breakevenEnabled) {
-            beText.textContent = '🛡️ Breakeven Automático desativado nesta operação';
-            beText.className = 'font-semibold text-textSecondary';
+          const protText = document.getElementById('protection-status-text');
+          if (!trade.protectionEnabled) {
+            protText.textContent = '🛡️ Proteção Breakeven/Trailing desativada';
+            protText.className = 'font-semibold text-textSecondary';
+          } else if (trade.trailingActive) {
+            protText.textContent = '📈 Trailing Stop Ativo — Lucro travado acompanhando o preço!';
+            protText.className = 'font-bold text-upGreen';
           } else if (trade.breakevenActive) {
-            beText.textContent = '✅ Lucro Protegido (Breakeven Ativo — Risco Zero!)';
-            beText.className = 'font-bold text-upGreen';
+            protText.textContent = '🛡️ Breakeven Ativo — Risco Zero garantido!';
+            protText.className = 'font-bold text-infoBlue';
           } else {
-            beText.textContent = `🛡️ Breakeven arma em +${trade.breakevenTriggerPct.toFixed(2)}%`;
-            beText.className = 'font-semibold text-accentYellow';
+            protText.textContent = `🛡️ Breakeven arma em +${(trade.tpPct * 0.5).toFixed(2)}%`;
+            protText.className = 'font-semibold text-accentYellow';
           }
 
-          document.getElementById('bar-sl-label').textContent = trade.breakevenActive ? 'Breakeven (+0,05%)' : `Stop (-${trade.slPct}%)`;
+          document.getElementById('bar-sl-label').textContent = trade.trailingActive ? 'Trailing' : (trade.breakevenActive ? 'Breakeven' : `Stop (-${trade.slPct}%)`);
           document.getElementById('bar-tp-label').textContent = `Alvo (+${trade.tpPct}%)`;
 
           const pnlDisp = document.getElementById('act-pnl-display');
-          pnlDisp.textContent = `${floatPnl >= 0 ? '+' : ''}${fmtUSDT(floatPnl)} USDT (${floatPct >= 0 ? '+' : ''}${floatPct.toFixed(2)}%)`;
-          pnlDisp.className = `text-base font-extrabold tabular-nums ${floatPnl >= 0 ? 'text-upGreen' : 'text-downRed'}`;
+          pnlDisp.textContent = `${netPnl >= 0 ? '+' : ''}${fmtUSDT(netPnl)} USDT (${netPnlPct >= 0 ? '+' : ''}${netPnlPct.toFixed(2)}%)`;
+          pnlDisp.className = `text-base font-extrabold tabular-nums ${netPnl >= 0 ? 'text-upGreen' : 'text-downRed'}`;
 
           let ratio = 50;
-          if (curP >= trade.entryPrice) {
-            ratio = 50 + ((curP - trade.entryPrice) / (trade.tpPrice - trade.entryPrice)) * 50;
+          if (isLong) {
+            if (curP >= trade.entryPrice) ratio = 50 + ((curP - trade.entryPrice) / (trade.tpPrice - trade.entryPrice)) * 50;
+            else ratio = 50 - ((trade.entryPrice - curP) / (trade.entryPrice - trade.initialSlPrice)) * 50;
           } else {
-            ratio = 50 - ((trade.entryPrice - curP) / (trade.entryPrice - trade.initialSlPrice)) * 50;
+            if (curP <= trade.entryPrice) ratio = 50 + ((trade.entryPrice - curP) / (trade.entryPrice - trade.tpPrice)) * 50;
+            else ratio = 50 - ((curP - trade.entryPrice) / (trade.initialSlPrice - trade.entryPrice)) * 50;
           }
           ratio = Math.max(2, Math.min(98, ratio));
           document.getElementById('trade-progress-marker').style.left = `${ratio}%`;
@@ -1299,39 +1808,26 @@
       function renderHistory() {
         const hist = state.wallet.history;
         document.getElementById('hist-count').textContent = hist.length;
-        const total = hist.length;
-        const wins = hist.filter(h => h.netPnl > 0).length;
-        const winRate = total ? (wins / total) * 100 : 0;
-        const netPnl = hist.reduce((s, h) => s + h.netPnl, 0);
-        const avgPnl = total ? netPnl / total : 0;
-
-        document.getElementById('stat-total').textContent = total;
-        document.getElementById('stat-winrate').textContent = `${winRate.toFixed(1)}%`;
-
-        const avgEl = document.getElementById('stat-avgpnl');
-        avgEl.textContent = `${avgPnl >= 0 ? '+' : ''}${fmtUSDT(avgPnl)} USDT`;
-        avgEl.className = `text-base font-extrabold tabular-nums ${avgPnl >= 0 ? 'text-upGreen' : 'text-downRed'}`;
-
-        const netEl = document.getElementById('stat-netpnl');
-        netEl.textContent = `${netPnl >= 0 ? '+' : ''}${fmtUSDT(netPnl)} USDT`;
-        netEl.className = `text-base font-extrabold tabular-nums ${netPnl >= 0 ? 'text-upGreen' : 'text-downRed'}`;
-
         const empty = document.getElementById('hist-empty');
         const table = document.getElementById('hist-table');
         const tbody = document.getElementById('hist-tbody');
-        if (!total) {
+        if (!hist.length) {
           empty.classList.remove('hidden'); table.classList.add('hidden'); tbody.innerHTML = ''; return;
         }
         empty.classList.add('hidden'); table.classList.remove('hidden');
         tbody.innerHTML = hist.map(h => {
           const dt = new Date(h.closedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
           const color = h.netPnl >= 0 ? 'text-upGreen' : 'text-downRed';
+          const dirBadge = h.direction === 'LONG'
+            ? '<span class="px-1.5 py-0.5 rounded bg-upGreen/15 text-upGreen font-bold text-[10px]">▲ LONG</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-downRed/15 text-downRed font-bold text-[10px]">▼ SHORT</span>';
           return `
             <tr class="hover:bg-bgInput/40">
               <td class="py-2.5 text-textSecondary tabular-nums">${dt}</td>
               <td class="py-2.5 font-bold text-textPrimary">${h.symbol}</td>
-              <td class="py-2.5 tabular-nums">${fmtUSDT(h.invested)} USDT</td>
+              <td class="py-2.5">${dirBadge}</td>
               <td class="py-2.5 tabular-nums">${fmtPrice(h.entryPrice, h.symbol)} → ${fmtPrice(h.exitPrice, h.symbol)}</td>
+              <td class="py-2.5 tabular-nums">${fmtUSDT(h.invested)} USDT</td>
               <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-bgInput text-[11px] text-textSecondary">${h.reason}</span></td>
               <td class="py-2.5 text-right font-bold tabular-nums ${color}">
                 ${h.netPnl >= 0 ? '+' : ''}${fmtUSDT(h.netPnl)} USDT (${h.netPnlPct >= 0 ? '+' : ''}${h.netPnlPct.toFixed(2)}%)
@@ -1341,7 +1837,7 @@
         }).join('');
       }
 
-      function openResultModal(rec) {
+      function openResultModal(rec, continuous) {
         const win = rec.netPnl >= 0;
         document.getElementById('res-modal-icon').textContent = win ? '🎉' : '🛡️';
         document.getElementById('res-modal-title').textContent = win ? 'Lucro Creditado no Saldo!' : 'Operação Encerrada';
@@ -1351,17 +1847,18 @@
         pnlEl.textContent = `${win ? '+' : ''}${fmtUSDT(rec.netPnl)} USDT (${win ? '+' : ''}${rec.netPnlPct.toFixed(2)}%)`;
         pnlEl.className = `text-2xl font-extrabold tabular-nums ${win ? 'text-upGreen' : 'text-downRed'}`;
 
-        document.getElementById('res-modal-symbol').textContent = rec.symbol;
+        document.getElementById('res-modal-symbol').textContent = `${rec.symbol} • ${rec.direction === 'LONG' ? '▲ LONG (Alta)' : '▼ SHORT (Queda)'}`;
         document.getElementById('res-modal-invested').textContent = `${fmtUSDT(rec.invested)} USDT`;
         document.getElementById('res-modal-fees').textContent = `-${fmtUSDT(rec.totalFees)} USDT`;
         document.getElementById('res-modal-returned').textContent = `${fmtUSDT(rec.returned)} USDT`;
         document.getElementById('res-modal-new-balance').textContent = `${fmtUSDT(state.wallet.balance)} USDT`;
+        document.getElementById('res-modal-auto-note').classList.toggle('hidden', !continuous);
 
         document.getElementById('result-modal').classList.remove('hidden');
       }
 
       // =======================================================
-      // 9. DADOS BINANCE AO VIVO + MODO TREINO ACELERADO (5x)
+      // 11. DADOS BINANCE AO VIVO (KLINE + AGGTRADE) + TREINO 5x
       // =======================================================
       function setConnectionBadge(mode) {
         const badge = document.getElementById('connection-badge');
@@ -1397,15 +1894,14 @@
         const now = Math.floor(Date.now() / 1000);
         const aligned = now - (now % step);
         const arr = [];
-        let p = base * 1.01;
+        let p = base;
         for (let i = 119; i >= 0; i--) {
           const open = p;
-          // Começa com leve queda recente para o usuário ver o Sniper bloqueando antes de reverter
-          const drift = i < 15 ? -0.0012 : (Math.random() - 0.49) * 0.003;
+          const drift = (Math.random() - 0.5) * 0.0022;
           const close = Math.max(base * 0.5, open * (1 + drift));
-          const high = Math.max(open, close) * (1 + Math.random() * 0.0015);
-          const low = Math.min(open, close) * (1 - Math.random() * 0.0015);
-          arr.push({ time: aligned - i * step, open, high, low, close, volume: 80 + Math.random() * 60 });
+          const high = Math.max(open, close) * (1 + Math.random() * 0.001);
+          const low = Math.min(open, close) * (1 - Math.random() * 0.001);
+          arr.push({ time: aligned - i * step, open, high, low, close, volume: 95 + Math.random() * 45 });
           p = close;
         }
         return arr;
@@ -1422,46 +1918,42 @@
           if (!last) return;
           state.trainingTickCount++;
 
-          let drift;
           if (isTraining) {
-            // Ciclo didático: ticks 1-14 queda (Sniper bloqueia), ticks 15-45 reversão de alta (6/6 verdes -> compra -> alvo)
-            const cycle = state.trainingTickCount % 55;
-            if (cycle < 14) {
-              drift = -0.0018 + (Math.random() - 0.5) * 0.001;
-            } else if (cycle < 45) {
-              drift = 0.0024 + Math.random() * 0.0012;
-            } else {
-              drift = (Math.random() - 0.52) * 0.002;
-            }
+            // Ciclos nítidos: 0-23 Queda (SHORT 6/6), 24-47 Alta (LONG 6/6)
+            const cycle = state.trainingTickCount % 48;
+            const isDownWave = cycle < 24;
+            const drift = isDownWave
+              ? -0.0020 - Math.random() * 0.0010
+              : 0.0020 + Math.random() * 0.0010;
             const open = last.close;
             const close = Math.max(last.close * 0.5, open * (1 + drift));
             state.candles.push({
               time: last.time + step,
               open,
-              high: Math.max(open, close) * (1 + Math.random() * 0.001),
-              low: Math.min(open, close) * (1 - Math.random() * 0.001),
+              high: Math.max(open, close) * (1 + Math.random() * 0.0007),
+              low: Math.min(open, close) * (1 - Math.random() * 0.0007),
               close,
-              volume: cycle >= 14 && cycle < 45 ? 140 + Math.random() * 50 : 75 + Math.random() * 30
+              volume: 150 + Math.random() * 60
             });
-            if (state.candles.length > 200) state.candles.shift();
+            if (state.candles.length > 180) state.candles.shift();
           } else {
-            drift = (Math.random() - 0.49) * 0.0018;
+            const drift = (Math.random() - 0.5) * 0.0018;
             last.close = Math.max(last.close * 0.5, last.close * (1 + drift));
             last.high = Math.max(last.high, last.close);
             last.low = Math.min(last.low, last.close);
-            last.volume = (last.volume || 100) + Math.random() * 5;
+            last.volume = (last.volume || 100) + Math.random() * 12;
           }
 
           state.livePrice = state.candles[state.candles.length - 1].close;
-          onPriceTick();
-        }, isTraining ? 320 : 1200);
+          processTick(true);
+        }, isTraining ? 280 : 900);
       }
 
-      async function fetchJsonFallback(urls) {
+      async function fetchJsonFallback(urls, timeoutMs = 3500) {
         for (const u of urls) {
           try {
             const ctrl = new AbortController();
-            const t = setTimeout(() => ctrl.abort(), 4500);
+            const t = setTimeout(() => ctrl.abort(), timeoutMs);
             const r = await fetch(u, { signal: ctrl.signal });
             clearTimeout(t);
             if (r.ok) return await r.json();
@@ -1470,11 +1962,13 @@
         throw new Error('Falha REST');
       }
 
+      // WebSocket combinado: kline + aggTrade para atualização instantânea de preço
       function connectBinanceWS(symbol, interval, fallback = false) {
-        const stream = `${symbol.toLowerCase()}@kline_${interval}`;
+        const sLower = symbol.toLowerCase();
+        const streams = `${sLower}@kline_${interval}/${sLower}@aggTrade`;
         const url = fallback
-          ? `wss://stream.binance.com:9443/ws/${stream}`
-          : `wss://data-stream.binance.vision/ws/${stream}`;
+          ? `wss://stream.binance.com:9443/stream?streams=${streams}`
+          : `wss://data-stream.binance.vision/stream?streams=${streams}`;
 
         try {
           const ws = new WebSocket(url);
@@ -1482,25 +1976,37 @@
           ws.onopen = () => setConnectionBadge('live');
           ws.onmessage = (ev) => {
             try {
-              const d = JSON.parse(ev.data);
-              if (!d.k) return;
-              const k = d.k;
-              const candle = {
-                time: Math.floor(k.t / 1000),
-                open: parseFloat(k.o),
-                high: parseFloat(k.h),
-                low: parseFloat(k.l),
-                close: parseFloat(k.c),
-                volume: parseFloat(k.v)
-              };
-              const last = state.candles[state.candles.length - 1];
-              if (last && last.time === candle.time) state.candles[state.candles.length - 1] = candle;
-              else if (!last || candle.time > last.time) {
-                state.candles.push(candle);
-                if (state.candles.length > 250) state.candles.shift();
+              const msg = JSON.parse(ev.data);
+              const d = msg.data || msg;
+              if (d.e === 'kline' && d.k) {
+                const k = d.k;
+                const candle = {
+                  time: Math.floor(k.t / 1000),
+                  open: parseFloat(k.o),
+                  high: parseFloat(k.h),
+                  low: parseFloat(k.l),
+                  close: parseFloat(k.c),
+                  volume: parseFloat(k.v)
+                };
+                const last = state.candles[state.candles.length - 1];
+                if (last && last.time === candle.time) state.candles[state.candles.length - 1] = candle;
+                else if (!last || candle.time > last.time) {
+                  state.candles.push(candle);
+                  if (state.candles.length > 200) state.candles.shift();
+                }
+                state.livePrice = candle.close;
+                processTick(false);
+              } else if (d.e === 'aggTrade' && d.p) {
+                const tickPrice = parseFloat(d.p);
+                const last = state.candles[state.candles.length - 1];
+                if (last && Number.isFinite(tickPrice)) {
+                  last.close = tickPrice;
+                  if (tickPrice > last.high) last.high = tickPrice;
+                  if (tickPrice < last.low) last.low = tickPrice;
+                  state.livePrice = tickPrice;
+                  processTick(false);
+                }
               }
-              state.livePrice = candle.close;
-              onPriceTick();
             } catch {}
           };
           ws.onerror = () => ws.close();
@@ -1519,11 +2025,13 @@
         cleanupFeed();
         document.getElementById('chart-loading').classList.remove('hidden');
         document.getElementById('chart-title').textContent = `${state.symbol} · ${state.interval}`;
+        document.getElementById('scanner-tf-label').textContent = state.interval;
+        if (state.botStatus === 'ANALISANDO') setBotStatus('ANALISANDO');
 
         if (state.trainingMode) {
           state.candles = generateSimCandles(state.symbol, state.interval);
           state.livePrice = state.candles[state.candles.length - 1].close;
-          evaluateSniperFilters();
+          evaluateMainSymbol();
           renderChart(true);
           updateAllUI();
           document.getElementById('chart-loading').classList.add('hidden');
@@ -1533,12 +2041,12 @@
 
         setConnectionBadge('connecting');
         const urls = [
-          `https://data-api.binance.vision/api/v3/klines?symbol=${state.symbol}&interval=${state.interval}&limit=150`,
-          `https://api.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.interval}&limit=150`
+          `https://api.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.interval}&limit=120`,
+          `https://data-api.binance.vision/api/v3/klines?symbol=${state.symbol}&interval=${state.interval}&limit=120`
         ];
 
         try {
-          const raw = await fetchJsonFallback(urls);
+          const raw = await fetchJsonFallback(urls, 3500);
           state.candles = raw.map(k => ({
             time: Math.floor(k[0] / 1000),
             open: parseFloat(k[1]),
@@ -1548,28 +2056,66 @@
             volume: parseFloat(k[5])
           }));
           state.livePrice = state.candles[state.candles.length - 1].close;
-          evaluateSniperFilters();
+          evaluateMainSymbol();
           renderChart(true);
           updateAllUI();
           connectBinanceWS(state.symbol, state.interval, false);
         } catch {
           state.candles = generateSimCandles(state.symbol, state.interval);
           state.livePrice = state.candles[state.candles.length - 1].close;
-          evaluateSniperFilters();
+          evaluateMainSymbol();
           renderChart(true);
           updateAllUI();
           startSimulatedFeed(false);
-          showToast('Rede bloqueou API Binance. Modo Simulado ativado automaticamente.', 'warning');
+          showToast('API Binance indisponível nesta rede. Modo Simulado ativado.', 'warning');
         } finally {
           document.getElementById('chart-loading').classList.add('hidden');
         }
       }
 
       // =======================================================
-      // 10. EVENTOS DA INTERFACE
+      // 12. EVENTOS DA INTERFACE & PWA / DOWNLOADS
       // =======================================================
-      document.getElementById('close-banner-btn').addEventListener('click', () => {
-        document.getElementById('honest-banner').classList.add('hidden');
+      const installModal = document.getElementById('install-modal');
+      document.getElementById('install-app-btn').addEventListener('click', () => installModal.classList.remove('hidden'));
+      document.getElementById('close-install-modal-x').addEventListener('click', () => installModal.classList.add('hidden'));
+
+      document.getElementById('native-install-btn').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            showToast('App instalado com sucesso!', 'success');
+            installModal.classList.add('hidden');
+          }
+          deferredInstallPrompt = null;
+        } else {
+          showToast('Siga os 3 passos no menu do navegador para adicionar à tela inicial.', 'info');
+        }
+      });
+
+      document.getElementById('download-html-btn').addEventListener('click', () => {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'TradeLab-Pro-v2-Sniper.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('WebApp baixado: TradeLab-Pro-v2-Sniper.html', 'success');
+      });
+
+      document.getElementById('download-icon-btn').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = icon512DataUrl;
+        a.download = 'TradeLab-Pro-Icon-512x512.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Ícone 512x512 baixado!', 'success');
       });
 
       document.getElementById('pair-select').addEventListener('change', (e) => {
@@ -1586,9 +2132,12 @@
           btn.className = 'tf-btn py-1.5 rounded-lg text-xs font-bold bg-accentYellow text-bgMain transition';
           state.interval = btn.dataset.tf;
           loadMarket();
+          pollOtherCoinsScanner();
         });
       });
 
+      document.getElementById('direction-mode').addEventListener('change', () => { renderBidirectionalPanels(); renderScannerGrid(); });
+      document.getElementById('rigor-select').addEventListener('change', () => { renderBidirectionalPanels(); renderScannerGrid(); });
       document.getElementById('invest-amount').addEventListener('input', checkRiskWarning);
 
       document.querySelectorAll('.pct-btn').forEach(btn => {
@@ -1600,26 +2149,22 @@
         });
       });
 
-      document.getElementById('rigor-select').addEventListener('change', () => {
-        evaluateSniperFilters();
-      });
-
       document.getElementById('training-toggle').addEventListener('change', (e) => {
         state.trainingMode = e.target.checked;
         addLog(state.trainingMode ? '⚡ Modo Treino Acelerado (5x) ativado.' : 'Voltando para dados ao vivo da Binance.', 'info');
         loadMarket();
       });
 
-      // Botão Principal Sniper
       document.getElementById('main-sniper-btn').addEventListener('click', () => {
         if (state.wallet.activeTrade) {
           showToast('Já existe uma operação em andamento.', 'warning');
           return;
         }
         if (state.botStatus === 'ANALISANDO') {
-          setBotStatus('PARADO');
+          if (state.continuousTimeout) clearTimeout(state.continuousTimeout);
+          setBotStatus('AGUARDANDO');
           addLog('Análise Sniper cancelada pelo usuário.', 'info');
-          showToast('Análise Sniper cancelada.', 'info');
+          showToast('Análise cancelada.', 'info');
           return;
         }
 
@@ -1630,11 +2175,12 @@
         }
 
         const required = parseInt(document.getElementById('rigor-select').value, 10) || 6;
+        const dirMode = document.getElementById('direction-mode').value;
         setBotStatus('ANALISANDO');
         state.lastRejectLogAt = 0;
-        addLog(`🎯 Análise Sniper iniciada em ${state.symbol} (${state.interval}). Exigindo ${required}/6 filtros aprovados para investir ${fmtUSDT(amt)} USDT.`, 'info');
-        showToast(`Robô Sniper analisando ${state.symbol} (${required}/6)...`, 'info');
-        onPriceTick();
+        addLog(`🎯 Varredura Sniper iniciada em ${state.symbol} (${state.interval} • ${dirMode}). Rigor: ${required}/6 | Valor: ${fmtUSDT(amt)} USDT.`, 'info');
+        showToast(`Analisando ${state.symbol} em tempo real (250ms)...`, 'info');
+        processTick(true); // Avalia imediatamente sem esperar o próximo tick!
       });
 
       document.getElementById('close-trade-now-btn').addEventListener('click', () => {
@@ -1652,9 +2198,10 @@
       });
 
       document.getElementById('reset-bankroll-btn').addEventListener('click', () => {
+        if (state.continuousTimeout) clearTimeout(state.continuousTimeout);
         state.wallet.balance = 1000;
         state.wallet.activeTrade = null;
-        setBotStatus('PARADO');
+        setBotStatus('AGUARDANDO');
         saveWallet();
         updateAllUI();
         updateChartTradeLines();
@@ -1705,23 +2252,28 @@
         }
       });
 
-      // Modal Resultado
       const resModal = document.getElementById('result-modal');
       document.getElementById('close-res-modal-x').addEventListener('click', () => resModal.classList.add('hidden'));
       document.getElementById('close-res-modal-btn').addEventListener('click', () => resModal.classList.add('hidden'));
 
       // =======================================================
-      // 11. INICIALIZAÇÃO
+      // 13. INICIALIZAÇÃO
       // =======================================================
+      setupPWAAndIcons();
       initChartEngine();
       if (state.wallet.activeTrade) {
         state.symbol = state.wallet.activeTrade.symbol;
         document.getElementById('pair-select').value = state.symbol;
         setBotStatus('OPERACAO');
       }
-      addLog('🎯 Binance TradeLab — Robô Sniper (Fase 1.5) pronto. Nenhuma compra impulsiva será feita sem análise 6/6.', 'info');
+      addLog('⚡ TradeLab Pro v2.0 iniciado: WebSocket kline + aggTrade (250ms), Volume Projetado 1m e Mini Scanner ativos.', 'info');
+      renderScannerGrid();
       updateAllUI();
       loadMarket();
+
+      // Atualiza Mini Scanner em segundo plano a cada 8s
+      state.scannerTimer = setInterval(pollOtherCoinsScanner, 8000);
+      setTimeout(pollOtherCoinsScanner, 2000);
     })();
   </script>
 </body>
