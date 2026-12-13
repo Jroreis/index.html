@@ -41,34 +41,7 @@
     }
     else if(tipo === 'UNI_TOMADA_BAIXA') { // Símbolo de Tomada da planta
         g.add(new Konva.RegularPolygon({sides:3, radius:10, stroke:'#000', strokeWidth:2}));
-    }
-    */
-</script>
-/Notas para o seu Projeto:
-Compatibilidade de Arquivo: O seu navegador não lê arquivos .pdf nativamente para colocar no Canvas. Para usar a planta que você me enviou no seu software, tire um "Print Screen" ou exporte a planta do PDF para um arquivo .jpg ou .png. Use o novo botão "Carregar Planta" para definir essa imagem como o fundo do seu desenho.
-
-Escala: Como sua planta é um projeto real de grande escala, quando carregar o fundo, ajuste o seu Konva.Group dos componentes para que o tamanho do símbolo (Ex: uma tomada) fique proporcional ao espaço desenhado na planta.
-
-Fluxo de Trabalho:
-
-Carregue a planta (.jpg) como fundo usando o novo botão.
-
-A opacidade está configurada para 0.5, facilitando o desenho por cima.
-
-Utilize a categoria UNIFILAR do seu menu existente (que agora você pode expandir com os símbolos novos que adicionei no código acima) para plotar os pontos de luz e tomadas exatamente sobre a planta.
-
-Deseja que eu escreva o código para uma ferramenta de "Snap-to-Grid" automático para que, ao desenhar as linhas de fiação sobre a planta, elas se alinhem automaticamente aos pontos de luz e tomadas? Isso facilitaria muito a documentação desse tipo de planta.
-
-Onde em projetos.html eu coloco?
-
-Para implementar a capacidade de carregar plantas (como a 1740-PRJ-ELE-LO-014-LAZ.pdf, que você deve exportar como imagem antes) e adicionar os novos símbolos ao seu sistema, você deve modificar seu código projetos.html nos três pontos específicos descritos abaixo.
-
-Nota: Como você está trabalhando com um Canvas (Konva.js), a ordem das camadas é fundamental. O fundo (planta) deve ser desenhado antes dos componentes.
-
-1. Adicionar o Botão na Barra de Ferramentas
-Localize a sua .sys-toolbar (Linha 1) e insira o campo de upload e o botão próximo aos outros:
-
-HTML/
+    
 <!-- Dentro da <div class="sys-toolbar">, no <div class="sys-group"> que contém os botões de ação -->
 <input type="file" id="uploadPlanta" accept="image/*" style="display:none" onchange="carregarPlanta(this)">
 <button class="btn-cad" onclick="document.getElementById('uploadPlanta').click()" title="Carregar Planta de Fundo">🗺️</button>
