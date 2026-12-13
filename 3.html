@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CADe SIMU + AutoCAD + SolarCAD Studio - VoltCalc Pro v5.2</title>
+    <script src="https://unpkg.com/konva@9.3.1/konva.min.js"></script>
+    <style>
+        :root {
+            --sys-bg: #f0f0f0;
+            --bar-bg: #e4e4e4;
+            --sub-bg: #d4d4d4;
+            --border-cad: #a0a0a0;
+            --btn-hover: #cbe3f7;
+            --btn-active: #99c8f2;
+            --text-cad: #1e1e1e;
+            --cor-fase: #000000;
+            --cor-comando: #dc2626;
+            --cor-neutro: #2563eb;
+            --cor-pe: #16a34a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+
+        body, html { width: 100vw; height: 100vh; overflow: hidden; background: #525659; display: flex; flex-direction: column; }
+
+        /* ─── 1. BARRA DE SISTEMA E SIMULAÇÃO (LINHA 1) ─── */
+        .sys-toolbar {
+            min-height: 36px; background: var(--sys-bg); border-bottom: 1px solid var(--border-cad);
+            display: flex; align-items: center; justify-content: space-between; padding: 2px 10px; font-size: 12px; z-index: 100; gap: 6px; overflow-x: auto;
+        }
+        .sys-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        .btn-cad {
+            background: #fff; border: 1px solid #b0b0b0; color: var(--text-cad); min-width: 26px; height: 26px; border-radius: 2px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; transition: 0.1s; padding: 0 4px;
+        }
+        .btn-cad:hover { background: var(--btn-hover); border-color: #3b82f6; }
+        .btn-cad:active { background: var(--btn-active); }
+        .btn-cad.active-toggle { background: #005fb8; color: #fff; border-color: #003f7d; }
+        .btn-cad.active-osnap { background: #15803d; color: #fff; border-color: #14532d; }
+        .btn-cad.text-btn { width: auto; padding: 0 8px; font-weight: 600; font-size: 11px; gap: 4px; white-space: nowrap; }
+        .divisor { width: 1px; height: 20px; background: #b0b0b0; margin: 0 4px; }
+
+        .btn-play { color: #16a34a; font-weight: 800; font-size: 11px; }
+        .btn-stop { color: #dc2626; font-weight: 800; font-size: 11px; }
+
+        .zoom-selector {
+            background: #fff; border: 1px solid #3b82f6; color: #005fb8; font-weight: 700; padding: 3px 6px; border-radius: 4px; font-size: 11px; outline: none; cursor: pointer;
+        }
+
+        /* ─── 2. BARRA DE FAMÍLIAS DE COMPONENTES (LINHA 2) ─── */
+        .cat-toolbar {
+            height: 34px; background: var(--bar-bg); border-bottom: 1px solid var(--border-cad);
+            display: flex; align-items: center; padding: 0 10px; gap: 4px; overflow-x: auto; z-index: 90; flex-shrink: 0;
+        }
+        .cat-btn {
+            background: transparent; border: 1px solid transparent; padding: 5px 10px; font-size: 11px; font-weight: 600; color: #444; border-radius: 3px; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap;
+        }
+        .cat-btn:hover { background: rgba(0,0,0,0.05); color: #000; }
+        .cat-btn.active { background: #fff; border-color: #888; color: #005fb8; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,0.15); border-bottom: 2px solid #005fb8; }
+
+        /* ─── 3. SUB-PALETA DINÂMICA (LINHA 3) ─── */
+        .sub-toolbar {
+            height: 40px; background: var(--sub-bg); border-bottom: 1px solid #888; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: flex; align-items: center; padding: 0 12px; gap: 6px; overflow-x: auto; z-index: 80; flex-shrink: 0;
+        }
+        .comp-spawn-btn {
+            background: #f8f9fa; border: 1px solid #6c757d; padding: 4px 10px; border-radius: 3px; font-size: 11px; font-weight: 600; color: #1f2937; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.1s; height: 28px; white-space: nowrap; flex-shrink: 0;
+        }
+        .comp-spawn-btn:hover { background: #fff; border-color: #0ea5e9; transform: translateY(-1px); box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .comp-spawn-btn:active { transform: translateY(0); background: #e0f2fe; }
+        .comp-icon-mini { font-weight: 900; font-family: monospace; font-size: 12px; }
+
+        /* ─── 4. ÁREA DE DESENHO (O ESTÚDIO LIVRE) ─── */
+        .viewport-container {
+            flex: 1; overflow: auto; padding: 20px; position: relative; display: flex; align-items: flex-start; justify-content: center;
+        }
+
+        .folha-wrapper {
+            transition: transform 0.2s ease; transform-origin: top center;
+        }
+
+        .folha-a3 {
+            width: 1050px; height: 740px; background: #ffffff; box-shadow: 0 0 30px rgba(0,0,0,0.6); position: relative; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        /* Moldura de Coordenadas CADe SIMU */
+        .margem-cad { position: absolute; top: 15px; left: 15px; right: 15px; bottom: 15px; border: 1px solid #1e293b; pointer-events: none; z-index: 5; }
+        .coord-h { position: absolute; top: 0; left: 15px; right: 15px; height: 15px; border-bottom: 1px solid #1e293b; display: flex; font-size: 9px; align-items: center; color: #64748b; font-family: monospace; pointer-events: none; }
+        .coord-h span { flex: 1; text-align: center; border-right: 1px solid #e2e8f0; }
+        .coord-v { position: absolute; top: 15px; left: 0; bottom: 15px; width: 15px; border-right: 1px solid #1e293b; display: flex; flex-direction: column; font-size: 9px; align-items: center; justify-content: space-between; padding: 20px 0; color: #64748b; font-family: monospace; pointer-events: none; }
+
+        /* Carimbo do Canto Inferior Direito */
+        .carimbo-tecnico {
+            position: absolute; bottom: 15px; right: 15px; width: 440px; height: 68px; border-top: 2px solid #1e293b; border-left: 2px solid #1e293b; background: rgba(255,255,255,0.96); z-index: 10; display: grid; grid-template-columns: 2fr 1fr; font-size: 10px; color: #0f172a; cursor: pointer;
+        }
+        .carimbo-box { border-right: 1px solid #94a3b8; border-bottom: 1px solid #94a3b8; padding: 2px 6px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+        .carimbo-titulo { font-weight: 800; font-size: 11px; color: #005fb8; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        #stage-parent { width: 100%; height: 100%; position: absolute; top: 0; left: 0; cursor: default; touch-action: none; }
+
+        /* Banner de Aviso de Simulação */
+        .sim-alerta-banner {
+            position: absolute; top: 25px; left: 50%; transform: translateX(-50%); background: #ef4444; color: white; padding: 6px 28px; border-radius: 15px; font-weight: 800; font-size: 12px; letter-spacing: 1px; box-shadow: 0 4px 20px rgba(239, 68, 68, 0.6); display: none; z-index: 1000; pointer-events: none; animation: piscar 1.2s infinite alternate;
+        }
+        @keyframes piscar { from { opacity: 1; } to { opacity: 0.85; } }
+
+        /* Janela Flutuante Rápida de Propriedades (Expandida) */
+        .prop-modal-quick {
+            position: fixed; top: 122px; right: 20px; background: #0f172a; color: white; border: 2px solid #3b82f6; padding: 12px; border-radius: 8px; box-shadow: 0 15px 35px rgba(0,0,0,0.7); font-size: 11px; display: none; z-index: 2000; gap: 7px; flex-direction: column; width: 245px;
+        }
+        .prop-modal-quick label { font-size: 10px; color: #94a3b8; display: block; margin-bottom: 2px; font-weight: 600; }
+        .prop-modal-quick input, .prop-modal-quick select {
+            background: #1e293b; border: 1px solid #64748b; color: #39FF14; padding: 5px 7px; border-radius: 4px; font-weight: bold; outline: none; width: 100%; font-size: 12px; text-align: center;
+        }
+
+        .btn-modal-acao {
+            background: #334155; color: white; border: 1px solid #64748b; padding: 6px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 4px; transition: 0.15s;
+        }
+        .btn-modal-acao:hover { background: #475569; }
+
+        /* Painéis Flutuantes AutoCAD (Layers, Quadro de Cargas, Solar, Carimbo) */
+        .cad-panel-float {
+            position: fixed; top: 122px; left: 20px; background: #0f172a; color: #f8fafc; border: 2px solid #eab308; padding: 14px; border-radius: 8px; box-shadow: 0 15px 40px rgba(0,0,0,0.75); font-size: 11px; display: none; z-index: 2100; width: 320px; max-height: 75vh; overflow-y: auto; flex-direction: column; gap: 8px;
+        }
+        .cad-panel-float.wide { width: 640px; max-width: 94vw; left: 50%; transform: translateX(-50%); }
+        .cad-panel-header { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: #facc15; border-bottom: 1px solid #334155; padding-bottom: 6px; font-size: 12px; }
+        .cad-layer-row { display: flex; align-items: center; justify-content: space-between; background: #1e293b; padding: 6px 8px; border-radius: 4px; }
+        .cad-input-dark { background: #1e293b; border: 1px solid #475569; color: #fff; padding: 5px 6px; border-radius: 4px; font-size: 11px; width: 100%; outline: none; }
+        .qdc-table { width: 100%; border-collapse: collapse; font-size: 10px; background: #1e293b; }
+        .qdc-table th, .qdc-table td { border: 1px solid #475569; padding: 4px; text-align: center; }
+        .qdc-table th { background: #005fb8; color: #fff; }
+        .qdc-table input, .qdc-table select { background: #0f172a; color: #38bdf8; border: 1px solid #334155; width: 100%; padding: 2px; font-size: 10px; text-align: center; }
+
+        /* Rodapé de Coordenadas */
+        .statusbar {
+            height: 24px; background: #d4d4d4; border-top: 1px solid #999; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; font-size: 11px; color: #333; font-weight: 600; z-index: 100; flex-shrink: 0; gap: 10px;
+        }
+
+        /* Impressão Limpa A3/A4 PDF */
+        @media print {
+            body, html { background: #fff !important; overflow: visible !important; }
+            .sys-toolbar, .cat-toolbar, .sub-toolbar, .statusbar, .prop-modal-quick, .cad-panel-float, .sim-alerta-banner { display: none !important; }
+            .viewport-container { padding: 0 !important; overflow: visible !important; display: block !important; }
+            .folha-wrapper { transform: scale(1) !important; }
+            .folha-a3 { box-shadow: none !important; margin: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sys-toolbar">
+        <div class="sys-group">
+            <button class="btn-cad" onclick="limparFolha()" title="Novo Diagrama em Branco">📄</button>
+            <button class="btn-cad text-btn" onclick="carregarExemploReal()" title="Carregar Comando Exemplo: Partida Direta">📑 Partida</button>
+            <button class="btn-cad text-btn" onclick="carregarExemploQFEM()" title="Carregar Diagrama Unifilar Real QF-EM">⚡ QF-EM</button>
+            <button class="btn-cad text-btn" onclick="carregarExemploSolar()" title="Carregar Projeto Fotovoltaico NBR 16690" style="color:#b45309;">☀️ Solar</button>
+            <div class="divisor"></div>
+            <button class="btn-cad" onclick="desfazerAcao()" title="Desfazer (Ctrl+Z)">↩️</button>
+            <button class="btn-cad" onclick="salvarProjetoJSON()" title="Salvar Projeto (.json)">💾</button>
+            <input type="file" id="uploadProjetoJSON" accept=".json" style="display:none" onchange="carregarProjetoJSON(this)">
+            <button class="btn-cad" onclick="document.getElementById('uploadProjetoJSON').click()" title="Abrir Projeto (.json)">📂</button>
+            <button class="btn-cad" onclick="exportarPNG()" title="Exportar Prancha Alta Resolução (.png)">🖼️</button>
+            <button class="btn-cad text-btn" onclick="exportarDXF()" title="Exportar arquivo AutoCAD (.dxf R12)" style="color:#0f766e; border-color:#0f766e;">📐 DXF</button>
+            <button class="btn-cad" onclick="window.print()" title="Imprimir Folha A3 / Exportar PDF">🖨️</button>
+            <div class="divisor"></div>
+            <button class="btn-cad text-btn btn-play" id="btnSim" onclick="ativarSimulacao()">► SIMULAR</button>
+            <button class="btn-cad text-btn btn-stop" id="btnStop" onclick="pararSimulacao()" disabled>■ PARAR</button>
+        </div>
+
+        <div style="font-weight: 800; color: #005fb8; letter-spacing: 0.5px; font-size: 12px; white-space:nowrap;">VoltCalc CAD Studio v5.2</div>
+
+        <div class="sys-group">
+            <button class="btn-cad text-btn active-toggle" id="btnOrtho" onclick="toggleOrtho()" title="Travar ângulo 90° (F8)">📐 ORTHO</button>
+            <button class="btn-cad text-btn active-osnap" id="btnOsnap" onclick="toggleOsnap()" title="Snap Magnético Automático nos Bornes (F3)">🧲 OSNAP</button>
+            <button class="btn-cad text-btn" onclick="togglePainel('painelLayers')" title="Camadas AutoCAD & Planta Baixa">🗂️ Camadas</button>
+            <button class="btn-cad text-btn" onclick="togglePainel('painelQDC')" title="Gerador de Quadro de Cargas NBR 5410">📊 QDC</button>
+            <button class="btn-cad text-btn" onclick="togglePainel('painelSolar')" title="Dimensionamento Solar FV" style="color:#b45309;">☀️ Calc FV</button>
+            <button class="btn-cad text-btn" onclick="togglePainel('painelCarimbo')" title="Editar Carimbo Técnico">🏷️ Carimbo</button>
+            <div class="divisor"></div>
+            <select class="zoom-selector" onchange="mudarZoomFolha(this.value)">
+                <option value="1.2">🔍 120%</option>
+                <option value="1">🔍 100%</option>
+                <option value="0.85">🔍 85%</option>
+                <option value="0.70" selected>🔍 70%</option>
+                <option value="0.55">🔍 55%</option>
+            </select>
+            <button class="btn-cad" onclick="toggleGrade()" title="Exibir/Ocultar Grade">▦</button>
+            <button class="btn-cad text-btn" onclick="limparFiação()" style="color:#dc2626; border-color:#dc2626;">✕ Cabos</button>
+        </div>
+    </div>
+
+    <div class="cat-toolbar" id="catBar">
+        <button class="cat-btn active" onclick="mudarCategoria('ALIM', this)">⚡ Alimentações & Fontes</button>
+        <button class="cat-btn" onclick="mudarCategoria('CABOS', this)" style="color:#2563eb;">━ Fios, Cabos & Barramentos</button>
+        <button class="cat-btn" onclick="mudarCategoria('PROT', this)">🛡️ Disjuntores, DR & DPS</button>
+        <button class="cat-btn" onclick="mudarCategoria('POTENCIA', this)">🎛️ Contatores & Drives</button>
+        <button class="cat-btn" onclick="mudarCategoria('MOTORES', this)">⚙️ Motores</button>
+        <button class="cat-btn" onclick="mudarCategoria('BOTOES', this)">🔘 Comandos & Sensores</button>
+        <button class="cat-btn" onclick="mudarCategoria('BOBINAS', this)">🧲 Bobinas & Sinalização</button>
+        <button class="cat-btn" onclick="mudarCategoria('CLP', this)" style="color:#059669;">🖥️ CLP & Digital</button>
+        <button class="cat-btn" onclick="mudarCategoria('UNIFILAR', this)" style="color:#9333ea;">🏛️ Predial NBR 5410</button>
+        <button class="cat-btn" onclick="mudarCategoria('ARQ', this)" style="color:#0f766e;">📐 AutoCAD Plantas</button>
+        <button class="cat-btn" onclick="mudarCategoria('SOLAR', this)" style="color:#b45309;">☀️ Energia Fotovoltaica</button>
+    </div>
+
+    <div class="sub-toolbar" id="subBar"></div>
+
+    <div class="viewport-container" id="viewport">
+        
+        <div class="folha-wrapper" id="wrapperA3" style="transform: scale(0.7);">
+            <div class="folha-a3" id="folha">
+                <div class="margem-cad"></div>
+                <div class="coord-h"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+                <div class="coord-v"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span></div>
+
+                <div class="carimbo-tecnico" onclick="togglePainel('painelCarimbo')" title="Clique para editar o carimbo">
+                    <div class="carimbo-box" style="grid-column: 1 / -1; border-bottom: 2px solid #1e293b;">
+                        <span class="carimbo-titulo" id="legendaTitulo">ESQUEMA MULTIFILAR DE AUTOMAÇÃO E CONTROLE</span>
+                    </div>
+                    <div class="carimbo-box">Obra / Cliente: <strong id="carimboObra">VoltCalc Studio Pro</strong></div>
+                    <div class="carimbo-box">Norma: <strong id="carimboNorma">NBR 5410 / IEC / 16690</strong></div>
+                    <div class="carimbo-box">Resp. Técnico: <strong id="carimboResp">Eng. Elétrica / VoltCalcPro</strong></div>
+                    <div class="carimbo-box">Escala / Prancha: <strong id="carimboEscala">S/ESC — 01/01</strong></div>
+                </div>
+
+                <div class="sim-alerta-banner" id="bannerSim">⚠️ MODO SIMULAÇÃO EM EXECUÇÃO — CLIQUE EM BOTÕES E DISJUNTORES</div>
+
+                <div id="stage-parent"></div>
+            </div>
+        </div>
+
+        <!-- PROPRIEDADES RÁPIDAS DO COMPONENTE -->
+        <div class="prop-modal-quick" id="quickProp">
+            <div style="display:flex; justify-content:space-between; font-weight:bold; color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:6px; font-size:12px;">
+                <span>🏷️ PROPRIEDADES CAD</span>
+                <span style="cursor:pointer; color:white;" onclick="fecharPropQuick()">✕</span>
+            </div>
+            <div>
+                <label>TAG / Identificação:</label>
+                <input type="text" id="inpQuickTag" onkeyup="aplicarTagQuick(this.value)">
+            </div>
+            <div>
+                <label>Especificação (Ex: 50A Curva C, 550Wp, 2,5mm²):</label>
+                <input type="text" id="inpQuickSpec" style="color:#facc15;" onkeyup="aplicarSpecQuick(this.value)">
+            </div>
+            <div>
+                <label>Escala do Símbolo (útil em Plantas):</label>
+                <select id="selQuickScale" onchange="aplicarEscalaQuick(this.value)">
+                    <option value="0.5">50% (Planta 1:100)</option>
+                    <option value="0.75">75% (Planta 1:50)</option>
+                    <option value="1" selected>100% (Padrão)</option>
+                    <option value="1.25">125% (Destaque)</option>
+                    <option value="1.5">150% (Grande)</option>
+                </select>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:4px;">
+                <button class="btn-modal-acao" onclick="girarSelecionadoQuick()" style="color:#39FF14;">⟳ Girar 90°</button>
+                <button class="btn-modal-acao" onclick="duplicarSelecionadoQuick()" style="color:#38bdf8;">📋 Duplicar</button>
+                <button class="btn-modal-acao" onclick="removerSelecionadoQuick()" style="background:#dc2626; border-color:#ef4444; grid-column:1 / -1;">🗑️ Excluir Item</button>
+            </div>
+        </div>
+
+        <!-- PAINEL CAMADAS AUTOCAD + PLANTA BAIXA -->
+        <div class="cad-panel-float" id="painelLayers">
+            <div class="cad-panel-header">
+                <span>🗂️ CAMADAS (LAYERS) & PLANTA BAIXA</span>
+                <span style="cursor:pointer; color:#fff;" onclick="togglePainel('painelLayers')">✕</span>
+            </div>
+            <div style="background:#1e293b; padding:8px; border-radius:6px; border:1px solid #334155;">
+                <div style="font-weight:700; color:#38bdf8; margin-bottom:6px;">🗺️ Planta Arquitetônica (Fundo JPG/PNG)</div>
+                <input type="file" id="uploadPlanta" accept="image/*" style="display:none" onchange="carregarPlanta(this)">
+                <div style="display:flex; gap:6px; margin-bottom:6px;">
+                    <button class="btn-modal-acao" style="flex:1; background:#005fb8;" onclick="document.getElementById('uploadPlanta').click()">📁 Carregar Planta</button>
+                    <button class="btn-modal-acao" style="background:#991b1b;" onclick="removerPlanta()">✕</button>
+                </div>
+                <label style="font-size:10px; color:#cbd5e1;">Opacidade da Planta: <span id="lblOpac">45%</span></label>
+                <input type="range" min="10" max="100" value="45" style="width:100%;" oninput="ajustarOpacidadePlanta(this.value)">
+                <div style="margin-top:6px;">
+                    <label style="font-size:10px; color:#cbd5e1;">Escala da Prancha (pixels por metro):</label>
+                    <select id="selEscalaPx" class="cad-input-dark" onchange="pixelsPorMetro = Number(this.value)">
+                        <option value="40">1:50 (40 px = 1,00 m)</option>
+                        <option value="20" selected>1:100 (20 px = 1,00 m)</option>
+                        <option value="10">1:200 (10 px = 1,00 m)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="cad-layer-row"><span>🗺️ 00_Planta_Baixa</span><input type="checkbox" checked onchange="toggleLayerVis('bg', this.checked)"></div>
+            <div class="cad-layer-row"><span>🧱 01_Arquitetura_Paredes</span><input type="checkbox" checked onchange="toggleLayerVis('arq', this.checked)"></div>
+            <div class="cad-layer-row"><span>━ 02_Fiacao_Eletrodutos</span><input type="checkbox" checked onchange="toggleLayerVis('fio', this.checked)"></div>
+            <div class="cad-layer-row"><span>⚡ 03_Dispositivos_Simbolos</span><input type="checkbox" checked onchange="toggleLayerVis('comp', this.checked)"></div>
+            <div class="cad-layer-row"><span>📏 04_Cotas_Textos_Tabelas</span><input type="checkbox" checked onchange="toggleLayerVis('anot', this.checked)"></div>
+        </div>
+
+        <!-- PAINEL GERADOR DE QUADRO DE CARGAS (NBR 5410 / QF-EM / QFL-EM) -->
+        <div class="cad-panel-float wide" id="painelQDC">
+            <div class="cad-panel-header">
+                <span>📊 QUADRO DE CARGAS & BALANCEAMENTO R/S/T (NBR 5410)</span>
+                <span style="cursor:pointer; color:#fff;" onclick="togglePainel('painelQDC')">✕</span>
+            </div>
+            <div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:6px;">
+                <input class="cad-input-dark" id="qdcNome" value="QFL-EM.GUARITA (220/127V 3F)" placeholder="Nome do Quadro">
+                <input class="cad-input-dark" id="qdcGeral" value="Geral 3P 63A | DPS 20kA" placeholder="Proteção Geral">
+                <button class="btn-modal-acao" style="background:#059669;" onclick="adicionarLinhaQDC()">+ Circuito</button>
+            </div>
+            <table class="qdc-table" id="tabelaQDC">
+                <thead>
+                    <tr><th>Circ.</th><th>Descrição</th><th>V</th><th>Pot (W)</th><th>FP</th><th>I (A)</th><th>Disj.</th><th>Cabo</th><th>Fases</th><th>✕</th></tr>
+                </thead>
+                <tbody id="tbodyQDC"></tbody>
+            </table>
+            <div id="resumoQDC" style="background:#1e293b; padding:8px; border-radius:4px; display:flex; justify-content:space-between; font-weight:700; color:#39FF14;"></div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn-modal-acao" style="flex:1; background:#005fb8;" onclick="inserirQuadroCargasNaPrancha()">📌 Inserir Tabela na Prancha A3</button>
+            </div>
+        </div>
+
+        <!-- PAINEL DIMENSIONAMENTO SOLAR FOTOVOLTAICO (NBR 16690 / LEI 14.300) -->
+        <div class="cad-panel-float" id="painelSolar">
+            <div class="cad-panel-header">
+                <span>☀️ DIMENSIONADOR SOLAR FV (NBR 16690)</span>
+                <span style="cursor:pointer; color:#fff;" onclick="togglePainel('painelSolar')">✕</span>
+            </div>
+            <div><label>Consumo Médio Mensal (kWh/mês):</label><input type="number" id="solConsumo" class="cad-input-dark" value="650" oninput="calcularSolarRapido()"></div>
+            <div><label>Irradiação HSP Local (h/dia - Ex: Campinas 5.0):</label><input type="number" step="0.1" id="solHSP" class="cad-input-dark" value="5.0" oninput="calcularSolarRapido()"></div>
+            <div><label>Potência do Módulo FV (Wp):</label><input type="number" id="solModuloW" class="cad-input-dark" value="550" oninput="calcularSolarRapido()"></div>
+            <div><label>Performance Ratio / Rendimento (%):</label><input type="number" id="solPR" class="cad-input-dark" value="80" oninput="calcularSolarRapido()"></div>
+            <div id="resumoSolarBox" style="background:#1e293b; padding:10px; border-radius:6px; border:1px solid #f59e0b; line-height:1.5; color:#fde68a;"></div>
+            <button class="btn-modal-acao" style="background:#d97706;" onclick="inserirSeloSolarNaPrancha()">📌 Inserir Memória Solar na Prancha</button>
+            <button class="btn-modal-acao" style="background:#059669;" onclick="carregarExemploSolar(); togglePainel('painelSolar');">⚡ Gerar Unifilar Solar Completo</button>
+        </div>
+
+        <!-- PAINEL EDITOR DE CARIMBO -->
+        <div class="cad-panel-float" id="painelCarimbo">
+            <div class="cad-panel-header">
+                <span>🏷️ EDITAR CARIMBO TÉCNICO</span>
+                <span style="cursor:pointer; color:#fff;" onclick="togglePainel('painelCarimbo')">✕</span>
+            </div>
+            <div><label>Título da Prancha:</label><input class="cad-input-dark" id="edTitulo" value="ESQUEMA MULTIFILAR DE AUTOMAÇÃO E CONTROLE" oninput="atualizarCarimbo()"></div>
+            <div><label>Obra / Cliente:</label><input class="cad-input-dark" id="edObra" value="VoltCalc Studio Pro" oninput="atualizarCarimbo()"></div>
+            <div><label>Norma Aplicada:</label><input class="cad-input-dark" id="edNorma" value="NBR 5410 / IEC / NBR 16690" oninput="atualizarCarimbo()"></div>
+            <div><label>Responsável Técnico:</label><input class="cad-input-dark" id="edResp" value="Eng. Elétrica / VoltCalcPro" oninput="atualizarCarimbo()"></div>
+            <div><label>Escala / Prancha:</label><input class="cad-input-dark" id="edEscala" value="1:100 — 01/01" oninput="atualizarCarimbo()"></div>
+        </div>
+
+    </div>
+
+    <div class="statusbar">
+        <span id="statusTool">Ferramenta: [ SELEÇÃO E ARRASTE ]</span>
+        <span id="statusDica" style="color:#475569; font-weight:500;">ESC finaliza | Ctrl+Z desfaz | F8 ORTHO | F3 OSNAP Bornes</span>
+        <span id="statusCoords" style="font-family:monospace; font-weight:bold; color:#005fb8;">X: 000, Y: 000</span>
+    </div>
+
+<script>
+    // ─── BANCO DE DADOS COMPLETO DE SUB-PALETAS (9 ORIGINAIS + AUTOCAD PLANTAS + SOLAR FV) ───
+    const subPaletas = {
+        ALIM: [
+            { nome: 'Fase (L)', icone: 'L', acao: () => spawnComp('ALIM_L') },
+            { nome: 'Neutro (N)', icone: 'N', acao: () => spawnComp('ALIM_N') },
+            { nome: 'Terra (PE)', icone: '⏚', acao: () => spawnComp('ALIM_PE') },
+            { nome: 'Alim. L + N', icone: 'LN', acao: () => spawnComp('ALIM_LN') },
+            { nome: 'Rede Trifásica (L1 L2 L3)', icone: '3~', acao: () => spawnComp('ALIM_TRI') },
+            { nome: 'Rede 3~ + N + PE', icone: '3NPE', acao: () => spawnComp('ALIM_3NPE') },
+            { nome: 'Fonte +24V DC', icone: '+24V', acao: () => spawnComp('ALIM_24V') },
+            { nome: 'Fonte 0V DC', icone: '0V', acao: () => spawnComp('ALIM_0V') },
+            { nome: 'Transformador AC/AC', icone: '⊗⊗', acao: () => spawnComp('ALIM_TRAFO') },
+            { nome: 'Retificador Ponte', icone: '~/=', acao: () => spawnComp('ALIM_RETIF') },
+            { nome: 'Bateria DC', icone: '🔋', acao: () => spawnComp('ALIM_BAT') }
+        ],
+        CABOS: [
+            { nome: 'Fio Fase (Preto)', icone: '━', corBtn: '#000000', acao: () => ativarFiação('Fio Fase', '#000000', false) },
+            { nome: 'Fio Comando (+24V Verm.)', icone: '━', corBtn: '#dc2626', acao: () => ativarFiação('Fio Comando', '#dc2626', false) },
+            { nome: 'Fio Neutro (Azul)', icone: '━', corBtn: '#2563eb', acao: () => ativarFiação('Fio Neutro', '#2563eb', false) },
+            { nome: 'Fio PE / Terra (Verde)', icone: '━', corBtn: '#16a34a', acao: () => ativarFiação('Fio Terra', '#16a34a', false) },
+            { nome: 'Fio Retorno (Laranja)', icone: '━', corBtn: '#ea580c', acao: () => ativarFiação('Fio Retorno', '#ea580c', false) },
+            { nome: 'Linha Tracejada / Reserva', icone: '┄', corBtn: '#334155', acao: () => ativarFiação('Linha Tracejada', '#334155', true) },
+            { nome: 'Ponto de Conexão (Nó)', icone: '●', acao: () => spawnComp('NO_CONEXAO') },
+            { nome: 'Cabo Blindado / Malha', icone: '▒▒', acao: () => spawnComp('CABO_BLIND') },
+            { nome: 'Barramento Pente 3~', icone: 'RST', acao: () => spawnComp('BUS_PENTE') },
+            { nome: 'Barramento de Terra (PE)', icone: '⏚═', corBtn: '#16a34a', acao: () => spawnComp('BARRA_TERRA') },
+            { nome: 'Barramento de Neutro (N)', icone: 'N═', corBtn: '#2563eb', acao: () => spawnComp('BARRA_NEUTRO') }
+        ],
+        PROT: [
+            { nome: 'Fusível Monofásico', icone: 'F1~', acao: () => spawnComp('PROT_FUS1') },
+            { nome: 'Fusível Trifásico', icone: 'F3~', acao: () => spawnComp('PROT_FUS3') },
+            { nome: 'Disjuntor Unifilar 1P', icone: 'Q1', acao: () => spawnComp('PROT_DISJ1_UNI') },
+            { nome: 'Disjuntor Bipolar 2P', icone: 'Q2', acao: () => spawnComp('PROT_DISJ2') },
+            { nome: 'Disjuntor Trifásico 3P', icone: 'Q3', acao: () => spawnComp('PROT_DISJ3') },
+            { nome: 'Disjuntor Unifilar 3P (QF)', icone: '3xQ', acao: () => spawnComp('PROT_DISJ3_UNI') },
+            { nome: 'Disjuntor Motor 3~ (QM)', icone: 'QM~', acao: () => spawnComp('PROT_DISJ_MOTOR') },
+            { nome: 'Relé Térmico (F)', icone: 'RT~', acao: () => spawnComp('PROT_RELE_TERM') },
+            { nome: 'Interruptor DR (IDR 30mA)', icone: 'IDR', acao: () => spawnComp('PROT_IDR') },
+            { nome: 'DPS 1P (Classe II)', icone: 'DPS1', acao: () => spawnComp('PROT_DPS') },
+            { nome: 'DPS 4P Combinado (I+II)', icone: 'DPS4', acao: () => spawnComp('PROT_DPS4') }
+        ],
+        POTENCIA: [
+            { nome: 'Contator Trifásico (Potência)', icone: 'K3~', acao: () => spawnComp('POT_CONTATOR3') },
+            { nome: 'Contator Bipolar', icone: 'K2~', acao: () => spawnComp('POT_CONTATOR2') },
+            { nome: 'Contato Aux. NA (13/14)', icone: '| |', acao: () => spawnComp('AUX_NA') },
+            { nome: 'Contato Aux. NF (21/22)', icone: '|/|', acao: () => spawnComp('AUX_NF') },
+            { nome: 'Inversor de Frequência (VFD)', icone: 'VFD', acao: () => spawnComp('POT_INVERSOR') },
+            { nome: 'Soft-Starter Eletrônica', icone: 'SOFT', acao: () => spawnComp('POT_SOFTSTARTER') }
+        ],
+        MOTORES: [
+            { nome: 'Motor Trifásico (M 3~)', icone: 'M3~', acao: () => spawnComp('MOTOR_TRI') },
+            { nome: 'Motor Monofásico (M 1~)', icone: 'M1~', acao: () => spawnComp('MOTOR_MONO') },
+            { nome: 'Motor Dahlander (2 Vel)', icone: 'M2V', acao: () => spawnComp('MOTOR_DAHL') },
+            { nome: 'Motor com Freio Eletromag.', icone: 'M(B)', acao: () => spawnComp('MOTOR_FREIO') },
+            { nome: 'Motor DC (Corrente Contínua)', icone: 'M(=)', acao: () => spawnComp('MOTOR_DC') }
+        ],
+        BOTOES: [
+            { nome: 'Botoeira NA (Ligar)', icone: '3-4', acao: () => spawnComp('BOTAO_NA') },
+            { nome: 'Botoeira NF (Desligar)', icone: '1-2', acao: () => spawnComp('BOTAO_NF') },
+            { nome: 'Emergência Cogumelo', icone: '🛑', acao: () => spawnComp('BOTAO_EMERG') },
+            { nome: 'Comutador 2 Posições', icone: '↹', acao: () => spawnComp('BOTAO_COMUT') },
+            { nome: 'Fim de Curso Mecânico', icone: '┨├', acao: () => spawnComp('SENSOR_FDC') },
+            { nome: 'Sensor Indutivo PNP', icone: '🧲', acao: () => spawnComp('SENSOR_INDUT') }
+        ],
+        BOBINAS: [
+            { nome: 'Bobina Contator (A1-A2)', icone: '(K)', acao: () => spawnComp('BOBINA_K') },
+            { nome: 'Bobina Temporizada (TON)', icone: '(T)', acao: () => spawnComp('BOBINA_TEMP') },
+            { nome: 'Sinalizador Verde', icone: '🟢', acao: () => spawnComp('SINAL_VERDE') },
+            { nome: 'Sinalizador Vermelho', icone: '🔴', acao: () => spawnComp('SINAL_VERMELHO') },
+            { nome: 'Sinalizador Amarelo', icone: '🟡', acao: () => spawnComp('SINAL_AMARELO') },
+            { nome: 'Sirene / Alarme Sonoro', icone: '📢', acao: () => spawnComp('SAIDA_SIRENE') },
+            { nome: 'Eletroválvula Solenóide', icone: '⧜', acao: () => spawnComp('SAIDA_VALVULA') }
+        ],
+        CLP: [
+            { nome: 'Cartão CLP 8E / 8S', icone: 'PLC', acao: () => spawnComp('CLP_MODULO') },
+            { nome: 'Porta Lógica AND (E)', icone: '&', acao: () => spawnComp('CLP_AND') },
+            { nome: 'Porta Lógica OR (OU)', icone: '≥1', acao: () => spawnComp('CLP_OR') }
+        ],
+        UNIFILAR: [
+            { nome: 'Quadro de Distribuição (QDC)', icone: 'QDC', acao: () => spawnComp('UNI_QDC') },
+            { nome: 'Tomada Baixa (30cm / 10A)', icone: '◁', acao: () => spawnComp('UNI_TOM10') },
+            { nome: 'Tomada Média (1,30m)', icone: '◅', acao: () => spawnComp('UNI_TOM_MED') },
+            { nome: 'Tomada Alta / TUE (20A)', icone: '◀', acao: () => spawnComp('UNI_TOM20') },
+            { nome: 'Ponto de Luz no Teto', icone: '⊕', acao: () => spawnComp('UNI_LUZ') },
+            { nome: 'Arandela / Luz Parede', icone: '◐', acao: () => spawnComp('UNI_ARANDELA') },
+            { nome: 'Interruptor Simples', icone: '○', acao: () => spawnComp('UNI_INT_SIMP') },
+            { nome: 'Interruptor Paralelo (3W)', icone: '●', acao: () => spawnComp('UNI_INT_PARAL') },
+            { nome: 'Caixa Passagem 4x2 / Piso', icone: '▣', acao: () => spawnComp('UNI_CX_PASS') },
+            { nome: 'Fiação Eletroduto (F+N+T+R)', icone: '┼┼', acao: () => spawnComp('UNI_MARCA_FIOS') }
+        ],
+        ARQ: [
+            { nome: 'Selecionar / Mover', icone: '↖', acao: () => ativarFerramenta('SELECAO') },
+            { nome: 'Parede (ORTHO)', icone: '═', corBtn: '#0f766e', acao: () => ativarFerramenta('PAREDE') },
+            { nome: 'Cômodo (Retângulo + m²)', icone: '▭', corBtn: '#0f766e', acao: () => ativarFerramenta('COMODO') },
+            { nome: 'Porta (Arco 90°)', icone: '◰', acao: () => spawnComp('ARQ_PORTA') },
+            { nome: 'Eletroduto Curvo (Laje)', icone: '⌒', corBtn: '#15803d', acao: () => ativarFerramenta('ELETRODUTO_CURVO') },
+            { nome: 'Cota / Medida (m)', icone: '↔', corBtn: '#b91c1c', acao: () => ativarFerramenta('COTA') },
+            { nome: 'Texto Técnico', icone: 'T', corBtn: '#005fb8', acao: () => ativarFerramenta('TEXTO') },
+            { nome: 'Moldura Quadro (IP40)', icone: '⬚', acao: () => spawnComp('ARQ_MOLDURA_QUADRO') },
+            { nome: 'Quadro de Cargas (Tabela)', icone: '📊', corBtn: '#005fb8', acao: () => togglePainel('painelQDC') }
+        ],
+        SOLAR: [
+            { nome: 'Módulo FV (Unifilar)', icone: '▦', corBtn: '#b45309', acao: () => spawnComp('SOL_MODULO_UNI') },
+            { nome: 'Arranjo Telhado (Planta)', icone: '🟦', corBtn: '#1d4ed8', acao: () => spawnComp('SOL_PLACA_PLANTA') },
+            { nome: 'String Box CC (DPS+Fus)', icone: 'SB', corBtn: '#dc2626', acao: () => spawnComp('SOL_STRINGBOX') },
+            { nome: 'Inversor On-Grid MPPT', icone: '=/~', corBtn: '#059669', acao: () => spawnComp('SOL_INV_ONGRID') },
+            { nome: 'Inversor Híbrido', icone: 'HIB', corBtn: '#7c3aed', acao: () => spawnComp('SOL_INV_HIBRIDO') },
+            { nome: 'Microinversor (4 MPPT)', icone: 'µIV', corBtn: '#0284c7', acao: () => spawnComp('SOL_MICROINV') },
+            { nome: 'Controlador MPPT', icone: 'CC', corBtn: '#0f766e', acao: () => spawnComp('SOL_MPPT') },
+            { nome: 'Banco Baterias LFP 48V', icone: '🔋', corBtn: '#16a34a', acao: () => spawnComp('SOL_BATERIA_LFP') },
+            { nome: 'Quadro CA Solar (QAC)', icone: 'QAC', corBtn: '#005fb8', acao: () => spawnComp('SOL_QAC') },
+            { nome: 'Medidor Bidirecional', icone: '⇄kWh', corBtn: '#334155', acao: () => spawnComp('SOL_MEDIDOR_BI') },
+            { nome: 'Cabo Solar CC (+) Verm.', icone: '━', corBtn: '#dc2626', acao: () => ativarFiação('Solar CC (+)', '#dc2626', false) },
+            { nome: 'Cabo Solar CC (-) Preto', icone: '━', corBtn: '#111827', acao: () => ativarFiação('Solar CC (-)', '#111827', false) }
+        ]
+    };
+
+    function mudarCategoria(chave, btnEl) {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        if(btnEl) btnEl.classList.add('active');
+
+        const sub = document.getElementById('subBar');
+        sub.innerHTML = '';
+
+        subPaletas[chave].forEach(item => {
+            const b = document.createElement('button');
+            b.className = 'comp-spawn-btn';
+            b.innerHTML = `<span class="comp-icon-mini" style="color:${item.corBtn || '#005fb8'};">${item.icone}</span> ${item.nome}`;
+            b.onclick = item.acao;
+            sub.appendChild(b);
+        });
+    }
+
+    mudarCategoria('ALIM', document.querySelector('.cat-btn'));
+
+    function mudarZoomFolha(fator) {
+        document.getElementById('wrapperA3').style.transform = `scale(${fator})`;
+    }
+
+    // ─── INSTANCIAÇÃO KONVA (FOLHA A3 COM CAMADAS ESTILO AUTOCAD + OSNAP LAYER) ───
+    const stageParent = document.getElementById('stage-parent');
+    const stage = new Konva.Stage({ container: 'stage-parent', width: 1050, height: 740 });
+
+    const bgLayer = new Konva.Layer();
+    const arqLayer = new Konva.Layer();
+    const gradeLayer = new Konva.Layer();
+    const fioLayer = new Konva.Layer();
+    const compLayer = new Konva.Layer();
+    const anotLayer = new Konva.Layer();
+    const snapLayer = new Konva.Layer({ listening: false }); // Camada exclusiva do alvo magnético OSNAP
+
+    stage.add(bgLayer, arqLayer, gradeLayer, fioLayer, compLayer, anotLayer, snapLayer);
+
+    // ─── ALVO MAGNÉTICO OSNAP (ESTILO AUTOCAD) ───
+    const snapMarker = new Konva.Group({ visible: false, listening: false });
+    snapMarker.add(new Konva.Rect({ x: -7, y: -7, width: 14, height: 14, stroke: '#16a34a', strokeWidth: 2, fill: 'rgba(34, 197, 94, 0.22)' }));
+    snapMarker.add(new Konva.Line({ points: [-11, 0, 11, 0], stroke: '#15803d', strokeWidth: 1.2 }));
+    snapMarker.add(new Konva.Line({ points: [0, -11, 0, 11], stroke: '#15803d', strokeWidth: 1.2 }));
+    const snapMarkerLabel = new Konva.Text({ x: 10, y: -14, text: 'BORNE', fontSize: 8.5, fontWeight: 'bold', fill: '#15803d' });
+    snapMarker.add(snapMarkerLabel);
+    snapLayer.add(snapMarker);
+
+    let simulando = false;
+    let itemEditando = null;
+    let modoOrtho = true;
+    let modoOsnap = true;
+    const RAIO_OSNAP = 16;
+    let pixelsPorMetro = 20;
+    let historicoAcoes = [];
+
+    function registrarHistorico(node) {
+        historicoAcoes.push(node);
+        if(historicoAcoes.length > 80) historicoAcoes.shift();
+    }
+
+    function desfazerAcao() {
+        if(simulando || historicoAcoes.length === 0) return;
+        const ultimo = historicoAcoes.pop();
+        if(ultimo && ultimo.getStage()) {
+            const lyr = ultimo.getLayer();
+            ultimo.destroy();
+            if(lyr) lyr.draw();
+            fecharPropQuick();
+        }
+    }
+
+    function toggleOrtho() {
+        modoOrtho = !modoOrtho;
+        document.getElementById('btnOrtho').classList.toggle('active-toggle', modoOrtho);
+    }
+
+    function toggleOsnap() {
+        modoOsnap = !modoOsnap;
+        document.getElementById('btnOsnap').classList.toggle('active-osnap', modoOsnap);
+        if(!modoOsnap) ocultarSnapMarker();
+    }
+
+    function ocultarSnapMarker() {
+        if(snapMarker.visible()) {
+            snapMarker.visible(false);
+            snapLayer.draw();
+        }
+    }
+
+    // Coleta todos os bornes de componentes e extremidades de fios para imã automático
+    function buscarPontoOsnapProximo(p) {
+        if(!modoOsnap) return null;
+        let melhor = null;
+        let menorDist = RAIO_OSNAP;
+
+        // 1. Bornes de todos os componentes (rotação e escala resolvidas via getAbsolutePosition)
+        if(compLayer.visible()) {
+            const bornes = compLayer.find('.BORNE_SNAP');
+            for(let i = 0; i < bornes.length; i++) {
+                const pos = bornes[i].getAbsolutePosition();
+                const d = Math.hypot(p.x - pos.x, p.y - pos.y);
+                if(d < menorDist) {
+                    menorDist = d;
+                    const pai = bornes[i].getParent();
+                    const tag = pai ? (pai.getAttr('tag') || '') : '';
+                    melhor = { x: Math.round(pos.x * 10) / 10, y: Math.round(pos.y * 10) / 10, label: tag ? `BORNE ${tag}` : 'BORNE' };
+                }
+            }
+        }
+
+        // 2. Pontas de fios já desenhados (permite emendar derivações com precisão)
+        if(fioLayer.visible() && !melhor) {
+            fioLayer.children.forEach(node => {
+                if(node === linhaCaboTemp || node === formaPreviewTemp) return;
+                if(node.className === 'Line') {
+                    const pts = node.points();
+                    for(let k = 0; k < pts.length; k += 2) {
+                        const d = Math.hypot(p.x - pts[k], p.y - pts[k + 1]);
+                        if(d < menorDist) {
+                            menorDist = d;
+                            melhor = { x: pts[k], y: pts[k + 1], label: 'CABO' };
+                        }
+                    }
+                }
+            });
+        }
+        return melhor;
+    }
+
+    // Grade de Pontos
+    let gradeVisivel = true;
+    function desenharGradePontos() {
+        gradeLayer.destroyChildren();
+        if(!gradeVisivel) { gradeLayer.draw(); return; }
+        const step = 20;
+        for(let x=20; x<1030; x+=step) {
+            for(let y=20; y<660; y+=step) {
+                gradeLayer.add(new Konva.Circle({ x, y, radius: 0.75, fill: '#94a3b8', listening: false }));
+            }
+        }
+        gradeLayer.draw();
+    }
+    desenharGradePontos();
+    function toggleGrade() { gradeVisivel = !gradeVisivel; desenharGradePontos(); }
+
+    // Camadas AutoCAD & Planta Baixa
+    let imgPlantaKonva = null;
+    function carregarPlanta(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function() {
+                    const ratio = Math.min(1010 / img.width, 690 / img.height);
+                    const w = img.width * ratio;
+                    const h = img.height * ratio;
+                    imgPlantaKonva = new Konva.Image({
+                        x: 20 + (1010 - w)/2, y: 20 + (690 - h)/2, image: img, width: w, height: h, opacity: 0.45, listening: false
+                    });
+                    bgLayer.destroyChildren();
+                    bgLayer.add(imgPlantaKonva);
+                    bgLayer.draw();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+    function removerPlanta() { bgLayer.destroyChildren(); bgLayer.draw(); imgPlantaKonva = null; }
+    function ajustarOpacidadePlanta(val) {
+        document.getElementById('lblOpac').textContent = val + '%';
+        if(imgPlantaKonva) { imgPlantaKonva.opacity(val / 100); bgLayer.draw(); }
+    }
+    function toggleLayerVis(nome, vis) {
+        const mapa = { bg: bgLayer, arq: arqLayer, fio: fioLayer, comp: compLayer, anot: anotLayer };
+        if(mapa[nome]) { mapa[nome].visible(vis); mapa[nome].draw(); }
+    }
+
+    function togglePainel(id) {
+        ['painelLayers', 'painelQDC', 'painelSolar', 'painelCarimbo'].forEach(pid => {
+            const el = document.getElementById(pid);
+            if(pid === id) el.style.display = (el.style.display === 'flex' ? 'none' : 'flex');
+            else el.style.display = 'none';
+        });
+    }
+
+    // ─── FERRAMENTAS DE DESENHO (FIAÇÃO + AUTOCAD PLANTAS) ───
+    let ferramentaAtiva = 'SELECAO'; // SELECAO | FIO | PAREDE | COMODO | ELETRODUTO_CURVO | COTA | TEXTO
+    let modoFiação = false;
+    let corCaboAtual = '#000000';
+    let caboTracejado = false;
+    let trancandoCabo = false;
+    let linhaCaboTemp = null;
+    let pontosCabo = [];
+    let pontoInicioDesenho = null;
+    let formaPreviewTemp = null;
+
+    function ativarFerramenta(nome) {
+        trancandoCabo = false; linhaCaboTemp = null; pontoInicioDesenho = null;
+        if(formaPreviewTemp) { formaPreviewTemp.destroy(); formaPreviewTemp = null; arqLayer.draw(); anotLayer.draw(); fioLayer.draw(); }
+        ferramentaAtiva = nome;
+        modoFiação = (nome === 'FIO');
+        if(nome === 'SELECAO') ocultarSnapMarker();
+        const labels = {
+            SELECAO: 'SELEÇÃO E ARRASTE',
+            PAREDE: 'PAREDE ARQUITETÔNICA (2 CLIQUES)',
+            COMODO: 'CÔMODO RETANGULAR COM ÁREA m² (2 CLIQUES)',
+            ELETRODUTO_CURVO: 'ELETRODUTO CURVO LAJE (2 CLIQUES)',
+            COTA: 'COTA LINEAR EM METROS (2 CLIQUES)',
+            TEXTO: 'TEXTO TÉCNICO (CLIQUE NA PRANCHA)'
+        };
+        document.getElementById('statusTool').textContent = `Ferramenta: [ ${labels[nome] || nome} ]`;
+        stageParent.style.cursor = (nome === 'SELECAO') ? 'default' : 'crosshair';
+        fecharPropQuick();
+    }
+
+    function ativarFiação(nome, cor, tracejado = false) {
+        ferramentaAtiva = 'FIO';
+        modoFiação = true; corCaboAtual = cor; caboTracejado = tracejado;
+        trancandoCabo = false; linhaCaboTemp = null;
+        document.getElementById('statusTool').textContent = `Ferramenta: [ TRAÇANDO CABO — ${nome.toUpperCase()} | OSNAP ATIVO ]`;
+        stageParent.style.cursor = 'crosshair';
+        fecharPropQuick();
+    }
+
+    // Snap inteligente: OSNAP nos bornes tem prioridade sobre grade e ORTHO (padrão AutoCAD)
+    function snapPonto(p, ref) {
+        const alvoOsnap = buscarPontoOsnapProximo(p);
+        if(alvoOsnap) {
+            snapMarker.position({ x: alvoOsnap.x, y: alvoOsnap.y });
+            snapMarkerLabel.text(alvoOsnap.label);
+            snapMarker.visible(true);
+            snapLayer.draw();
+            return { x: alvoOsnap.x, y: alvoOsnap.y, snapped: true };
+        }
+        ocultarSnapMarker();
+
+        let sx = Math.round(p.x / 10) * 10;
+        let sy = Math.round(p.y / 10) * 10;
+        if(modoOrtho && ref) {
+            if(Math.abs(sx - ref.x) > Math.abs(sy - ref.y)) sy = ref.y;
+            else sx = ref.x;
+        }
+        return { x: sx, y: sy, snapped: false };
+    }
+
+    stage.on('pointermove', () => {
+        const p = stage.getPointerPosition();
+        if(!p) return;
+
+        // Atualiza mira magnética OSNAP em tempo real sempre que uma ferramenta de desenho estiver ativa
+        let coordsExtra = '';
+        if(!simulando && ferramentaAtiva !== 'SELECAO' && ferramentaAtiva !== 'TEXTO') {
+            if(ferramentaAtiva === 'FIO' && trancandoCabo && linhaCaboTemp) {
+                const ref = { x: pontosCabo[pontosCabo.length - 2], y: pontosCabo[pontosCabo.length - 1] };
+                const pSnap = snapPonto(p, ref);
+                linhaCaboTemp.points([...pontosCabo, pSnap.x, pSnap.y]);
+                fioLayer.draw();
+                if(pSnap.snapped) coordsExtra = ' [🧲 SNAP]';
+            } else if(pontoInicioDesenho && formaPreviewTemp) {
+                const pSnap = snapPonto(p, (ferramentaAtiva === 'PAREDE' || ferramentaAtiva === 'COTA') ? pontoInicioDesenho : null);
+                if(pSnap.snapped) coordsExtra = ' [🧲 SNAP]';
+                if(ferramentaAtiva === 'PAREDE' || ferramentaAtiva === 'COTA') {
+                    formaPreviewTemp.points([pontoInicioDesenho.x, pontoInicioDesenho.y, pSnap.x, pSnap.y]);
+                    arqLayer.draw(); anotLayer.draw();
+                } else if(ferramentaAtiva === 'COMODO') {
+                    formaPreviewTemp.position({ x: Math.min(pontoInicioDesenho.x, pSnap.x), y: Math.min(pontoInicioDesenho.y, pSnap.y) });
+                    formaPreviewTemp.width(Math.abs(pSnap.x - pontoInicioDesenho.x));
+                    formaPreviewTemp.height(Math.abs(pSnap.y - pontoInicioDesenho.y));
+                    arqLayer.draw();
+                } else if(ferramentaAtiva === 'ELETRODUTO_CURVO') {
+                    const mx = (pontoInicioDesenho.x + pSnap.x)/2;
+                    const my = (pontoInicioDesenho.y + pSnap.y)/2 - 30;
+                    formaPreviewTemp.points([pontoInicioDesenho.x, pontoInicioDesenho.y, mx, my, pSnap.x, pSnap.y]);
+                    fioLayer.draw();
+                }
+            } else {
+                // Antes do primeiro clique: já mostra o ímã sobre o borne
+                const pHover = snapPonto(p, null);
+                if(pHover.snapped) coordsExtra = ' [🧲 SNAP]';
+            }
+        } else {
+            ocultarSnapMarker();
+        }
+
+        document.getElementById('statusCoords').textContent = `X: ${Math.round(p.x)}, Y: ${Math.round(p.y)} (${(p.x/pixelsPorMetro).toFixed(1)}m)${coordsExtra}`;
+    });
+
+    stage.on('pointerdown', (e) => {
+        if(simulando) return;
+
+        if(ferramentaAtiva === 'SELECAO') {
+            const parent = e.target.getParent();
+            if(parent && parent.name() === 'GRUPO_COMP') { abrirPropQuick(parent); return; }
+            fecharPropQuick();
+            return;
+        }
+
+        const p = stage.getPointerPosition();
+        if(!p) return;
+
+        // 1. FIAÇÃO ORTOGONAL COM OSNAP NOS BORNES
+        if(ferramentaAtiva === 'FIO') {
+            if(!trancandoCabo) {
+                const pSnap = snapPonto(p, null);
+                trancandoCabo = true;
+                pontosCabo = [pSnap.x, pSnap.y];
+                linhaCaboTemp = new Konva.Line({
+                    points: pontosCabo, stroke: corCaboAtual, strokeWidth: 2,
+                    dash: caboTracejado ? [6, 4] : [], lineCap: 'round', lineJoin: 'round', name: 'FIO_CAD'
+                });
+                fioLayer.add(linhaCaboTemp);
+                registrarHistorico(linhaCaboTemp);
+            } else {
+                const ref = { x: pontosCabo[pontosCabo.length - 2], y: pontosCabo[pontosCabo.length - 1] };
+                const pSnap = snapPonto(p, ref);
+                pontosCabo.push(pSnap.x, pSnap.y);
+                linhaCaboTemp.points(pontosCabo);
+                fioLayer.draw();
+                // Se clicou diretamente sobre um borne de destino, encerra automaticamente o segmento!
+                if(pSnap.snapped && pontosCabo.length >= 4) {
+                    trancandoCabo = false;
+                    linhaCaboTemp = null;
+                    ocultarSnapMarker();
+                }
+            }
+            return;
+        }
+
+        // 2. TEXTO TÉCNICO LIVRE
+        if(ferramentaAtiva === 'TEXTO') {
+            const pSnap = snapPonto(p, null);
+            const txtVal = prompt('Digite o texto técnico para a prancha:', 'VEM DO GERADOR 4#150 EPR 90°');
+            if(txtVal) {
+                const grpTxt = new Konva.Group({ x: pSnap.x, y: pSnap.y, draggable: true, name: 'GRUPO_COMP', tipoComp: 'TEXTO_LIVRE', tag: txtVal, spec: '' });
+                grpTxt.add(new Konva.Text({ text: txtVal, fontSize: 11, fontWeight: 'bold', fill: '#0f172a', name: 'LABEL_TAG' }));
+                grpTxt.on('click tap', (ev) => { ev.cancelBubble = true; if(!simulando) abrirPropQuick(grpTxt); });
+                anotLayer.add(grpTxt); anotLayer.draw(); registrarHistorico(grpTxt);
+            }
+            ativarFerramenta('SELECAO');
+            return;
+        }
+
+        // 3. PAREDE / CÔMODO / ELETRODUTO CURVO / COTA (2 CLIQUES)
+        if(!pontoInicioDesenho) {
+            pontoInicioDesenho = snapPonto(p, null);
+            if(ferramentaAtiva === 'PAREDE') {
+                formaPreviewTemp = new Konva.Line({ points: [pontoInicioDesenho.x, pontoInicioDesenho.y, pontoInicioDesenho.x, pontoInicioDesenho.y], stroke: '#334155', strokeWidth: 6, lineCap: 'square' });
+                arqLayer.add(formaPreviewTemp);
+            } else if(ferramentaAtiva === 'COMODO') {
+                formaPreviewTemp = new Konva.Rect({ x: pontoInicioDesenho.x, y: pontoInicioDesenho.y, width: 0, height: 0, stroke: '#1e293b', strokeWidth: 4, fill: 'rgba(241,245,249,0.45)' });
+                arqLayer.add(formaPreviewTemp);
+            } else if(ferramentaAtiva === 'ELETRODUTO_CURVO') {
+                formaPreviewTemp = new Konva.Line({ points: [pontoInicioDesenho.x, pontoInicioDesenho.y], stroke: '#15803d', strokeWidth: 1.8, tension: 0.45 });
+                fioLayer.add(formaPreviewTemp);
+            } else if(ferramentaAtiva === 'COTA') {
+                formaPreviewTemp = new Konva.Line({ points: [pontoInicioDesenho.x, pontoInicioDesenho.y], stroke: '#dc2626', strokeWidth: 1.2, dash: [4, 2] });
+                anotLayer.add(formaPreviewTemp);
+            }
+        } else {
+            const pFim = snapPonto(p, (ferramentaAtiva === 'PAREDE' || ferramentaAtiva === 'COTA') ? pontoInicioDesenho : null);
+            if(formaPreviewTemp) { formaPreviewTemp.destroy(); formaPreviewTemp = null; }
+
+            if(ferramentaAtiva === 'PAREDE') {
+                const distM = (Math.hypot(pFim.x - pontoInicioDesenho.x, pFim.y - pontoInicioDesenho.y) / pixelsPorMetro).toFixed(2);
+                const grpP = new Konva.Group({ draggable: true });
+                grpP.add(new Konva.Line({ points: [pontoInicioDesenho.x, pontoInicioDesenho.y, pFim.x, pFim.y], stroke: '#1e293b', strokeWidth: 6, lineCap: 'square' }));
+                grpP.add(new Konva.Line({ points: [pontoInicioDesenho.x, pontoInicioDesenho.y, pFim.x, pFim.y], stroke: '#cbd5e1', strokeWidth: 2 }));
+                grpP.add(new Konva.Text({ x: (pontoInicioDesenho.x+pFim.x)/2 - 14, y: (pontoInicioDesenho.y+pFim.y)/2 - 14, text: distM + 'm', fontSize: 9, fill: '#475569', fontWeight: 'bold' }));
+                arqLayer.add(grpP); arqLayer.draw(); registrarHistorico(grpP);
+            } else if(ferramentaAtiva === 'COMODO') {
+                const rx = Math.min(pontoInicioDesenho.x, pFim.x), ry = Math.min(pontoInicioDesenho.y, pFim.y);
+                const rw = Math.abs(pFim.x - pontoInicioDesenho.x), rh = Math.abs(pFim.y - pontoInicioDesenho.y);
+                if(rw > 10 && rh > 10) {
+                    const lm = (rw / pixelsPorMetro).toFixed(2), am = (rh / pixelsPorMetro).toFixed(2);
+                    const area = (Number(lm) * Number(am)).toFixed(2);
+                    const nomeAmb = prompt('Nome do Ambiente (Ex: SALA, COZINHA, GUARITA):', 'AMBIENTE') || 'AMBIENTE';
+                    const grpC = new Konva.Group({ x: rx, y: ry, draggable: true, name: 'GRUPO_COMP', tipoComp: 'ARQ_COMODO', tag: nomeAmb, spec: `${area} m² (${lm}x${am}m)` });
+                    grpC.add(new Konva.Rect({ x: 0, y: 0, width: rw, height: rh, stroke: '#1e293b', strokeWidth: 5, fill: 'rgba(248,250,252,0.5)' }));
+                    grpC.add(new Konva.Text({ x: 0, y: rh/2 - 12, width: rw, align: 'center', text: nomeAmb, fontSize: 11, fontWeight: 'bold', fill: '#0f172a', name: 'LABEL_TAG' }));
+                    grpC.add(new Konva.Text({ x: 0, y: rh/2 + 2, width: rw, align: 'center', text: `${area} m² (${lm}x${am}m)`, fontSize: 9, fill: '#475569', name: 'LABEL_SPEC' }));
+                    grpC.on('click tap', (ev) => { ev.cancelBubble = true; if(!simulando) abrirPropQuick(grpC); });
+                    arqLayer.add(grpC); arqLayer.draw(); registrarHistorico(grpC);
+                }
+            } else if(ferramentaAtiva === 'ELETRODUTO_CURVO') {
+                const mx = (pontoInicioDesenho.x + pFim.x)/2;
+                const my = (pontoInicioDesenho.y + pFim.y)/2 - 32;
+                const grpE = new Konva.Group({ draggable: true });
+                grpE.add(new Konva.Line({ points: [pontoInicioDesenho.x, pontoInicioDesenho.y, mx, my, pFim.x, pFim.y], stroke: '#15803d', strokeWidth: 1.8, tension: 0.45 }));
+                grpE.add(new Konva.Line({ points: [mx-6, my-6, mx-6, my+6], stroke: '#000', strokeWidth: 1.5 }));
+                grpE.add(new Konva.Line({ points: [mx, my-6, mx, my+3, mx+4, my+3], stroke: '#2563eb', strokeWidth: 1.5 }));
+                grpE.add(new Konva.Line({ points: [mx+7, my-6, mx+7, my+6], stroke: '#16a34a', strokeWidth: 1.5 }));
+                grpE.add(new Konva.Line({ points: [mx+4, my-6, mx+10, my-6], stroke: '#16a34a', strokeWidth: 1.5 }));
+                grpE.add(new Konva.Text({ x: mx - 18, y: my - 18, text: 'Ø3/4" #2,5', fontSize: 8, fill: '#15803d', fontWeight: 'bold' }));
+                fioLayer.add(grpE); fioLayer.draw(); registrarHistorico(grpE);
+            } else if(ferramentaAtiva === 'COTA') {
+                const distM = (Math.hypot(pFim.x - pontoInicioDesenho.x, pFim.y - pontoInicioDesenho.y) / pixelsPorMetro).toFixed(2);
+                const grpM = new Konva.Group({ draggable: true });
+                grpM.add(new Konva.Line({ points: [pontoInicioDesenho.x, pontoInicioDesenho.y, pFim.x, pFim.y], stroke: '#dc2626', strokeWidth: 1.2 }));
+                grpM.add(new Konva.Circle({ x: pontoInicioDesenho.x, y: pontoInicioDesenho.y, radius: 2.5, fill: '#dc2626' }));
+                grpM.add(new Konva.Circle({ x: pFim.x, y: pFim.y, radius: 2.5, fill: '#dc2626' }));
+                grpM.add(new Konva.Text({ x: (pontoInicioDesenho.x+pFim.x)/2 - 16, y: (pontoInicioDesenho.y+pFim.y)/2 - 13, text: distM + ' m', fontSize: 10, fill: '#dc2626', fontWeight: 'bold' }));
+                anotLayer.add(grpM); anotLayer.draw(); registrarHistorico(grpM);
+            }
+            pontoInicioDesenho = null;
+        }
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if(e.key === 'F8') { e.preventDefault(); toggleOrtho(); }
+        if(e.key === 'F3') { e.preventDefault(); toggleOsnap(); }
+        if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); desfazerAcao(); }
+        if(e.key === 'Escape' || e.key === 'Enter') {
+            if(trancandoCabo) { trancandoCabo = false; linhaCaboTemp = null; ocultarSnapMarker(); }
+            else if(pontoInicioDesenho) {
+                pontoInicioDesenho = null;
+                if(formaPreviewTemp) { formaPreviewTemp.destroy(); formaPreviewTemp = null; arqLayer.draw(); fioLayer.draw(); anotLayer.draw(); }
+                ocultarSnapMarker();
+            } else { ativarFerramenta('SELECAO'); }
+        }
+        if(e.key === 'Delete' && itemEditando && document.activeElement.tagName !== 'INPUT') {
+            removerSelecionadoQuick();
+        }
+    });
+
+    function limparFiação() { fioLayer.destroyChildren(); fioLayer.draw(); }
+
+    // ─── MOTOR DE DESENHO VETORIAL REAL (IEC 60617 + NBR 5410 + NBR 16690 + PONTOS OSNAP) ───
+    function desenharSimboloReal(g, tipo, corCad) {
+        // Todo borne criado ganha automaticamente a tag 'BORNE_SNAP' para imã magnético
+        const borne = (x, y, cor='#1e293b') => g.add(new Konva.Circle({ x, y, radius: 2.4, fill: '#fff', stroke: cor, strokeWidth: 1.4, name: 'BORNE_SNAP' }));
+        // Âncora invisível para símbolos prediais/arquitetônicos (ex: centro de ponto de luz ou tomada)
+        const ancoraSnap = (x, y) => g.add(new Konva.Circle({ x, y, radius: 0.1, fill: 'transparent', strokeEnabled: false, name: 'BORNE_SNAP' }));
+
+        // 1. ALIMENTAÇÕES
+        if(tipo === 'ALIM_L') {
+            g.add(new Konva.Line({ points: [0,-18, 0,15], stroke: '#000', strokeWidth: 2.5 }));
+            borne(0, 15, '#000');
+            g.add(new Konva.Text({ text: 'L1', x: 6, y: -15, fontSize: 10, fontWeight: 'bold', fill: '#000' }));
+        } else if(tipo === 'ALIM_N') {
+            g.add(new Konva.Line({ points: [0,-18, 0,15], stroke: '#2563eb', strokeWidth: 2.5 }));
+            borne(0, 15, '#2563eb');
+            g.add(new Konva.Text({ text: 'N', x: 6, y: -15, fontSize: 10, fontWeight: 'bold', fill: '#2563eb' }));
+        } else if(tipo === 'ALIM_PE') {
+            g.add(new Konva.Line({ points: [0,-18, 0,2], stroke: '#16a34a', strokeWidth: 2 }));
+            borne(0, -18, '#16a34a');
+            g.add(new Konva.Line({ points: [-12,2, 12,2], stroke: '#16a34a', strokeWidth: 2.2 }));
+            g.add(new Konva.Line({ points: [-8,7, 8,7], stroke: '#16a34a', strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [-4,12, 4,12], stroke: '#16a34a', strokeWidth: 1.8 }));
+        } else if(tipo === 'ALIM_LN') {
+            g.add(new Konva.Line({ points: [-10,-16, -10,14], stroke: '#000', strokeWidth: 2.5 })); borne(-10, 14, '#000');
+            g.add(new Konva.Line({ points: [10,-16, 10,14], stroke: '#2563eb', strokeWidth: 2.5 })); borne(10, 14, '#2563eb');
+            g.add(new Konva.Text({ text: 'L    N', x: -13, y: -27, fontSize: 9, fontWeight: 'bold', fill: corCad }));
+        } else if(tipo === 'ALIM_TRI') {
+            ['L1','L2','L3'].forEach((lbl, idx) => {
+                const px = -14 + idx*14;
+                g.add(new Konva.Line({ points: [px,-14, px,14], stroke: '#000', strokeWidth: 2.5 }));
+                borne(px, 14, '#000');
+                g.add(new Konva.Text({ text: lbl, x: px-5, y: -25, fontSize: 8, fontWeight: 'bold', fill: '#000' }));
+            });
+        } else if(tipo === 'ALIM_3NPE') {
+            const cols = ['#000','#000','#000','#2563eb','#16a34a'];
+            ['L1','L2','L3','N','PE'].forEach((lbl, i) => {
+                const px = -24 + i*12;
+                g.add(new Konva.Line({ points: [px,-14, px,14], stroke: cols[i], strokeWidth: 2.2 }));
+                borne(px, 14, cols[i]);
+                g.add(new Konva.Text({ text: lbl, x: px-5, y: -25, fontSize: 7.5, fontWeight: 'bold', fill: cols[i] }));
+            });
+        } else if(tipo === 'ALIM_24V') {
+            g.add(new Konva.Line({ points: [-18,0, 18,0], stroke: '#dc2626', strokeWidth: 3 }));
+            g.add(new Konva.Line({ points: [0,0, 0,14], stroke: '#dc2626', strokeWidth: 2 })); borne(0, 14, '#dc2626');
+            g.add(new Konva.Text({ text: '+24V DC', x: -20, y: -14, fontSize: 9, fontWeight: 'bold', fill: '#dc2626' }));
+        } else if(tipo === 'ALIM_0V') {
+            g.add(new Konva.Line({ points: [-18,0, 18,0], stroke: '#2563eb', strokeWidth: 3 }));
+            g.add(new Konva.Line({ points: [0,-14, 0,0], stroke: '#2563eb', strokeWidth: 2 })); borne(0, -14, '#2563eb');
+            g.add(new Konva.Text({ text: '0V DC', x: -14, y: 5, fontSize: 9, fontWeight: 'bold', fill: '#2563eb' }));
+        } else if(tipo === 'ALIM_TRAFO') {
+            g.add(new Konva.Circle({ x: 0, y: -10, radius: 14, stroke: corCad, strokeWidth: 2 }));
+            g.add(new Konva.Circle({ x: 0, y: 10, radius: 14, stroke: corCad, strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [-16,-2, 16,-2], stroke: corCad, strokeWidth: 1.2 }));
+            g.add(new Konva.Line({ points: [-16,2, 16,2], stroke: corCad, strokeWidth: 1.2 }));
+            borne(-8,-24); borne(8,-24); borne(-8,24); borne(8,24);
+        } else if(tipo === 'ALIM_RETIF') {
+            g.add(new Konva.Rect({ x: -22, y: -22, width: 44, height: 44, stroke: corCad, strokeWidth: 2, fill: '#f8fafc' }));
+            g.add(new Konva.Line({ points: [-22,22, 22,-22], stroke: corCad, strokeWidth: 1.5 }));
+            g.add(new Konva.Text({ text: '~', x: -16, y: -18, fontSize: 16, fontWeight: 'bold', fill: corCad }));
+            g.add(new Konva.Text({ text: '⎓', x: 4, y: 2, fontSize: 15, fontWeight: 'bold', fill: '#dc2626' }));
+            borne(-10,-22); borne(10,-22); borne(-10,22,'#dc2626'); borne(10,22,'#2563eb');
+        } else if(tipo === 'ALIM_BAT') {
+            g.add(new Konva.Line({ points: [0,-20, 0,-8], stroke: '#dc2626', strokeWidth: 2 })); borne(0,-20,'#dc2626');
+            g.add(new Konva.Line({ points: [-16,-8, 16,-8], stroke: corCad, strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [-8,-2, 8,-2], stroke: corCad, strokeWidth: 4 }));
+            g.add(new Konva.Line({ points: [-16,4, 16,4], stroke: corCad, strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [-8,10, 8,10], stroke: corCad, strokeWidth: 4 }));
+            g.add(new Konva.Line({ points: [0,10, 0,22], stroke: '#2563eb', strokeWidth: 2 })); borne(0,22,'#2563eb');
+            g.add(new Konva.Text({ text: '+', x: 10, y: -20, fontSize: 11, fontWeight: 'bold', fill: '#dc2626' }));
+            g.add(new Konva.Text({ text: '-', x: 11, y: 11, fontSize: 12, fontWeight: 'bold', fill: '#2563eb' }));
+        }
+
+        // 2. CABOS & BARRAMENTOS (ESTILO QF-EM REAL)
+        else if(tipo === 'NO_CONEXAO') {
+            g.add(new Konva.Circle({ radius: 3.5, fill: '#000', name: 'BORNE_SNAP' }));
+        } else if(tipo === 'CABO_BLIND') {
+            g.add(new Konva.Ellipse({ x: 0, y: 0, radiusX: 22, radiusY: 8, stroke: '#475569', strokeWidth: 1.5, dash: [4,2] }));
+            g.add(new Konva.Line({ points: [0,8, 0,20], stroke: '#16a34a', strokeWidth: 1.5 }));
+            g.add(new Konva.Line({ points: [-6,20, 6,20], stroke: '#16a34a', strokeWidth: 1.8 }));
+            g.add(new Konva.Line({ points: [-3,23, 3,23], stroke: '#16a34a', strokeWidth: 1.5 }));
+            ancoraSnap(0, 0);
+        } else if(tipo === 'BUS_PENTE') {
+            ['#000','#334155','#64748b'].forEach((c, idx) => {
+                const y = -8 + idx*8;
+                g.add(new Konva.Line({ points: [-50,y, 50,y], stroke: c, strokeWidth: 2.5 }));
+                ancoraSnap(-50, y); ancoraSnap(0, y); ancoraSnap(50, y);
+            });
+            g.add(new Konva.Text({ text: 'R / S / T', x: -20, y: 12, fontSize: 9, fontWeight: 'bold', fill: corCad }));
+        } else if(tipo === 'BARRA_TERRA' || tipo === 'BARRA_NEUTRO') {
+            const corB = tipo === 'BARRA_TERRA' ? '#16a34a' : '#2563eb';
+            g.add(new Konva.Rect({ x: -45, y: -8, width: 90, height: 16, stroke: corB, strokeWidth: 2, fill: '#fff' }));
+            for(let i=0; i<7; i++) g.add(new Konva.Circle({ x: -36 + i*12, y: 0, radius: 3, stroke: corB, strokeWidth: 1.5, name: 'BORNE_SNAP' }));
+            g.add(new Konva.Text({ text: tipo === 'BARRA_TERRA' ? 'BARRAMENTO TERRA (PE)' : 'BARRAMENTO NEUTRO (N)', x: -48, y: 11, fontSize: 8, fontWeight: 'bold', fill: corB }));
+        }
+
+        // 3. PROTEÇÕES (IEC 60617 & UNIFILAR QF-EM)
+        else if(tipo === 'PROT_FUS1' || tipo === 'PROT_FUS3') {
+            const cols = tipo === 'PROT_FUS1' ? [0] : [-14, 0, 14];
+            cols.forEach(px => {
+                g.add(new Konva.Line({ points: [px,-24, px,24], stroke: corCad, strokeWidth: 1.6 }));
+                g.add(new Konva.Rect({ x: px-5, y: -13, width: 10, height: 26, stroke: corCad, strokeWidth: 1.8, fill: '#fff' }));
+                g.add(new Konva.Line({ points: [px,-13, px,13], stroke: corCad, strokeWidth: 1.4 }));
+                borne(px,-24); borne(px,24);
+            });
+        } else if(tipo === 'PROT_DISJ2' || tipo === 'PROT_DISJ3' || tipo === 'PROT_DISJ_MOTOR') {
+            const cols = tipo === 'PROT_DISJ2' ? [-10, 10] : [-14, 0, 14];
+            g.add(new Konva.Line({ points: [cols[0]-10,0, cols[cols.length-1],0], stroke: '#64748b', strokeWidth: 1.2, dash: [3,3] }));
+            cols.forEach((px, i) => {
+                g.add(new Konva.Line({ points: [px,-26, px,-14], stroke: corCad, strokeWidth: 2 }));
+                g.add(new Konva.Line({ points: [px,12, px,26], stroke: corCad, strokeWidth: 2 }));
+                g.add(new Konva.Line({ points: [px-3,-17, px+3,-11], stroke: corCad, strokeWidth: 1.5 }));
+                g.add(new Konva.Line({ points: [px+3,-17, px-3,-11], stroke: corCad, strokeWidth: 1.5 }));
+                g.add(new Konva.Line({ points: [px,12, px-6,-13], stroke: corCad, strokeWidth: 2.2, name: 'HASTE_DISJ' }));
+                if(tipo === 'PROT_DISJ_MOTOR') {
+                    g.add(new Konva.Rect({ x: px-3, y: 14, width: 6, height: 5, stroke: corCad, strokeWidth: 1.2 }));
+                    g.add(new Konva.Arc({ x: px, y: 22, innerRadius: 2.5, outerRadius: 3.5, angle: 180, rotation: 270, fill: corCad }));
+                }
+                borne(px,-26); borne(px,26);
+                g.add(new Konva.Text({ text: String(i*2+1), x: px+2, y: -27, fontSize: 7.5, fill: '#64748b' }));
+                g.add(new Konva.Text({ text: String(i*2+2), x: px+2, y: 19, fontSize: 7.5, fill: '#64748b' }));
+            });
+        } else if(tipo === 'PROT_DISJ1_UNI' || tipo === 'PROT_DISJ3_UNI') {
+            g.add(new Konva.Line({ points: [0,-26, 0,-12], stroke: '#000', strokeWidth: 1.8 }));
+            g.add(new Konva.Line({ points: [0,12, 0,26], stroke: '#000', strokeWidth: 1.8 }));
+            g.add(new Konva.Line({ points: [0,12, -10,-12], stroke: '#000', strokeWidth: 2, name: 'HASTE_DISJ' }));
+            borne(0,-26,'#000'); borne(0,26,'#000');
+            g.add(new Konva.Circle({ x: 0, y: -12, radius: 2, fill: '#fff', stroke: '#000', strokeWidth: 1.2 }));
+            g.add(new Konva.Circle({ x: 0, y: 12, radius: 2, fill: '#fff', stroke: '#000', strokeWidth: 1.2 }));
+            if(tipo === 'PROT_DISJ3_UNI') {
+                [-5, 0, 5].forEach(dy => g.add(new Konva.Line({ points: [-11,dy, 6,dy], stroke: '#000', strokeWidth: 1.3 })));
+            } else {
+                g.add(new Konva.Line({ points: [-9,0, 4,0], stroke: '#000', strokeWidth: 1.4 }));
+            }
+        } else if(tipo === 'PROT_RELE_TERM') {
+            [-14, 0, 14].forEach(px => {
+                g.add(new Konva.Line({ points: [px,-24, px,-8, px-5,-8, px-5,8, px,8, px,24], stroke: corCad, strokeWidth: 1.8 }));
+                borne(px,-24); borne(px,24);
+            });
+            g.add(new Konva.Rect({ x: -20, y: -12, width: 40, height: 24, stroke: '#b45309', strokeWidth: 1.2, dash: [3,2] }));
+            g.add(new Konva.Text({ text: '95-96', x: 22, y: -6, fontSize: 8, fill: '#b45309', fontWeight: 'bold' }));
+        } else if(tipo === 'PROT_IDR') {
+            g.add(new Konva.Rect({ x: -24, y: -26, width: 48, height: 52, stroke: '#15803d', strokeWidth: 2, fill: '#f0fdf4' }));
+            [-14, -4, 6, 16].forEach(px => {
+                g.add(new Konva.Line({ points: [px,-26, px,-10], stroke: corCad, strokeWidth: 1.6 }));
+                g.add(new Konva.Line({ points: [px,10, px,26], stroke: corCad, strokeWidth: 1.6 }));
+                g.add(new Konva.Line({ points: [px,10, px-4,-10], stroke: corCad, strokeWidth: 1.8, name: 'HASTE_DISJ' }));
+                borne(px,-26); borne(px,26);
+            });
+            g.add(new Konva.Ellipse({ x: 1, y: 14, radiusX: 19, radiusY: 5, stroke: '#15803d', strokeWidth: 1.6 }));
+            g.add(new Konva.Text({ text: 'DR 30mA', x: -20, y: -23, fontSize: 8, fontWeight: 'bold', fill: '#15803d' }));
+        } else if(tipo === 'PROT_DPS' || tipo === 'PROT_DPS4') {
+            const qtd = tipo === 'PROT_DPS4' ? 4 : 1;
+            const x0 = -(qtd * 18) / 2;
+            for(let i=0; i<qtd; i++) {
+                const mx = x0 + i*18;
+                g.add(new Konva.Rect({ x: mx, y: -22, width: 16, height: 44, stroke: '#0f172a', strokeWidth: 1.8, fill: '#fff' }));
+                borne(mx+8, -16, '#0f172a'); borne(mx+8, 16, '#0f172a');
+                g.add(new Konva.Arrow({ points: [mx+8,-10, mx+8,10], pointerLength: 5, pointerWidth: 5, fill: '#dc2626', stroke: '#dc2626', strokeWidth: 1.8 }));
+            }
+            if(qtd === 4) {
+                g.add(new Konva.Line({ points: [x0+8, 22, x0+qtd*18-10, 22], stroke: '#16a34a', strokeWidth: 2 }));
+                g.add(new Konva.Line({ points: [0, 22, 0, 30], stroke: '#16a34a', strokeWidth: 2 }));
+                borne(0, 30, '#16a34a');
+            }
+        }
+
+        // 4. POTÊNCIA (CONTATORES, CONTATOS AUXILIARES, DRIVES)
+        else if(tipo === 'POT_CONTATOR3' || tipo === 'POT_CONTATOR2') {
+            const cols = tipo === 'POT_CONTATOR2' ? [-10, 10] : [-14, 0, 14];
+            g.add(new Konva.Line({ points: [cols[0]-10,0, cols[cols.length-1],0], stroke: '#94a3b8', strokeWidth: 1.2, dash: [3,3] }));
+            cols.forEach((px, i) => {
+                g.add(new Konva.Line({ points: [px,-24, px,-12], stroke: corCad, strokeWidth: 2 }));
+                g.add(new Konva.Line({ points: [px,12, px,24], stroke: corCad, strokeWidth: 2 }));
+                g.add(new Konva.Line({ points: [px,12, px-6,-11], stroke: corCad, strokeWidth: 2.2, name: 'TRACO_POT' }));
+                borne(px,-24); borne(px,24);
+                g.add(new Konva.Text({ text: String(i*2+1), x: px+3, y: -25, fontSize: 7.5, fill: '#64748b' }));
+                g.add(new Konva.Text({ text: String(i*2+2), x: px+3, y: 17, fontSize: 7.5, fill: '#64748b' }));
+            });
+        } else if(tipo === 'AUX_NA') {
+            g.add(new Konva.Line({ points: [0,-24, 0,-12], stroke: corCad, strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [0,12, 0,24], stroke: corCad, strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [0,12, -8,-11], stroke: corCad, strokeWidth: 2.2, name: 'PONTE_CMD' }));
+            borne(0,-24); borne(0,24);
+            g.add(new Konva.Text({ text: '13', x: 5, y: -22, fontSize: 8.5, fill: '#475569' }));
+            g.add(new Konva.Text({ text: '14', x: 5, y: 13, fontSize: 8.5, fill: '#475569' }));
+        } else if(tipo === 'AUX_NF') {
+            g.add(new Konva.Line({ points: [0,-24, 0,-12, 7,-12], stroke: corCad, strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [0,12, 0,24], stroke: corCad, strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [0,12, 6,-13], stroke: corCad, strokeWidth: 2.2, name: 'PONTE_CMD' }));
+            borne(0,-24); borne(0,24);
+            g.add(new Konva.Text({ text: '21', x: -16, y: -22, fontSize: 8.5, fill: '#475569' }));
+            g.add(new Konva.Text({ text: '22', x: -16, y: 13, fontSize: 8.5, fill: '#475569' }));
+        } else if(tipo === 'POT_INVERSOR' || tipo === 'PROT_INVERSOR') {
+            g.add(new Konva.Rect({ x: -34, y: -40, width: 68, height: 80, stroke: '#005fb8', strokeWidth: 2.2, fill: '#f8fafc', cornerRadius: 3 }));
+            g.add(new Konva.Rect({ x: -24, y: -30, width: 48, height: 22, fill: '#0f172a', cornerRadius: 2 }));
+            g.add(new Konva.Text({ text: '00.0Hz', x: -21, y: -25, fill: '#39FF14', fontFamily: 'monospace', fontWeight: 'bold', fontSize: 11, name: 'TXT_DRIVE_HZ' }));
+            g.add(new Konva.Line({ points: [-24,2, 24,2], stroke: '#94a3b8', strokeWidth: 1 }));
+            g.add(new Konva.Text({ text: '3~ / = / 3~', x: -24, y: 8, fill: '#0f172a', fontSize: 9.5, fontWeight: 'bold' }));
+            g.add(new Konva.Text({ text: 'VFD DRIVE', x: -24, y: 24, fill: '#005fb8', fontSize: 9, fontWeight: 'bold' }));
+            [-18, 0, 18].forEach(px => { borne(px,-40,'#000'); borne(px,40,'#005fb8'); });
+        } else if(tipo === 'POT_SOFTSTARTER') {
+            g.add(new Konva.Rect({ x: -28, y: -34, width: 56, height: 68, stroke: '#d97706', strokeWidth: 2.2, fill: '#fffbeb', cornerRadius: 3 }));
+            [-14, 0, 14].forEach(px => {
+                g.add(new Konva.Line({ points: [px,-34, px,34], stroke: '#b45309', strokeWidth: 1.4 }));
+                g.add(new Konva.RegularPolygon({ x: px, y: 0, sides: 3, radius: 5, fill: '#d97706' }));
+                borne(px,-34); borne(px,34);
+            });
+            g.add(new Konva.Text({ text: 'SOFT-START', x: -25, y: 18, fill: '#92400e', fontSize: 7.5, fontWeight: 'bold' }));
+        }
+
+        // 5. MOTORES
+        else if(tipo.startsWith('MOTOR_')) {
+            const isDahl = tipo === 'MOTOR_DAHL';
+            const subTxt = tipo === 'MOTOR_MONO' ? 'M\n1~' : (isDahl ? 'M\n3~ 2V' : (tipo === 'MOTOR_DC' ? 'M\n⎓' : 'M\n3~'));
+            g.add(new Konva.Rect({ x: -18, y: -38, width: 36, height: 12, fill: '#e2e8f0', stroke: corCad, strokeWidth: 1.5 }));
+            g.add(new Konva.Circle({ radius: 28, stroke: isDahl ? '#7c3aed' : corCad, strokeWidth: 2.4, fill: '#f8fafc', name: 'CORPO_MOTOR' }));
+            g.add(new Konva.Text({ text: subTxt, x: -20, y: -12, width: 40, fontSize: 12, fontWeight: 'bold', fill: corCad, align: 'center', name: 'TXT_MOTOR' }));
+            const bornesM = tipo === 'MOTOR_MONO' || tipo === 'MOTOR_DC' ? [-8, 8] : [-12, 0, 12];
+            bornesM.forEach(px => borne(px, -38, '#d97706'));
+            g.add(new Konva.Line({ points: [28,0, 38,0, 38,10], stroke: '#16a34a', strokeWidth: 1.8 }));
+            g.add(new Konva.Line({ points: [33,10, 43,10], stroke: '#16a34a', strokeWidth: 1.8 }));
+            borne(38, 0, '#16a34a');
+            if(tipo === 'MOTOR_FREIO') {
+                g.add(new Konva.Rect({ x: -16, y: 26, width: 32, height: 14, stroke: '#dc2626', strokeWidth: 1.8, fill: '#fef2f2' }));
+                g.add(new Konva.Text({ text: 'FREIO', x: -14, y: 29, fontSize: 8, fontWeight: 'bold', fill: '#dc2626' }));
+            }
+        }
+
+        // 6. BOTOEIRAS & SENSORES (IEC)
+        else if(tipo === 'BOTAO_NA' || tipo === 'BOTAO_NF' || tipo === 'BOTAO_EMERG' || tipo === 'BOTAO_COMUT') {
+            const isNF = (tipo === 'BOTAO_NF' || tipo === 'BOTAO_EMERG');
+            g.add(new Konva.Line({ points: [0,-24, 0,-12], stroke: corCad, strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [0,12, 0,24], stroke: corCad, strokeWidth: 2 }));
+            if(isNF) {
+                g.add(new Konva.Line({ points: [0,-12, 8,-12], stroke: corCad, strokeWidth: 2 }));
+                g.add(new Konva.Line({ points: [0,12, 7,-14], stroke: '#dc2626', strokeWidth: 2.4, name: 'PONTE_CMD' }));
+            } else {
+                g.add(new Konva.Line({ points: [0,12, -9,-11], stroke: '#16a34a', strokeWidth: 2.4, name: 'PONTE_CMD' }));
+            }
+            g.add(new Konva.Line({ points: [-20,0, -4,0], stroke: corCad, strokeWidth: 1.4, dash: [3,2] }));
+            if(tipo === 'BOTAO_EMERG') {
+                g.add(new Konva.Arc({ x: -20, y: 0, innerRadius: 0, outerRadius: 9, angle: 180, rotation: 90, fill: '#dc2626', stroke: '#7f1d1d', strokeWidth: 1.5 }));
+            } else if(tipo === 'BOTAO_COMUT') {
+                g.add(new Konva.Line({ points: [-20,-9, -20,9], stroke: corCad, strokeWidth: 2.5 }));
+                g.add(new Konva.Line({ points: [-20,-9, -26,-14], stroke: '#005fb8', strokeWidth: 2 }));
+            } else {
+                g.add(new Konva.Line({ points: [-20,-8, -20,8], stroke: corCad, strokeWidth: 2.5 }));
+                g.add(new Konva.Line({ points: [-24,-8, -20,-8], stroke: corCad, strokeWidth: 2 }));
+                g.add(new Konva.Line({ points: [-24,8, -20,8], stroke: corCad, strokeWidth: 2 }));
+            }
+            borne(0,-24); borne(0,24);
+            g.add(new Konva.Text({ text: isNF?'1':'3', x: 5, y: -23, fontSize: 8.5, fill: '#475569' }));
+            g.add(new Konva.Text({ text: isNF?'2':'4', x: 5, y: 13, fontSize: 8.5, fill: '#475569' }));
+        } else if(tipo === 'SENSOR_FDC') {
+            g.add(new Konva.Line({ points: [0,-24, 0,-12], stroke: corCad, strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [0,12, 0,24], stroke: corCad, strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [0,12, -9,-11], stroke: corCad, strokeWidth: 2.2, name: 'PONTE_CMD' }));
+            g.add(new Konva.Line({ points: [-18,0, -4,0], stroke: corCad, strokeWidth: 1.4, dash: [3,2] }));
+            g.add(new Konva.Circle({ x: -21, y: 0, radius: 5, stroke: '#005fb8', strokeWidth: 1.8, fill: '#e0f2fe' }));
+            borne(0,-24); borne(0,24);
+        } else if(tipo === 'SENSOR_INDUT') {
+            g.add(new Konva.RegularPolygon({ x: 0, y: 0, sides: 4, radius: 20, stroke: '#0284c7', strokeWidth: 2, fill: '#f0f9ff' }));
+            g.add(new Konva.Line({ points: [-7,-6, 7,-6], stroke: '#0284c7', strokeWidth: 1.5 }));
+            g.add(new Konva.Line({ points: [-7,6, 7,6], stroke: '#0284c7', strokeWidth: 1.5 }));
+            g.add(new Konva.Text({ text: 'PNP', x: -11, y: -4, fontSize: 8.5, fontWeight: 'bold', fill: '#0369a1' }));
+            borne(-10,-22,'#92400e'); borne(10,-22,'#2563eb'); borne(0,22,'#000');
+        }
+
+        // 7. BOBINAS & SINALIZAÇÃO
+        else if(tipo === 'BOBINA_K' || tipo === 'BOBINA_TEMP') {
+            g.add(new Konva.Line({ points: [0,-26, 0,-15], stroke: corCad, strokeWidth: 1.8 }));
+            g.add(new Konva.Line({ points: [0,15, 0,26], stroke: corCad, strokeWidth: 1.8 }));
+            g.add(new Konva.Rect({ x: -20, y: -15, width: 40, height: 30, stroke: '#005fb8', strokeWidth: 2.2, fill: '#ffffff', name: 'CORPO_BOBINA' }));
+            if(tipo === 'BOBINA_TEMP') {
+                g.add(new Konva.Rect({ x: -20, y: -15, width: 12, height: 30, stroke: '#005fb8', strokeWidth: 1.6, fill: '#eff6ff' }));
+                g.add(new Konva.Line({ points: [-20,-15, -8,15], stroke: '#005fb8', strokeWidth: 1.4 }));
+                g.add(new Konva.Line({ points: [-8,-15, -20,15], stroke: '#005fb8', strokeWidth: 1.4 }));
+                g.add(new Konva.Text({ text: 'TON', x: -5, y: -4, fontSize: 8.5, fontWeight: 'bold', fill: '#005fb8' }));
+            }
+            borne(0,-26); borne(0,26);
+            g.add(new Konva.Text({ text: 'A1', x: 5, y: -26, fontSize: 8.5, fill: '#475569' }));
+            g.add(new Konva.Text({ text: 'A2', x: 5, y: 16, fontSize: 8.5, fill: '#475569' }));
+        } else if(tipo.includes('SINAL_')) {
+            const corLuz = tipo.includes('VERDE') ? '#16a34a' : (tipo.includes('VERMELHO') ? '#dc2626' : '#f59e0b');
+            g.add(new Konva.Line({ points: [0,-26, 0,-16], stroke: corCad, strokeWidth: 1.6 }));
+            g.add(new Konva.Line({ points: [0,16, 0,26], stroke: corCad, strokeWidth: 1.6 }));
+            g.add(new Konva.Circle({ radius: 16, stroke: corLuz, strokeWidth: 2.2, fill: '#ffffff', name: 'CORPO_LUZ' }));
+            g.add(new Konva.Line({ points: [-11,-11, 11,11], stroke: corLuz, strokeWidth: 1.5 }));
+            g.add(new Konva.Line({ points: [11,-11, -11,11], stroke: corLuz, strokeWidth: 1.5 }));
+            borne(0,-26); borne(0,26);
+        } else if(tipo === 'SAIDA_SIRENE') {
+            g.add(new Konva.Arc({ x: 0, y: 6, innerRadius: 0, outerRadius: 18, angle: 180, rotation: 180, stroke: '#dc2626', strokeWidth: 2, fill: '#fee2e2', name: 'CORPO_LUZ' }));
+            g.add(new Konva.Line({ points: [-18,6, 18,6], stroke: '#dc2626', strokeWidth: 2 }));
+            borne(-8,16); borne(8,16);
+        } else if(tipo === 'SAIDA_VALVULA') {
+            g.add(new Konva.Rect({ x: -24, y: -12, width: 22, height: 24, stroke: '#005fb8', strokeWidth: 2, fill: '#fff', name: 'CORPO_BOBINA' }));
+            g.add(new Konva.Line({ points: [-24,12, -2,-12], stroke: '#005fb8', strokeWidth: 1.5 }));
+            g.add(new Konva.RegularPolygon({ x: 8, y: 0, sides: 3, radius: 10, rotation: 90, stroke: corCad, strokeWidth: 1.8 }));
+            g.add(new Konva.RegularPolygon({ x: 22, y: 0, sides: 3, radius: 10, rotation: 270, stroke: corCad, strokeWidth: 1.8 }));
+            borne(-13,-12,'#005fb8'); borne(-13,12,'#005fb8');
+        }
+
+        // 8. CLP & PORTAS LÓGICAS
+        else if(tipo === 'CLP_MODULO') {
+            g.add(new Konva.Rect({ x: -64, y: -42, width: 128, height: 84, stroke: '#059669', strokeWidth: 2.4, fill: '#ecfdf5', cornerRadius: 3 }));
+            g.add(new Konva.Rect({ x: -60, y: -22, width: 120, height: 44, fill: '#0f172a', cornerRadius: 2 }));
+            g.add(new Konva.Text({ text: 'CLP CPU 8E/8S', x: -46, y: -15, fill: '#38bdf8', fontWeight: 'bold', fontSize: 10 }));
+            g.add(new Konva.Text({ text: 'RUN  I0..7  Q0..7', x: -50, y: 4, fill: '#39FF14', fontFamily: 'monospace', fontSize: 8.5 }));
+            for(let i=0; i<8; i++) {
+                borne(-49 + i*14, -36, '#059669');
+                borne(-49 + i*14, 36, '#dc2626');
+            }
+        } else if(tipo === 'CLP_AND' || tipo === 'CLP_OR') {
+            g.add(new Konva.Rect({ x: -22, y: -22, width: 44, height: 44, stroke: '#059669', strokeWidth: 2, fill: '#fff' }));
+            g.add(new Konva.Text({ text: tipo === 'CLP_AND' ? '&' : '≥1', x: -10, y: -10, fontSize: 18, fontWeight: 'bold', fill: '#059669' }));
+            g.add(new Konva.Line({ points: [-34,-10, -22,-10], stroke: corCad, strokeWidth: 2 })); borne(-34,-10);
+            g.add(new Konva.Line({ points: [-34,10, -22,10], stroke: corCad, strokeWidth: 2 })); borne(-34,10);
+            g.add(new Konva.Line({ points: [22,0, 34,0], stroke: corCad, strokeWidth: 2 })); borne(34,0);
+        }
+
+        // 9. PREDIAL NBR 5410 / NBR 5444 (PLANTAS BAIXAS COM ÂNCORA OSNAP)
+        else if(tipo === 'UNI_QDC') {
+            g.add(new Konva.Rect({ x: -22, y: -14, width: 44, height: 28, stroke: '#000', strokeWidth: 2, fill: '#fff' }));
+            g.add(new Konva.Line({ points: [-22,14, 22,-14], stroke: '#000', strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [-22,-14, 22,-14, -22,14], closed: true, fill: '#000' }));
+            ancoraSnap(0, 0); ancoraSnap(0, -14); ancoraSnap(0, 14);
+        } else if(tipo === 'UNI_TOM10' || tipo === 'UNI_TOM_MED' || tipo === 'UNI_TOM20') {
+            g.add(new Konva.Line({ points: [0,0, 0,14], stroke: '#000', strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [-12,-14, 12,-14, 0,0], closed: true, stroke: '#000', strokeWidth: 1.8, fill: tipo === 'UNI_TOM20' ? '#000' : '#fff' }));
+            if(tipo === 'UNI_TOM_MED') {
+                g.add(new Konva.Line({ points: [0,-14, 12,-14, 0,0], closed: true, fill: '#000' }));
+            }
+            ancoraSnap(0, 14); ancoraSnap(0, 0);
+        } else if(tipo === 'UNI_LUZ') {
+            g.add(new Konva.Circle({ radius: 15, stroke: '#000', strokeWidth: 2, fill: '#fff' }));
+            g.add(new Konva.Line({ points: [-15,0, 15,0], stroke: '#000', strokeWidth: 1.2 }));
+            g.add(new Konva.Line({ points: [0,-15, 0,15], stroke: '#000', strokeWidth: 1.2 }));
+            g.add(new Konva.Text({ text: '100W', x: -12, y: -12, fontSize: 6.5, fill: '#000', fontWeight: 'bold' }));
+            g.add(new Konva.Text({ text: 'a', x: 4, y: 2, fontSize: 8, fill: '#dc2626', fontWeight: 'bold' }));
+            ancoraSnap(0, 0);
+        } else if(tipo === 'UNI_ARANDELA') {
+            g.add(new Konva.Circle({ radius: 12, stroke: '#000', strokeWidth: 2, fill: '#fff' }));
+            g.add(new Konva.Line({ points: [-12,0, 12,0], stroke: '#000', strokeWidth: 2 }));
+            g.add(new Konva.Line({ points: [0,12, 0,20], stroke: '#000', strokeWidth: 2.5 }));
+            ancoraSnap(0, 20);
+        } else if(tipo === 'UNI_INT_SIMP' || tipo === 'UNI_INT_PARAL') {
+            g.add(new Konva.Circle({ radius: 8, stroke: '#000', strokeWidth: 2, fill: tipo === 'UNI_INT_PARAL' ? '#000' : '#fff' }));
+            g.add(new Konva.Text({ text: 'a', x: 10, y: -6, fontSize: 10, fontWeight: 'bold', fill: '#dc2626' }));
+            ancoraSnap(0, 0);
+        } else if(tipo === 'UNI_CX_PASS') {
+            g.add(new Konva.Rect({ x: -12, y: -12, width: 24, height: 24, stroke: '#000', strokeWidth: 1.8, fill: '#fff' }));
+            g.add(new Konva.Line({ points: [-12,-12, 12,12], stroke: '#000', strokeWidth: 1.2 }));
+            g.add(new Konva.Line({ points: [12,-12, -12,12], stroke: '#000', strokeWidth: 1.2 }));
+            ancoraSnap(0, 0);
+        } else if(tipo === 'UNI_MARCA_FIOS') {
+            g.add(new Konva.Line({ points: [-26,0, 26,0], stroke: '#15803d', strokeWidth: 1.6 }));
+            g.add(new Konva.Line({ points: [-14,-9, -14,9], stroke: '#000', strokeWidth: 1.8 }));
+            g.add(new Konva.Line({ points: [-4,-9, -4,4, 2,4], stroke: '#2563eb', strokeWidth: 1.8 }));
+            g.add(new Konva.Line({ points: [6,-9, 6,9], stroke: '#16a34a', strokeWidth: 1.8 }));
+            g.add(new Konva.Line({ points: [2,-9, 10,-9], stroke: '#16a34a', strokeWidth: 1.8 }));
+            g.add(new Konva.Line({ points: [16,-9, 16,0], stroke: '#ea580c', strokeWidth: 1.8 }));
+            ancoraSnap(-26, 0); ancoraSnap(26, 0);
+        }
+
+        // 10. AUTOCAD ARQUITETURA
+        else if(tipo === 'ARQ_PORTA') {
+            g.add(new Konva.Line({ points: [0,0, 0,-36], stroke: '#0f172a', strokeWidth: 3 }));
+            g.add(new Konva.Arc({ x: 0, y: 0, innerRadius: 36, outerRadius: 36, angle: 90, rotation: 270, stroke: '#64748b', strokeWidth: 1.2, dash: [4,3] }));
+            ancoraSnap(0, 0);
+        } else if(tipo === 'ARQ_MOLDURA_QUADRO') {
+            g.add(new Konva.Rect({ x: -160, y: -110, width: 320, height: 220, stroke: '#334155', strokeWidth: 1.6, dash: [10, 6] }));
+        }
+
+        // 11. ENERGIA FOTOVOLTAICA (NBR 16690 / LEI 14.300)
+        else if(tipo === 'SOL_MODULO_UNI') {
+            g.add(new Konva.Rect({ x: -24, y: -28, width: 48, height: 56, stroke: '#1d4ed8', strokeWidth: 2.2, fill: '#eff6ff' }));
+            g.add(new Konva.Line({ points: [-24,28, 24,-28], stroke: '#1d4ed8', strokeWidth: 1.4 }));
+            g.add(new Konva.Line({ points: [-24,0, 24,0], stroke: '#93c5fd', strokeWidth: 1 }));
+            g.add(new Konva.Line({ points: [0,-28, 0,28], stroke: '#93c5fd', strokeWidth: 1 }));
+            g.add(new Konva.Arrow({ points: [-34,-18, -22,-8], pointerLength: 4, pointerWidth: 4, fill: '#f59e0b', stroke: '#f59e0b', strokeWidth: 1.6 }));
+            g.add(new Konva.Arrow({ points: [-34,-4, -22,6], pointerLength: 4, pointerWidth: 4, fill: '#f59e0b', stroke: '#f59e0b', strokeWidth: 1.6 }));
+            borne(-10, 28, '#dc2626'); borne(10, 28, '#000');
+            borne(24, -10, '#dc2626'); borne(24, 10, '#000');
+            g.add(new Konva.Text({ text: '+', x: -18, y: 20, fontSize: 10, fontWeight: 'bold', fill: '#dc2626' }));
+            g.add(new Konva.Text({ text: '-', x: 13, y: 19, fontSize: 11, fontWeight: 'bold', fill: '#000' }));
+        } else if(tipo === 'SOL_PLACA_PLANTA') {
+            g.add(new Konva.Rect({ x: -48, y: -26, width: 96, height: 52, stroke: '#e2e8f0', strokeWidth: 2, fill: '#1e3a8a' }));
+            for(let c=1; c<4; c++) g.add(new Konva.Line({ points: [-48+c*24, -26, -48+c*24, 26], stroke: '#cbd5e1', strokeWidth: 1.4 }));
+            g.add(new Konva.Line({ points: [-48,0, 48,0], stroke: '#60a5fa', strokeWidth: 0.9 }));
+            g.add(new Konva.Text({ text: '4x 550Wp', x: -24, y: -5, fontSize: 9, fontWeight: 'bold', fill: '#fff' }));
+            ancoraSnap(-48, 0); ancoraSnap(48, 0);
+        } else if(tipo === 'SOL_STRINGBOX') {
+            g.add(new Konva.Rect({ x: -34, y: -26, width: 68, height: 52, stroke: '#dc2626', strokeWidth: 2.2, fill: '#fef2f2', cornerRadius: 3 }));
+            g.add(new Konva.Text({ text: 'STRING BOX CC', x: -31, y: -22, fontSize: 7.8, fontWeight: 'bold', fill: '#991b1b' }));
+            g.add(new Konva.Text({ text: 'FUS gPV | DPS 1kV', x: -31, y: -4, fontSize: 7, fill: '#dc2626', fontWeight: 'bold' }));
+            g.add(new Konva.Text({ text: 'SECC. CC', x: -18, y: 10, fontSize: 7.5, fill: '#1e293b', fontWeight: 'bold' }));
+            borne(-34,-10,'#dc2626'); borne(-34,10,'#000');
+            borne(34,-10,'#dc2626'); borne(34,10,'#000');
+            borne(0,26,'#16a34a');
+        } else if(tipo === 'SOL_INV_ONGRID' || tipo === 'SOL_INV_HIBRIDO') {
+            const isHib = tipo === 'SOL_INV_HIBRIDO';
+            const corI = isHib ? '#7c3aed' : '#059669';
+            g.add(new Konva.Rect({ x: -38, y: -34, width: 76, height: 68, stroke: corI, strokeWidth: 2.4, fill: '#f8fafc', cornerRadius: 4 }));
+            g.add(new Konva.Line({ points: [-38,34, 38,-34], stroke: '#cbd5e1', strokeWidth: 1.5 }));
+            g.add(new Konva.Text({ text: '⎓ CC', x: -32, y: -28, fontSize: 10, fontWeight: 'bold', fill: '#dc2626' }));
+            g.add(new Konva.Text({ text: '∿ CA', x: 8, y: 16, fontSize: 10, fontWeight: 'bold', fill: corI }));
+            g.add(new Konva.Rect({ x: -24, y: -10, width: 48, height: 18, fill: '#0f172a', cornerRadius: 2 }));
+            g.add(new Konva.Text({ text: isHib ? 'HIB 8kW' : 'MPPT 5kW', x: -22, y: -6, fontSize: 8.5, fontFamily: 'monospace', fontWeight: 'bold', fill: '#39FF14' }));
+            borne(-38,-10,'#dc2626'); borne(-38,10,'#000');
+            borne(38,0,'#005fb8');
+            borne(-18,34,'#000'); borne(0,34,'#2563eb'); borne(18,34,'#16a34a');
+            if(isHib) { borne(0,-34,'#16a34a'); }
+        } else if(tipo === 'SOL_MICROINV') {
+            g.add(new Konva.Rect({ x: -30, y: -18, width: 60, height: 36, stroke: '#0284c7', strokeWidth: 2, fill: '#e0f2fe', cornerRadius: 3 }));
+            g.add(new Konva.Text({ text: 'MICRO 2kW', x: -26, y: -5, fontSize: 8.5, fontWeight: 'bold', fill: '#0369a1' }));
+            [-20,-7,7,20].forEach(px => borne(px,-18,'#dc2626'));
+            borne(-10,18,'#000'); borne(10,18,'#2563eb');
+        } else if(tipo === 'SOL_MPPT') {
+            g.add(new Konva.Rect({ x: -28, y: -26, width: 56, height: 52, stroke: '#0f766e', strokeWidth: 2.2, fill: '#f0fdfa', cornerRadius: 3 }));
+            g.add(new Konva.Text({ text: 'MPPT\nCC/CC', x: -24, y: -12, width: 48, align: 'center', fontSize: 10, fontWeight: 'bold', fill: '#0f766e' }));
+            borne(-12,-26,'#dc2626'); borne(12,-26,'#000'); borne(-12,26,'#dc2626'); borne(12,26,'#2563eb');
+        } else if(tipo === 'SOL_BATERIA_LFP') {
+            g.add(new Konva.Rect({ x: -30, y: -24, width: 60, height: 48, stroke: '#15803d', strokeWidth: 2.2, fill: '#f0fdf4', cornerRadius: 3 }));
+            g.add(new Konva.Text({ text: 'LiFePO4\n48V 100Ah', x: -28, y: -10, width: 56, align: 'center', fontSize: 9, fontWeight: 'bold', fill: '#166534' }));
+            borne(-14,-24,'#dc2626'); borne(14,-24,'#000');
+        } else if(tipo === 'SOL_QAC') {
+            g.add(new Konva.Rect({ x: -32, y: -24, width: 64, height: 48, stroke: '#005fb8', strokeWidth: 2, fill: '#eff6ff' }));
+            g.add(new Konva.Text({ text: 'QUADRO CA\nDISJ + DPS', x: -30, y: -10, width: 60, align: 'center', fontSize: 8.5, fontWeight: 'bold', fill: '#005fb8' }));
+            borne(-32,0,'#005fb8'); borne(32,0,'#000');
+            borne(-12,24); borne(12,24);
+        } else if(tipo === 'SOL_MEDIDOR_BI') {
+            g.add(new Konva.Circle({ radius: 24, stroke: '#0f172a', strokeWidth: 2.2, fill: '#fff' }));
+            g.add(new Konva.Text({ text: 'kWh\n⇄ BI', x: -18, y: -11, width: 36, align: 'center', fontSize: 10, fontWeight: 'bold', fill: '#0f172a' }));
+            borne(-24,0); borne(24,0); borne(0,-24); borne(0,24);
+        }
+    }
+
+    // ─── MOTOR DE GERAÇÃO DE SÍMBOLOS (MANTIDO + EXPANDIDO) ───
+    function spawnComp(tipo, opcoes = {}) {
+        ativarFerramenta('SELECAO');
+
+        const tagMap = {
+            ALIM_L: 'L1', ALIM_N: 'N', ALIM_PE: 'PE', ALIM_LN: 'L+N',
+            ALIM_TRI: 'Rede 3~', ALIM_3NPE: '3~+N+PE', ALIM_24V: '+24V', ALIM_0V: '0V', ALIM_TRAFO: 'T1', ALIM_RETIF: 'U1', ALIM_BAT: 'BAT1',
+            BARRA_TERRA: 'PE', BARRA_NEUTRO: 'N',
+            PROT_FUS1: 'F1', PROT_FUS3: 'F1', PROT_DISJ1_UNI: 'Q1', PROT_DISJ2: 'Q2', PROT_DISJ3: 'Q3', PROT_DISJ3_UNI: 'Q1',
+            PROT_DISJ_MOTOR: 'Q1', PROT_RELE_TERM: 'F1', PROT_IDR: 'DR1', PROT_DPS: 'DPS1', PROT_DPS4: 'DPS 4P',
+            POT_CONTATOR3: 'K1_Pot', POT_CONTATOR2: 'K1_2P', POT_INVERSOR: 'VFD1', PROT_INVERSOR: 'VFD1', POT_SOFTSTARTER: 'SS1', AUX_NA: 'K1', AUX_NF: 'K1',
+            MOTOR_TRI: 'M1', MOTOR_MONO: 'M1', MOTOR_DAHL: 'M_Dahl', MOTOR_FREIO: 'M_Freio', MOTOR_DC: 'M_DC',
+            BOTAO_NA: 'S1', BOTAO_NF: 'S0', BOTAO_EMERG: 'S0_EM', BOTAO_COMUT: 'S2', SENSOR_FDC: 'FC1', SENSOR_INDUT: 'B1',
+            BOBINA_K: 'K1', BOBINA_TEMP: 'KT1', SINAL_VERDE: 'H1', SINAL_VERMELHO: 'H2', SINAL_AMARELO: 'H3', SAIDA_SIRENE: 'AL1', SAIDA_VALVULA: 'Y1',
+            CLP_MODULO: 'CLP1', CLP_AND: 'AND1', CLP_OR: 'OR1',
+            UNI_QDC: 'QDC', UNI_TOM10: '100VA', UNI_TOM_MED: '100VA', UNI_TOM20: '600VA', UNI_LUZ: 'C1', UNI_ARANDELA: 'C1', UNI_INT_SIMP: 'S1', UNI_INT_PARAL: 'S3W', UNI_CX_PASS: 'CP', UNI_MARCA_FIOS: 'C1 #2,5',
+            ARQ_PORTA: 'P1', ARQ_MOLDURA_QUADRO: 'QUADRO IP40',
+            SOL_MODULO_UNI: 'STR-1', SOL_PLACA_PLANTA: 'ARRANJO 1', SOL_STRINGBOX: 'SB-CC1', SOL_INV_ONGRID: 'INV-1', SOL_INV_HIBRIDO: 'HIB-1', SOL_MICROINV: 'MI-1', SOL_MPPT: 'MPPT-1', SOL_BATERIA_LFP: 'BAT-LFP', SOL_QAC: 'QAC-FV', SOL_MEDIDOR_BI: 'MED-BI'
+        };
+
+        const tagSugerido = opcoes.tag !== undefined ? opcoes.tag : (tagMap[tipo] || ('E_' + Math.floor(Math.random()*90 + 10)));
+        const specInicial = opcoes.spec || '';
+        const cx = opcoes.x !== undefined ? opcoes.x : 500;
+        const cy = opcoes.y !== undefined ? opcoes.y : 300;
+
+        const g = new Konva.Group({
+            x: cx, y: cy, draggable: true, name: 'GRUPO_COMP', tipoComp: tipo, tag: tagSugerido, spec: specInicial,
+            scaleX: opcoes.scale || 1, scaleY: opcoes.scale || 1, rotation: opcoes.rotation || 0
+        });
+        const corCad = '#1e293b';
+
+        if(tipo !== 'ARQ_MOLDURA_QUADRO') {
+            g.add(new Konva.Rect({ x: -32, y: -32, width: 64, height: 64, fill: 'transparent' }));
+        }
+
+        desenharSimboloReal(g, tipo, corCad);
+
+        if(tipo !== 'NO_CONEXAO') {
+            const yTag = tipo === 'ARQ_MOLDURA_QUADRO' ? -125 : (tipo === 'CLP_MODULO' ? -56 : -44);
+            g.add(new Konva.Text({ text: tagSugerido, x: -45, y: yTag, width: 90, align: 'center', fill: '#005fb8', fontSize: 10.5, fontWeight: 'bold', name: 'LABEL_TAG' }));
+            g.add(new Konva.Text({ text: specInicial, x: -55, y: 30, width: 110, align: 'center', fill: '#475569', fontSize: 8.5, fontWeight: '600', name: 'LABEL_SPEC' }));
+        }
+
+        g.on('dragend', () => {
+            g.position({ x: Math.round(g.x()/10)*10, y: Math.round(g.y()/10)*10 });
+            compLayer.draw();
+        });
+
+        g.on('click tap', (e) => {
+            e.cancelBubble = true;
+            if(simulando) avaliarCliqueSimulacao(g);
+            else if(ferramentaAtiva === 'SELECAO') abrirPropQuick(g);
+        });
+
+        compLayer.add(g);
+        compLayer.draw();
+        registrarHistorico(g);
+        if(!opcoes.silencioso) abrirPropQuick(g);
+        return g;
+    }
+
+    // ─── EDIÇÃO RÁPIDA FLUTUANTE (TAG + SPEC + ESCALA + ROTAÇÃO + DUPLICAR) ───
+    function abrirPropQuick(grupo) {
+        if(simulando || !grupo) return;
+        itemEditando = grupo;
+        document.getElementById('quickProp').style.display = 'flex';
+        document.getElementById('inpQuickTag').value = grupo.getAttr('tag') || '';
+        document.getElementById('inpQuickSpec').value = grupo.getAttr('spec') || '';
+        document.getElementById('selQuickScale').value = String(grupo.scaleX() || 1);
+    }
+
+    function fecharPropQuick() { document.getElementById('quickProp').style.display = 'none'; itemEditando = null; }
+
+    function aplicarTagQuick(val) {
+        if(!itemEditando) return;
+        itemEditando.setAttr('tag', val);
+        const lbl = itemEditando.findOne('.LABEL_TAG'); if(lbl) lbl.text(val);
+        itemEditando.getLayer().draw();
+    }
+
+    function aplicarSpecQuick(val) {
+        if(!itemEditando) return;
+        itemEditando.setAttr('spec', val);
+        const lbl = itemEditando.findOne('.LABEL_SPEC'); if(lbl) lbl.text(val);
+        itemEditando.getLayer().draw();
+    }
+
+    function aplicarEscalaQuick(val) {
+        if(!itemEditando) return;
+        const s = Number(val);
+        itemEditando.scale({ x: s, y: s });
+        itemEditando.getLayer().draw();
+    }
+
+    function girarSelecionadoQuick() {
+        if(!itemEditando) return;
+        itemEditando.rotate(90);
+        itemEditando.getLayer().draw();
+    }
+
+    function duplicarSelecionadoQuick() {
+        if(!itemEditando) return;
+        const tipo = itemEditando.getAttr('tipoComp');
+        if(tipo === 'TEXTO_LIVRE' || tipo === 'ARQ_COMODO') return;
+        spawnComp(tipo, {
+            x: itemEditando.x() + 40, y: itemEditando.y() + 20,
+            tag: itemEditando.getAttr('tag'), spec: itemEditando.getAttr('spec'),
+            scale: itemEditando.scaleX(), rotation: itemEditando.rotation()
+        });
+    }
+
+    function removerSelecionadoQuick() {
+        if(!itemEditando) return;
+        const lyr = itemEditando.getLayer();
+        itemEditando.destroy();
+        fecharPropQuick();
+        if(lyr) lyr.draw();
+    }
+
+    // ─── MOTOR DE SIMULAÇÃO INTELIGENTE (PRESERVADO + EXPANDIDO) ───
+    let loopSimulacao = null;
+    let botoesPressionados = {};
+    let travaEmergenciaAtiva = false;
+    let disjuntoresAbertos = {};
+    let timersTON = {};
+
+    function ativarSimulacao() {
+        simulando = true;
+        document.getElementById('btnSim').disabled = true;
+        document.getElementById('btnStop').disabled = false;
+        document.getElementById('bannerSim').style.display = 'block';
+        fecharPropQuick();
+        ativarFerramenta('SELECAO');
+        ocultarSnapMarker();
+
+        compLayer.children.forEach(c => c.draggable(false));
+        loopSimulacao = setInterval(processarLogicaEletricaDinâmica, 80);
+    }
+
+    function pararSimulacao() {
+        simulando = false;
+        clearInterval(loopSimulacao);
+        document.getElementById('btnSim').disabled = false;
+        document.getElementById('btnStop').disabled = true;
+        document.getElementById('bannerSim').style.display = 'none';
+        botoesPressionados = {}; travaEmergenciaAtiva = false; disjuntoresAbertos = {};
+        Object.values(timersTON).forEach(clearTimeout); timersTON = {};
+
+        compLayer.children.forEach(c => { c.draggable(true); desatracarEntidadeGenérica(c); });
+        compLayer.draw();
+    }
+
+    function avaliarCliqueSimulacao(item) {
+        const tag = item.getAttr('tag');
+        const tipo = item.getAttr('tipoComp') || '';
+
+        if(tipo.includes('PROT_DISJ') || tipo === 'PROT_IDR') {
+            disjuntoresAbertos[tag] = !disjuntoresAbertos[tag];
+            item.find('.HASTE_DISJ').forEach(h => {
+                h.rotation(disjuntoresAbertos[tag] ? -28 : 0);
+                h.stroke(disjuntoresAbertos[tag] ? '#dc2626' : '#16a34a');
+            });
+            compLayer.draw();
+            return;
+        }
+
+        if(tipo === 'BOTAO_EMERG') {
+            travaEmergenciaAtiva = !travaEmergenciaAtiva;
+            const p = item.findOne('.PONTE_CMD');
+            if(p) p.x(travaEmergenciaAtiva ? -8 : 0);
+            compLayer.draw();
+            return;
+        }
+
+        if(tipo === 'BOTAO_COMUT') {
+            botoesPressionados[tag] = !botoesPressionados[tag];
+            const p = item.findOne('.PONTE_CMD');
+            if(p) p.rotation(botoesPressionados[tag] ? 22 : 0);
+            compLayer.draw();
+            return;
+        }
+
+        if(tipo.includes('BOTAO') || tipo === 'SENSOR_FDC') {
+            botoesPressionados[tag] = true;
+            const p = item.findOne('.PONTE_CMD');
+            if(p) { p.rotation(tipo === 'BOTAO_NF' ? -18 : 22); compLayer.draw(); }
+            setTimeout(() => { botoesPressionados[tag] = false; if(p) { p.rotation(0); compLayer.draw(); } }, 280);
+        }
+    }
+
+    function processarLogicaEletricaDinâmica() {
+        const algumDisjAberto = Object.values(disjuntoresAbertos).some(v => v === true);
+
+        compLayer.children.forEach(bobina => {
+            const tipoB = bobina.getAttr('tipoComp');
+            if(tipoB === 'BOBINA_K' || tipoB === 'BOBINA_TEMP') {
+                const myTag = bobina.getAttr('tag');
+                const num = myTag.replace(/\D/g, '') || '1';
+                const tagLigar = 'S' + num;
+
+                const querLigar = (botoesPressionados[tagLigar] || bobina.isAtracada);
+                const desligaGeral = (botoesPressionados['S0'] || botoesPressionados['S0 (Desl.)'] || travaEmergenciaAtiva || algumDisjAberto);
+
+                if(querLigar && !desligaGeral) {
+                    if(!bobina.isAtracada) {
+                        if(tipoB === 'BOBINA_TEMP') {
+                            if(!timersTON[myTag]) {
+                                const cb = bobina.findOne('.CORPO_BOBINA'); if(cb) cb.fill('#fef08a'); compLayer.draw();
+                                timersTON[myTag] = setTimeout(() => {
+                                    delete timersTON[myTag];
+                                    if(simulando && !travaEmergenciaAtiva) atracarEntidadeGenérica(bobina, myTag);
+                                }, 2500);
+                            }
+                        } else {
+                            atracarEntidadeGenérica(bobina, myTag);
+                        }
+                    }
+                } else {
+                    if(timersTON[myTag]) { clearTimeout(timersTON[myTag]); delete timersTON[myTag]; }
+                    if(bobina.isAtracada) desatracarEntidadeGenérica(bobina, myTag);
+                }
+            }
+        });
+    }
+
+    function atracarEntidadeGenérica(bobina, tagBase) {
+        bobina.isAtracada = true;
+        const corpoB = bobina.findOne('.CORPO_BOBINA');
+        if(corpoB) { corpoB.fill('#bfdbfe'); corpoB.stroke('#005fb8'); corpoB.strokeWidth(3); }
+
+        compLayer.children.forEach(c => {
+            const tComp = c.getAttr('tipoComp') || '';
+            const cTag = c.getAttr('tag') || '';
+            const vinculado = (cTag === tagBase || cTag.startsWith(tagBase) || tComp.includes('MOTOR') || tComp.includes('SINAL_') || tComp === 'POT_INVERSOR' || tComp === 'PROT_INVERSOR');
+
+            if(vinculado) {
+                if(tComp === 'AUX_NA' && cTag.startsWith(tagBase)) {
+                    const p = c.findOne('.PONTE_CMD'); if(p) { p.rotation(22); p.stroke('#005fb8'); p.strokeWidth(3); }
+                } else if(tComp === 'AUX_NF' && cTag.startsWith(tagBase)) {
+                    const p = c.findOne('.PONTE_CMD'); if(p) { p.rotation(-22); p.stroke('#dc2626'); }
+                } else if((tComp === 'POT_CONTATOR3' || tComp === 'POT_CONTATOR2') && cTag.startsWith(tagBase)) {
+                    c.find('.TRACO_POT').forEach(t => { t.rotation(18); t.stroke('#005fb8'); t.strokeWidth(3); });
+                } else if(tComp.includes('MOTOR')) {
+                    const cm = c.findOne('.CORPO_MOTOR'); const tm = c.findOne('.TXT_MOTOR');
+                    if(cm) { cm.fill('#bbf7d0'); cm.stroke('#16a34a'); cm.strokeWidth(3); }
+                    if(tm) tm.text('M\nRUN');
+                } else if(tComp.includes('SINAL_') || tComp === 'SAIDA_SIRENE') {
+                    const corBrilho = tComp.includes('VERMELHO') || tComp === 'SAIDA_SIRENE' ? '#ef4444' : (tComp.includes('AMARELO') ? '#f59e0b' : '#22c55e');
+                    const cl = c.findOne('.CORPO_LUZ'); if(cl) { cl.fill(corBrilho); cl.shadowColor(corBrilho); cl.shadowBlur(16); }
+                } else if(tComp === 'POT_INVERSOR' || tComp === 'PROT_INVERSOR') {
+                    const tHz = c.findOne('.TXT_DRIVE_HZ'); if(tHz) tHz.text('60.0Hz');
+                }
+            }
+        });
+        compLayer.draw();
+    }
+
+    function desatracarEntidadeGenérica(bobina, tagBase) {
+        bobina.isAtracada = false;
+        const corpoB = bobina?.findOne('.CORPO_BOBINA');
+        if(corpoB) { corpoB.fill('#ffffff'); corpoB.stroke('#005fb8'); corpoB.strokeWidth(2.2); }
+
+        compLayer.children.forEach(c => {
+            const tComp = c.getAttr('tipoComp') || '';
+            const cTag = c.getAttr('tag') || '';
+            if(!tagBase || cTag === tagBase || cTag.startsWith(tagBase) || tComp.includes('MOTOR') || tComp.includes('SINAL_') || tComp.includes('INVERSOR')) {
+                if(tComp === 'AUX_NA' || tComp === 'AUX_NF') { const p = c.findOne('.PONTE_CMD'); if(p) { p.rotation(0); p.stroke('#1e293b'); p.strokeWidth(2.2); } }
+                else if(tComp === 'POT_CONTATOR3' || tComp === 'POT_CONTATOR2') { c.find('.TRACO_POT').forEach(t => { t.rotation(0); t.stroke('#1e293b'); t.strokeWidth(2.2); }); }
+                else if(tComp.includes('MOTOR')) {
+                    const cm = c.findOne('.CORPO_MOTOR'); const tm = c.findOne('.TXT_MOTOR');
+                    if(cm) { cm.fill('#f8fafc'); cm.stroke('#1e293b'); cm.strokeWidth(2.4); }
+                    if(tm) tm.text(tComp==='MOTOR_DAHL'?'M\n3~ 2V':(tComp==='MOTOR_MONO'?'M\n1~':'M\n3~'));
+                } else if(tComp.includes('SINAL_') || tComp === 'SAIDA_SIRENE') {
+                    const cl = c.findOne('.CORPO_LUZ'); if(cl) { cl.fill(tComp==='SAIDA_SIRENE'?'#fee2e2':'#ffffff'); cl.shadowBlur(0); }
+                } else if(tComp === 'POT_INVERSOR' || tComp === 'PROT_INVERSOR') {
+                    const tHz = c.findOne('.TXT_DRIVE_HZ'); if(tHz) tHz.text('00.0Hz');
+                }
+            }
+        });
+        compLayer.draw();
+    }
+
+    // ─── QUADRO DE CARGAS INTERATIVO (ESTILO QFL-EM / QF-EM) ───
+    let linhasQDC = [
+        { circ: '1', desc: 'ILUM. PORTARIA / SALA', v: 220, w: 600, fp: 0.92, disj: '16A C', cabo: '1,5', fases: 'RS' },
+        { circ: '2', desc: 'TOM. PORTARIA 127V', v: 127, w: 1000, fp: 1.0, disj: '25A C', cabo: '4,0', fases: 'S' },
+        { circ: '3', desc: 'PORTÃO ELÉTRICO', v: 220, w: 1580, fp: 0.67, disj: '20A C', cabo: '2,5', fases: 'RT' },
+        { circ: '4', desc: 'AR CONDICIONADO 01', v: 220, w: 1600, fp: 0.90, disj: '20A C', cabo: '2,5', fases: 'ST' }
+    ];
+
+    function renderizarTabelaQDC() {
+        const tb = document.getElementById('tbodyQDC');
+        tb.innerHTML = '';
+        let totW = 0, totVA = 0, bal = { R: 0, S: 0, T: 0 };
+
+        linhasQDC.forEach((l, idx) => {
+            const va = l.w / (l.fp || 1);
+            const iA = l.fases === 'RST' ? va / (l.v * 1.732) : va / l.v;
+            totW += Number(l.w); totVA += va;
+            const nF = l.fases.length || 1;
+            for(const f of l.fases) if(bal[f] !== undefined) bal[f] += va / nF;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><input value="${l.circ}" onchange="linhasQDC[${idx}].circ=this.value"></td>
+                <td><input value="${l.desc}" style="text-align:left;" onchange="linhasQDC[${idx}].desc=this.value"></td>
+                <td><select onchange="linhasQDC[${idx}].v=Number(this.value);renderizarTabelaQDC()">
+                    <option ${l.v==127?'selected':''}>127</option><option ${l.v==220?'selected':''}>220</option><option ${l.v==380?'selected':''}>380</option>
+                </select></td>
+                <td><input type="number" value="${l.w}" onchange="linhasQDC[${idx}].w=Number(this.value);renderizarTabelaQDC()"></td>
+                <td><input type="number" step="0.01" value="${l.fp}" onchange="linhasQDC[${idx}].fp=Number(this.value);renderizarTabelaQDC()"></td>
+                <td style="color:#facc15; font-weight:bold;">${iA.toFixed(2)}</td>
+                <td><input value="${l.disj}" onchange="linhasQDC[${idx}].disj=this.value"></td>
+                <td><input value="${l.cabo}" onchange="linhasQDC[${idx}].cabo=this.value"></td>
+                <td><select onchange="linhasQDC[${idx}].fases=this.value;renderizarTabelaQDC()">
+                    ${['R','S','T','RS','RT','ST','RST'].map(f=>`<option ${l.fases==f?'selected':''}>${f}</option>`).join('')}
+                </select></td>
+                <td><button style="background:#dc2626;color:#fff;border:none;padding:2px 5px;cursor:pointer;" onclick="linhasQDC.splice(${idx},1);renderizarTabelaQDC()">✕</button></td>
+            `;
+            tb.appendChild(tr);
+        });
+        document.getElementById('resumoQDC').innerHTML =
+            `<span>Total: ${totW.toFixed(0)}W | ${totVA.toFixed(0)}VA</span><span>R: ${bal.R.toFixed(0)}VA | S: ${bal.S.toFixed(0)}VA | T: ${bal.T.toFixed(0)}VA</span>`;
+    }
+    function adicionarLinhaQDC() {
+        linhasQDC.push({ circ: String(linhasQDC.length+1), desc: 'NOVO CIRCUITO', v: 220, w: 500, fp: 1, disj: '16A C', cabo: '2,5', fases: 'R' });
+        renderizarTabelaQDC();
+    }
+    function inserirQuadroCargasNaPrancha() {
+        const nome = document.getElementById('qdcNome').value;
+        const geral = document.getElementById('qdcGeral').value;
+        const g = new Konva.Group({ x: 520, y: 40, draggable: true });
+        const hLinha = 16;
+        const hTotal = 46 + linhasQDC.length * hLinha;
+        g.add(new Konva.Rect({ x: 0, y: 0, width: 490, height: hTotal, fill: '#fff', stroke: '#0f172a', strokeWidth: 1.8 }));
+        g.add(new Konva.Rect({ x: 0, y: 0, width: 490, height: 22, fill: '#005fb8' }));
+        g.add(new Konva.Text({ x: 6, y: 5, text: `QUADRO DE CARGAS: ${nome}  (${geral})`, fill: '#fff', fontSize: 10, fontWeight: 'bold' }));
+        g.add(new Konva.Rect({ x: 0, y: 22, width: 490, height: 16, fill: '#e2e8f0', stroke: '#94a3b8', strokeWidth: 0.8 }));
+        g.add(new Konva.Text({ x: 4, y: 26, text: 'CIRC | DESCRIÇÃO DO CIRCUITO                |  V  |  POT(W) | I(A)  | DISJ  | CABO | FASES', fontFamily: 'monospace', fontSize: 8.5, fontWeight: 'bold', fill: '#0f172a' }));
+        linhasQDC.forEach((l, i) => {
+            const y = 38 + i*hLinha;
+            const va = l.w / (l.fp || 1);
+            const iA = (l.fases === 'RST' ? va/(l.v*1.732) : va/l.v).toFixed(1);
+            g.add(new Konva.Line({ points: [0, y+hLinha, 490, y+hLinha], stroke: '#cbd5e1', strokeWidth: 0.8 }));
+            const rowTxt = `${l.circ.padEnd(4)} | ${l.desc.substring(0,28).padEnd(28)} | ${String(l.v).padEnd(3)} | ${String(l.w).padStart(6)}W | ${String(iA).padStart(5)} | ${l.disj.padEnd(5)} | ${l.cabo.padEnd(4)} | ${l.fases}`;
+            g.add(new Konva.Text({ x: 4, y: y+4, text: rowTxt, fontFamily: 'monospace', fontSize: 8.2, fill: '#1e293b' }));
+        });
+        anotLayer.add(g); anotLayer.draw(); registrarHistorico(g);
+        togglePainel('painelQDC');
+    }
+    renderizarTabelaQDC();
+
+    // ─── CALCULADORA SOLAR FV (NBR 16690 / LEI 14.300) ───
+    let dadosSolarCalc = {};
+    function calcularSolarRapido() {
+        const cons = Number(document.getElementById('solConsumo').value) || 0;
+        const hsp = Number(document.getElementById('solHSP').value) || 5;
+        const modW = Number(document.getElementById('solModuloW').value) || 550;
+        const pr = (Number(document.getElementById('solPR').value) || 80) / 100;
+
+        const kwpNec = cons / (30 * hsp * pr);
+        const qtdMod = Math.ceil((kwpNec * 1000) / modW);
+        const kwpReal = (qtdMod * modW) / 1000;
+        const gerEst = kwpReal * 30 * hsp * pr;
+        const invSug = Math.max(2, Math.ceil(kwpReal / 1.25));
+        const areaEst = (qtdMod * 2.58).toFixed(1);
+
+        dadosSolarCalc = { cons, kwpReal: kwpReal.toFixed(2), qtdMod, modW, gerEst: gerEst.toFixed(0), invSug, areaEst };
+        document.getElementById('resumoSolarBox').innerHTML = `
+            <strong>Potência Fotovoltaica:</strong> ${dadosSolarCalc.kwpReal} kWp<br>
+            <strong>Arranjo:</strong> ${qtdMod}x Módulos de ${modW} Wp<br>
+            <strong>Inversor Sugerido:</strong> ${invSug} kW (FDI ≤ 130%)<br>
+            <strong>Geração Estimada:</strong> ~${dadosSolarCalc.gerEst} kWh/mês<br>
+            <strong>Área de Telhado:</strong> ~${areaEst} m²
+        `;
+    }
+    function inserirSeloSolarNaPrancha() {
+        const g = new Konva.Group({ x: 640, y: 40, draggable: true });
+        g.add(new Konva.Rect({ x: 0, y: 0, width: 370, height: 92, fill: '#fffbeb', stroke: '#d97706', strokeWidth: 2 }));
+        g.add(new Konva.Rect({ x: 0, y: 0, width: 370, height: 20, fill: '#d97706' }));
+        g.add(new Konva.Text({ x: 8, y: 4, text: 'MEMORIAL RESUMO — SISTEMA FOTOVOLTAICO (NBR 16690)', fill: '#fff', fontSize: 9.5, fontWeight: 'bold' }));
+        g.add(new Konva.Text({
+            x: 10, y: 26, fontSize: 10, lineHeight: 1.45, fill: '#0f172a', fontWeight: '600',
+            text: `Potência Instalada: ${dadosSolarCalc.kwpReal} kWp (${dadosSolarCalc.qtdMod}x Módulos ${dadosSolarCalc.modW}Wp)\nInversor MPPT: ${dadosSolarCalc.invSug} kW | Geração Estimada: ${dadosSolarCalc.gerEst} kWh/mês\nÁrea Ocupada: ~${dadosSolarCalc.areaEst} m² | Enquadramento: Lei nº 14.300/2022`
+        }));
+        anotLayer.add(g); anotLayer.draw(); registrarHistorico(g);
+        togglePainel('painelSolar');
+    }
+    calcularSolarRapido();
+
+    // ─── CARIMBO EDITÁVEL + SALVAR/CARREGAR JSON + EXPORTAR PNG ───
+    function atualizarCarimbo() {
+        document.getElementById('legendaTitulo').textContent = document.getElementById('edTitulo').value;
+        document.getElementById('carimboObra').textContent = document.getElementById('edObra').value;
+        document.getElementById('carimboNorma').textContent = document.getElementById('edNorma').value;
+        document.getElementById('carimboResp').textContent = document.getElementById('edResp').value;
+        document.getElementById('carimboEscala').textContent = document.getElementById('edEscala').value;
+    }
+
+    function salvarProjetoJSON() {
+        const dados = {
+            versao: '5.2',
+            carimbo: {
+                titulo: document.getElementById('legendaTitulo').textContent,
+                obra: document.getElementById('carimboObra').textContent,
+                norma: document.getElementById('carimboNorma').textContent,
+                resp: document.getElementById('carimboResp').textContent,
+                escala: document.getElementById('carimboEscala').textContent
+            },
+            componentes: compLayer.children.map(c => ({
+                tipo: c.getAttr('tipoComp'), x: c.x(), y: c.y(),
+                tag: c.getAttr('tag'), spec: c.getAttr('spec'),
+                scale: c.scaleX(), rotation: c.rotation()
+            })),
+            fios: fioLayer.children.filter(f => f.className === 'Line').map(f => ({
+                points: f.points(), stroke: f.stroke(), strokeWidth: f.strokeWidth(), dash: f.dash()
+            })),
+            qdc: linhasQDC
+        };
+        const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'projeto_voltcalc_cad.json';
+        a.click();
+    }
+
+    function carregarProjetoJSON(input) {
+        if(!input.files || !input.files[0]) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const d = JSON.parse(e.target.result);
+                limparFolha();
+                if(d.carimbo) {
+                    document.getElementById('edTitulo').value = d.carimbo.titulo || '';
+                    document.getElementById('edObra').value = d.carimbo.obra || '';
+                    document.getElementById('edNorma').value = d.carimbo.norma || '';
+                    document.getElementById('edResp').value = d.carimbo.resp || '';
+                    document.getElementById('edEscala').value = d.carimbo.escala || '';
+                    atualizarCarimbo();
+                }
+                (d.componentes || []).forEach(c => spawnComp(c.tipo, { ...c, silencioso: true }));
+                (d.fios || []).forEach(f => fioLayer.add(new Konva.Line({ points: f.points, stroke: f.stroke, strokeWidth: f.strokeWidth || 2, dash: f.dash || [], name: 'FIO_CAD' })));
+                if(d.qdc) { linhasQDC = d.qdc; renderizarTabelaQDC(); }
+                fioLayer.draw(); compLayer.draw();
+            } catch(err) { alert('Erro ao ler arquivo JSON do projeto.'); }
+        };
+        reader.readAsText(input.files[0]);
+    }
+
+    function exportarPNG() {
+        ocultarSnapMarker();
+        const uri = stage.toDataURL({ pixelRatio: 2, mimeType: 'image/png' });
+        const a = document.createElement('a');
+        a.download = 'prancha_voltcalc_pro.png';
+        a.href = uri;
+        a.click();
+    }
+
+    // ─── EXPORTADOR AUTOCAD DXF R12 (AC1009) — ESCALA ISO A3 (420x296mm) ───
+    function exportarDXF() {
+        const ESCALA_MM = 0.4; // 1050px -> 420mm | 740px -> 296mm (Folha A3 real)
+        const ALTURA_STAGE = 740;
+        const tx = (x) => (x * ESCALA_MM).toFixed(3);
+        const ty = (y) => ((ALTURA_STAGE - y) * ESCALA_MM).toFixed(3);
+
+        // Conversão de cor Hex/CSS para AutoCAD Color Index (ACI)
+        function corParaACI(cor) {
+            if(!cor || cor === 'transparent') return 7;
+            const c = String(cor).toLowerCase();
+            if(c.includes('dc2626') || c.includes('ef4444') || c.includes('991b1b') || c.includes('b91c1c')) return 1; // Vermelho
+            if(c.includes('f59e0b') || c.includes('d97706') || c.includes('eab308') || c.includes('facc15')) return 2; // Amarelo
+            if(c.includes('16a34a') || c.includes('15803d') || c.includes('059669') || c.includes('22c55e') || c.includes('166534')) return 3; // Verde
+            if(c.includes('0284c7') || c.includes('38bdf8') || c.includes('0f766e') || c.includes('0369a1')) return 4; // Ciano
+            if(c.includes('2563eb') || c.includes('005fb8') || c.includes('1d4ed8') || c.includes('1e3a8a') || c.includes('60a5fa')) return 5; // Azul
+            if(c.includes('7c3aed') || c.includes('9333ea')) return 6; // Magenta
+            if(c.includes('ea580c') || c.includes('b45309') || c.includes('92400e')) return 30; // Laranja
+            if(c.includes('64748b') || c.includes('94a3b8') || c.includes('475569') || c.includes('cbd5e1')) return 8; // Cinza
+            return 7; // Preto/Branco padrão AutoCAD
+        }
+
+        // Higieniza caracteres especiais para codificação DXF R12 (sem caixas "?")
+        function limparTextoDXF(str) {
+            return String(str || '')
+                .replace(/Ø/g, '%%c')
+                .replace(/°/g, '%%d')
+                .replace(/±/g, '%%p')
+                .replace(/⎓/g, 'CC')
+                .replace(/∿/g, 'CA')
+                .replace(/⇄/g, '<->')
+                .replace(/≥/g, '>=')
+                .replace(/≤/g, '<=')
+                .replace(/²/g, '2')
+                .replace(/³/g, '3')
+                .replace(/[—–]/g, '-')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^\x20-\x7E]/g, ' ');
+        }
+
+        const entidades = [];
+
+        function addLine(layer, x1, y1, x2, y2, aci = 7, dashed = false) {
+            entidades.push(
+                '0\nLINE\n8\n' + layer +
+                '\n62\n' + aci +
+                (dashed ? '\n6\nDASHED' : '') +
+                '\n10\n' + tx(x1) + '\n20\n' + ty(y1) + '\n30\n0.0' +
+                '\n11\n' + tx(x2) + '\n21\n' + ty(y2) + '\n31\n0.0'
+            );
+        }
+
+        function addCircle(layer, cx, cy, r, aci = 7) {
+            if(r < 0.4) return;
+            entidades.push(
+                '0\nCIRCLE\n8\n' + layer +
+                '\n62\n' + aci +
+                '\n10\n' + tx(cx) + '\n20\n' + ty(cy) + '\n30\n0.0' +
+                '\n40\n' + (r * ESCALA_MM).toFixed(3)
+            );
+        }
+
+        function addText(layer, x, y, txt, alturaPx, anguloGraus = 0, aci = 7) {
+            const limpo = limparTextoDXF(txt).trim();
+            if(!limpo) return;
+            const h = Math.max(1.6, alturaPx * ESCALA_MM * 0.72);
+            entidades.push(
+                '0\nTEXT\n8\n' + layer +
+                '\n62\n' + aci +
+                '\n10\n' + tx(x) + '\n20\n' + ty(y) + '\n30\n0.0' +
+                '\n40\n' + h.toFixed(3) +
+                '\n50\n' + anguloGraus.toFixed(2) +
+                '\n1\n' + limpo
+            );
+        }
+
+        // 1. Moldura ISO A3 + Carimbo Técnico (00_MARGEM_CARIMBO)
+        const lm = '00_MARGEM_CARIMBO';
+        addLine(lm, 15, 15, 1035, 15, 7);
+        addLine(lm, 1035, 15, 1035, 725, 7);
+        addLine(lm, 1035, 725, 15, 725, 7);
+        addLine(lm, 15, 725, 15, 15, 7);
+
+        // Carimbo (595..1035, 657..725)
+        addLine(lm, 595, 657, 1035, 657, 7);
+        addLine(lm, 595, 657, 595, 725, 7);
+        addLine(lm, 595, 681, 1035, 681, 7);
+        addLine(lm, 595, 703, 1035, 703, 8);
+        addLine(lm, 888, 681, 888, 725, 8);
+
+        addText(lm, 603, 673, document.getElementById('legendaTitulo').textContent, 11, 0, 5);
+        addText(lm, 603, 696, 'OBRA: ' + document.getElementById('carimboObra').textContent, 9.5, 0, 7);
+        addText(lm, 895, 696, 'NORMA: ' + document.getElementById('carimboNorma').textContent, 8.5, 0, 7);
+        addText(lm, 603, 718, 'RESP: ' + document.getElementById('carimboResp').textContent, 9.5, 0, 7);
+        addText(lm, 895, 718, 'ESC: ' + document.getElementById('carimboEscala').textContent, 8.5, 0, 7);
+
+        // 2. Percorre recursivamente cada Konva.Layer exportável com transformação absoluta
+        function processarNodeDXF(node, dxfLayer) {
+            if(!node.visible()) return;
+            if(node.name() === 'BORNE_SNAP' && node.radius && node.radius() < 0.5) return;
+
+            if(node.getChildren) {
+                node.getChildren().forEach(child => processarNodeDXF(child, dxfLayer));
+                return;
+            }
+
+            const tr = node.getAbsoluteTransform();
+            const o = tr.point({ x: 0, y: 0 });
+            const vx = tr.point({ x: 1, y: 0 });
+            const escalaAbs = Math.hypot(vx.x - o.x, vx.y - o.y) || 1;
+            const rotGrausDXF = Math.atan2(-(vx.y - o.y), vx.x - o.x) * 180 / Math.PI;
+            const aci = corParaACI(node.stroke() || node.fill());
+            const isDash = (node.dash && node.dash().length > 0);
+
+            if(node.className === 'Line' || node.className === 'Arrow') {
+                const pts = node.points();
+                if(!pts || pts.length < 4) return;
+
+                // Eletroduto curvo (tension > 0 e 3 pontos): interpola curva quadrática suave
+                if(node.tension && node.tension() > 0 && pts.length === 6) {
+                    const p0 = tr.point({ x: pts[0], y: pts[1] });
+                    const pc = tr.point({ x: pts[2], y: pts[3] });
+                    const p2 = tr.point({ x: pts[4], y: pts[5] });
+                    let ant = p0;
+                    const segs = 14;
+                    for(let s = 1; s <= segs; s++) {
+                        const t = s / segs;
+                        const cx = (1-t)*(1-t)*p0.x + 2*(1-t)*t*pc.x + t*t*p2.x;
+                        const cy = (1-t)*(1-t)*p0.y + 2*(1-t)*t*pc.y + t*t*p2.y;
+                        addLine(dxfLayer, ant.x, ant.y, cx, cy, aci, isDash);
+                        ant = { x: cx, y: cy };
+                    }
+                    return;
+                }
+
+                for(let i = 0; i < pts.length - 2; i += 2) {
+                    const a = tr.point({ x: pts[i], y: pts[i+1] });
+                    const b = tr.point({ x: pts[i+2], y: pts[i+3] });
+                    addLine(dxfLayer, a.x, a.y, b.x, b.y, aci, isDash);
+                }
+                if(node.closed && node.closed() && pts.length >= 6) {
+                    const a = tr.point({ x: pts[pts.length-2], y: pts[pts.length-1] });
+                    const b = tr.point({ x: pts[0], y: pts[1] });
+                    addLine(dxfLayer, a.x, a.y, b.x, b.y, aci, isDash);
+                }
+            } else if(node.className === 'Rect') {
+                if(!node.stroke() && (node.fill() === 'transparent' || !node.fill())) return;
+                const x = node.x(), y = node.y(), w = node.width(), h = node.height();
+                if(w <= 0 || h <= 0) return;
+                const c1 = tr.point({ x, y });
+                const c2 = tr.point({ x: x+w, y });
+                const c3 = tr.point({ x: x+w, y: y+h });
+                const c4 = tr.point({ x, y: y+h });
+                addLine(dxfLayer, c1.x, c1.y, c2.x, c2.y, aci, isDash);
+                addLine(dxfLayer, c2.x, c2.y, c3.x, c3.y, aci, isDash);
+                addLine(dxfLayer, c3.x, c3.y, c4.x, c4.y, aci, isDash);
+                addLine(dxfLayer, c4.x, c4.y, c1.x, c1.y, aci, isDash);
+            } else if(node.className === 'Circle') {
+                const c = tr.point({ x: node.x(), y: node.y() });
+                addCircle(dxfLayer, c.x, c.y, node.radius() * escalaAbs, aci);
+            } else if(node.className === 'Ellipse') {
+                const rx = node.radiusX(), ry = node.radiusY(), segs = 24;
+                let ant = tr.point({ x: node.x() + rx, y: node.y() });
+                for(let i = 1; i <= segs; i++) {
+                    const ang = (i / segs) * Math.PI * 2;
+                    const p = tr.point({ x: node.x() + Math.cos(ang)*rx, y: node.y() + Math.sin(ang)*ry });
+                    addLine(dxfLayer, ant.x, ant.y, p.x, p.y, aci, isDash);
+                    ant = p;
+                }
+            } else if(node.className === 'RegularPolygon') {
+                const sides = node.sides(), rad = node.radius();
+                const verts = [];
+                for(let i = 0; i < sides; i++) {
+                    const ang = (i * 2 * Math.PI / sides) - Math.PI / 2;
+                    verts.push(tr.point({ x: node.x() + Math.cos(ang)*rad, y: node.y() + Math.sin(ang)*rad }));
+                }
+                for(let i = 0; i < verts.length; i++) {
+                    const nxt = verts[(i + 1) % verts.length];
+                    addLine(dxfLayer, verts[i].x, verts[i].y, nxt.x, nxt.y, aci, isDash);
+                }
+            } else if(node.className === 'Arc') {
+                const rad = node.outerRadius(), angDeg = node.angle(), segs = 16;
+                let ant = null;
+                for(let i = 0; i <= segs; i++) {
+                    const radAng = ((i / segs) * angDeg) * Math.PI / 180;
+                    const p = tr.point({ x: node.x() + Math.cos(radAng)*rad, y: node.y() + Math.sin(radAng)*rad });
+                    if(ant) addLine(dxfLayer, ant.x, ant.y, p.x, p.y, aci, isDash);
+                    ant = p;
+                }
+            } else if(node.className === 'Text') {
+                const texto = node.text();
+                if(!texto) return;
+                const linhas = texto.split('\n');
+                const fs = (node.fontSize() || 10) * escalaAbs;
+                const aciTxt = corParaACI(node.fill());
+                linhas.forEach((ln, idx) => {
+                    const offsetX = node.align() === 'center' && node.width() ? node.width() * 0.2 : 0;
+                    const pos = tr.point({ x: node.x() + offsetX, y: node.y() + (idx + 0.9) * (node.fontSize() || 10) * 1.15 });
+                    addText(dxfLayer, pos.x, pos.y, ln, fs, rotGrausDXF, aciTxt);
+                });
+            }
+        }
+
+        processarNodeDXF(arqLayer, '01_ARQUITETURA');
+        processarNodeDXF(fioLayer, '02_FIACAO');
+        processarNodeDXF(compLayer, '03_COMPONENTES');
+        processarNodeDXF(anotLayer, '04_ANOTACOES');
+
+        // Monta estrutura ASCII DXF R12 (AC1009) completa com tabela de camadas e tipo de linha DASHED
+        const dxfHeader = [
+            '0', 'SECTION', '2', 'HEADER',
+            '9', '$ACADVER', '1', 'AC1009',
+            '9', '$INSUNITS', '70', '4', // 4 = Milímetros
+            '9', '$EXTMIN', '10', '0.0', '20', '0.0', '30', '0.0',
+            '9', '$EXTMAX', '10', '420.0', '20', '296.0', '30', '0.0',
+            '0', 'ENDSEC',
+            '0', 'SECTION', '2', 'TABLES',
+            '0', 'TABLE', '2', 'LTYPE', '70', '2',
+            '0', 'LTYPE', '2', 'CONTINUOUS', '70', '0', '3', 'Solid line', '72', '65', '73', '0', '40', '0.0',
+            '0', 'LTYPE', '2', 'DASHED', '70', '0', '3', '__ __ __', '72', '65', '73', '2', '40', '4.0', '49', '2.5', '49', '-1.5',
+            '0', 'ENDTAB',
+            '0', 'TABLE', '2', 'LAYER', '70', '5',
+            '0', 'LAYER', '2', '00_MARGEM_CARIMBO', '70', '0', '62', '7', '6', 'CONTINUOUS',
+            '0', 'LAYER', '2', '01_ARQUITETURA', '70', '0', '62', '8', '6', 'CONTINUOUS',
+            '0', 'LAYER', '2', '02_FIACAO', '70', '0', '62', '1', '6', 'CONTINUOUS',
+            '0', 'LAYER', '2', '03_COMPONENTES', '70', '0', '62', '5', '6', 'CONTINUOUS',
+            '0', 'LAYER', '2', '04_ANOTACOES', '70', '0', '62', '3', '6', 'CONTINUOUS',
+            '0', 'ENDTAB',
+            '0', 'ENDSEC',
+            '0', 'SECTION', '2', 'ENTITIES'
+        ].join('\n');
+
+        const dxfFooter = '\n0\nENDSEC\n0\nEOF\n';
+        const conteudoDXF = dxfHeader + '\n' + entidades.join('\n') + dxfFooter;
+
+        const blob = new Blob([conteudoDXF], { type: 'application/dxf' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'projeto_voltcalc_autocad.dxf';
+        a.click();
+    }
+
+    // ─── MODELO 1: PARTIDA DIRETA COM SELO (ORIGINAL PRESERVADO COM DESENHOS REAIS) ───
+    function carregarExemploReal() {
+        limparFolha();
+        document.getElementById('legendaTitulo').textContent = 'ESQUEMA MULTIFILAR — PARTIDA DIRETA COM SELO (IEC)';
+
+        spawnComp('ALIM_TRI', { x: 180, y: 110, tag: 'Rede 3~', spec: '380V 60Hz', silencioso: true });
+        spawnComp('PROT_DISJ_MOTOR', { x: 180, y: 200, tag: 'Q1', spec: '10A', silencioso: true });
+        spawnComp('POT_CONTATOR3', { x: 180, y: 290, tag: 'K1_Pot', spec: 'AC-3', silencioso: true });
+        spawnComp('PROT_RELE_TERM', { x: 180, y: 380, tag: 'F1', spec: '6-10A', silencioso: true });
+        spawnComp('MOTOR_TRI', { x: 180, y: 490, tag: 'M1', spec: '5 CV 3~', silencioso: true });
+
+        [-14, 0, 14].forEach(dx => {
+            fioLayer.add(new Konva.Line({ points: [180+dx,124, 180+dx,174], stroke: '#000', strokeWidth: 1.8, name: 'FIO_CAD' }));
+            fioLayer.add(new Konva.Line({ points: [180+dx,226, 180+dx,266], stroke: '#000', strokeWidth: 1.8, name: 'FIO_CAD' }));
+            fioLayer.add(new Konva.Line({ points: [180+dx,314, 180+dx,356], stroke: '#000', strokeWidth: 1.8, name: 'FIO_CAD' }));
+            fioLayer.add(new Konva.Line({ points: [180+dx,404, 180+dx,452], stroke: '#000', strokeWidth: 1.8, name: 'FIO_CAD' }));
+        });
+
+        spawnComp('ALIM_24V', { x: 550, y: 110, tag: '+24V', silencioso: true });
+        spawnComp('BOTAO_NF', { x: 550, y: 190, tag: 'S0', spec: 'Desliga', silencioso: true });
+        spawnComp('BOTAO_NA', { x: 550, y: 280, tag: 'S1', spec: 'Liga', silencioso: true });
+        spawnComp('AUX_NA', { x: 640, y: 280, tag: 'K1', spec: 'Selo', silencioso: true });
+        spawnComp('BOBINA_K', { x: 550, y: 390, tag: 'K1', spec: '24VDC', silencioso: true });
+        spawnComp('SINAL_VERDE', { x: 720, y: 390, tag: 'H1', spec: 'Ligado', silencioso: true });
+        spawnComp('ALIM_0V', { x: 550, y: 490, tag: '0V', silencioso: true });
+
+        fioLayer.add(new Konva.Line({ points: [550,124, 550,166], stroke: '#dc2626', strokeWidth: 1.8, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [550,214, 550,256], stroke: '#dc2626', strokeWidth: 1.8, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [550,304, 550,364], stroke: '#dc2626', strokeWidth: 1.8, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [550,235, 640,235, 640,256], stroke: '#dc2626', strokeWidth: 1.8, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [640,304, 640,335, 550,335], stroke: '#dc2626', strokeWidth: 1.8, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [550,335, 720,335, 720,364], stroke: '#dc2626', strokeWidth: 1.8, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [550,416, 550,476], stroke: '#2563eb', strokeWidth: 1.8, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [720,416, 720,455, 550,455], stroke: '#2563eb', strokeWidth: 1.8, name: 'FIO_CAD' }));
+
+        fioLayer.draw(); compLayer.draw(); fecharPropQuick();
+    }
+
+    // ─── MODELO 2: DIAGRAMA UNIFILAR QF-EM (BASEADO NAS FOTOS REAIS) ───
+    function carregarExemploQFEM() {
+        limparFolha();
+        document.getElementById('legendaTitulo').textContent = 'DIAGRAMA UNIFILAR — QF-EM (131,21 kW / 114,1 kVA)';
+
+        arqLayer.add(new Konva.Rect({ x: 80, y: 120, width: 880, height: 480, stroke: '#1e293b', strokeWidth: 1.5, dash: [10, 6] }));
+        anotLayer.add(new Konva.Text({ x: 95, y: 40, text: 'VEM DO GERADOR\n4#150 EPR 90° + #70 750V', fontSize: 10, fontWeight: 'bold', fill: '#0f172a' }));
+        anotLayer.add(new Konva.Text({ x: 95, y: 575, text: 'QUADRO SOBREPOR IP40 — 57 MÓDULOS MÍNIMO (ICC ≥ 12,5 kA)', fontSize: 9.5, fontWeight: 'bold', fill: '#334155' }));
+
+        spawnComp('BARRA_TERRA', { x: 420, y: 155, tag: 'BEP', silencioso: true });
+        spawnComp('PROT_DPS4', { x: 520, y: 240, tag: 'DPS CL I+II', spec: 'Uc=255V In=20kA', silencioso: true });
+        spawnComp('PROT_DISJ3_UNI', { x: 320, y: 270, tag: 'Q-DPS', spec: '3x32A Curva C', rotation: 90, silencioso: true });
+        spawnComp('PROT_DISJ3_UNI', { x: 170, y: 340, tag: 'Q-GERAL', spec: '350A 3P', silencioso: true });
+
+        const ramais = [
+            { x: 270, tag: 'QFL-EM.GUARITA', spec: '50A Curva C' },
+            { x: 370, tag: 'QF-B.REC.AF T.1', spec: '50A Curva D' },
+            { x: 470, tag: 'QF-B.REC.AF T.2', spec: '50A Curva D' },
+            { x: 570, tag: 'QF-B.REC.AF T.3', spec: '50A Curva D' },
+            { x: 680, tag: '(RESERVA)', spec: '3P', reserva: true },
+            { x: 780, tag: '(RESERVA)', spec: '3P', reserva: true }
+        ];
+        ramais.forEach(r => {
+            spawnComp('PROT_DISJ3_UNI', { x: r.x, y: 450, tag: r.tag, spec: r.spec, silencioso: true });
+            fioLayer.add(new Konva.Line({ points: [r.x, 476, r.x, 515], stroke: '#000', strokeWidth: 2, name: 'FIO_CAD' }));
+            fioLayer.add(new Konva.Line({ points: [r.x, 424, r.x, 340], stroke: '#000', strokeWidth: 1.6, dash: r.reserva ? [5,4] : [], name: 'FIO_CAD' }));
+            spawnComp('NO_CONEXAO', { x: r.x, y: 515, silencioso: true });
+        });
+
+        fioLayer.add(new Konva.Line({ points: [170, 80, 170, 314], stroke: '#000', strokeWidth: 2.5, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [170, 366, 170, 515, 780, 515], stroke: '#000', strokeWidth: 2.5, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [170, 270, 294, 270], stroke: '#000', strokeWidth: 1.8, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [346, 270, 480, 270, 480, 240], stroke: '#000', strokeWidth: 1.8, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [420, 163, 420, 195, 520, 195, 520, 218], stroke: '#16a34a', strokeWidth: 2, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [145, 80, 145, 555, 250, 555], stroke: '#2563eb', strokeWidth: 2, dash: [8,4], name: 'FIO_CAD' }));
+
+        spawnComp('BARRA_NEUTRO', { x: 295, y: 555, tag: 'N-GERAL', silencioso: true });
+        arqLayer.draw(); anotLayer.draw(); fioLayer.draw(); compLayer.draw(); fecharPropQuick();
+    }
+
+    // ─── MODELO 3: PROJETO FOTOVOLTAICO ON-GRID (NBR 16690 / LEI 14.300) ───
+    function carregarExemploSolar() {
+        limparFolha();
+        document.getElementById('legendaTitulo').textContent = 'DIAGRAMA UNIFILAR FOTOVOLTAICO ON-GRID — NBR 16690';
+
+        spawnComp('SOL_MODULO_UNI', { x: 140, y: 200, tag: 'STRING 1', spec: '6x 550Wp (3,3kWp)', silencioso: true });
+        spawnComp('SOL_MODULO_UNI', { x: 140, y: 360, tag: 'STRING 2', spec: '6x 550Wp (3,3kWp)', silencioso: true });
+        spawnComp('SOL_STRINGBOX', { x: 320, y: 280, tag: 'SB-CC', spec: 'DPS 1000V + 15A gPV', silencioso: true });
+        spawnComp('SOL_INV_ONGRID', { x: 520, y: 280, tag: 'INV-MPPT', spec: '5kW 220V Bifásico', silencioso: true });
+        spawnComp('SOL_QAC', { x: 720, y: 280, tag: 'QAC-SOLAR', spec: 'Disj 32A + DPS CA', silencioso: true });
+        spawnComp('SOL_MEDIDOR_BI', { x: 900, y: 280, tag: 'MED-BI', spec: 'Concessionária', silencioso: true });
+        spawnComp('ALIM_PE', { x: 320, y: 420, tag: 'BEP-FV', spec: 'Equipot. #10mm²', silencioso: true });
+
+        spawnComp('SOL_PLACA_PLANTA', { x: 220, y: 540, tag: 'TELHADO N-1', spec: 'Azimute 0° | 15°', silencioso: true });
+        spawnComp('SOL_PLACA_PLANTA', { x: 350, y: 540, tag: 'TELHADO N-2', spec: '4x 550Wp', silencioso: true });
+        spawnComp('SOL_PLACA_PLANTA', { x: 480, y: 540, tag: 'TELHADO N-3', spec: '4x 550Wp', silencioso: true });
+
+        fioLayer.add(new Konva.Line({ points: [164,190, 240,190, 240,270, 286,270], stroke: '#dc2626', strokeWidth: 2, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [164,210, 225,210, 225,290, 286,290], stroke: '#000', strokeWidth: 2, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [164,350, 240,350, 240,270, 286,270], stroke: '#dc2626', strokeWidth: 2, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [164,370, 225,370, 225,290, 286,290], stroke: '#000', strokeWidth: 2, name: 'FIO_CAD' }));
+
+        fioLayer.add(new Konva.Line({ points: [354,270, 482,270], stroke: '#dc2626', strokeWidth: 2.2, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [354,290, 482,290], stroke: '#000', strokeWidth: 2.2, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [558,280, 688,280], stroke: '#005fb8', strokeWidth: 2.5, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [752,280, 876,280], stroke: '#000', strokeWidth: 2.5, name: 'FIO_CAD' }));
+        fioLayer.add(new Konva.Line({ points: [320,306, 320,402], stroke: '#16a34a', strokeWidth: 2, name: 'FIO_CAD' }));
+
+        fioLayer.draw(); compLayer.draw(); fecharPropQuick();
+    }
+
+    function limparFolha() {
+        if(simulando) pararSimulacao();
+        fioLayer.destroyChildren(); fioLayer.draw();
+        compLayer.destroyChildren(); compLayer.draw();
+        arqLayer.destroyChildren(); arqLayer.draw();
+        anotLayer.destroyChildren(); anotLayer.draw();
+        ocultarSnapMarker();
+        historicoAcoes = [];
+        fecharPropQuick();
+    }
+
+    window.onload = carregarExemploReal;
+</script>
+</body>
+</html>
