@@ -44,7 +44,7 @@
     }
     */
 </script>
-Notas para o seu Projeto:
+/Notas para o seu Projeto:
 Compatibilidade de Arquivo: O seu navegador não lê arquivos .pdf nativamente para colocar no Canvas. Para usar a planta que você me enviou no seu software, tire um "Print Screen" ou exporte a planta do PDF para um arquivo .jpg ou .png. Use o novo botão "Carregar Planta" para definir essa imagem como o fundo do seu desenho.
 
 Escala: Como sua planta é um projeto real de grande escala, quando carregar o fundo, ajuste o seu Konva.Group dos componentes para que o tamanho do símbolo (Ex: uma tomada) fique proporcional ao espaço desenhado na planta.
@@ -68,7 +68,7 @@ Nota: Como você está trabalhando com um Canvas (Konva.js), a ordem das camadas
 1. Adicionar o Botão na Barra de Ferramentas
 Localize a sua .sys-toolbar (Linha 1) e insira o campo de upload e o botão próximo aos outros:
 
-HTML
+HTML/
 <!-- Dentro da <div class="sys-toolbar">, no <div class="sys-group"> que contém os botões de ação -->
 <input type="file" id="uploadPlanta" accept="image/*" style="display:none" onchange="carregarPlanta(this)">
 <button class="btn-cad" onclick="document.getElementById('uploadPlanta').click()" title="Carregar Planta de Fundo">🗺️</button>
