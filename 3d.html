@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mundos Abertos 3D</title>
+    <!-- Tailwind CSS para UI moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #0b1120;
+            font-family: 'Inter', sans-serif;
+            touch-action: none;
+        }
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        /* Estilo dos botões de jogo */
+        .game-btn {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f8fafc;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
+        .game-btn:active {
+            transform: scale(0.93);
+            background: rgba(30, 41, 59, 0.9);
+        }
+        .action-fab {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92));
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(6px);
+            transition: transform 0.08s ease;
+        }
+        .action-fab:active {
+            transform: scale(0.9);
+        }
+        /* Joystick Virtual */
+        #joystick-zone {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.42);
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(4px);
+            z-index: 30;
+            touch-action: none;
+        }
+        #joystick-knob {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 52px;
+            height: 52px;
+            margin-left: -26px;
+            margin-top: -26px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #60a5fa, #2563eb);
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+        /* Crosshair para Sandbox */
+        #crosshair {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 25;
+        }
+        #crosshair::before, #crosshair::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 3px rgba(0,0,0,0.8);
+        }
+        #crosshair::before { top: 9px; left: 0; width: 20px; height: 2px; }
+        #crosshair::after { left: 9px; top: 0; height: 20px; width: 2px; }
+
+        /* Card do Menu */
+        .mode-card {
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .mode-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+            border-color: rgba(96, 165, 250, 0.65);
+        }
+        /* Scrollbar oculta no menu em telas pequenas */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-slate-100">
+
+    <!-- Canvas 3D Principal -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- ================= MENU INICIAL ================= -->
+    <div id="main-menu" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-4 overflow-y-auto no-scrollbar">
+        <div class="max-w-5xl w-full my-auto py-4">
+            <div class="text-center mb-6 sm:mb-8">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase bg-blue-500/20 text-blue-300 border border-blue-400/30 mb-3">
+                    Exploração 3D Interativa
+                </span>
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-white via-blue-100 to-cyan-300 bg-clip-text text-transparent">
+                    Mundos Abertos 3D
+                </h1>
+                <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl mx-auto">
+                    Escolha um dos 4 mundos abaixo para explorar livremente. Funciona com toque na tela ou teclado e mouse.
+                </p>
+            </div>
+
+            <!-- Grid dos 4 Modos -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Modo 1: Cidade -->
+                <button onclick="startMode('city')" class="mode-card text-left rounded-2xl p-5 bg-slate-800/75 border border-slate-700/80 backdrop-blur-md flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-3xl">🏙️</span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">Veículos & Trânsito</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-white group-hover:text-blue-300 transition">1. Cidade para Dirigir e Explorar</h2>
+                        <p class="text-slate-400 text-xs sm:text-sm mt-1.5 leading-relaxed">
+                            Dirija um Esportivo ou SUV por avenidas iluminadas, faça drift, use nitro, salte rampas ou caminhe pela praça central entre o trânsito vivo.
+                        </p>
+                    </div>
+                    <div class="mt-4 text-xs font-bold text-blue-400 flex items-center gap-1">
+                        Entrar na Cidade <span>→</span>
+                    </div>
+                </button>
+
+                <!-- Modo 2: Ilha -->
+                <button onclick="startMode('island')" class="mode-card text-left rounded-2xl p-5 bg-slate-800/75 border border-slate-700/80 backdrop-blur-md flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-3xl">🏝️</span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Sobrevivência & Crafting</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-white group-hover:text-emerald-300 transition">2. Ilha de Sobrevivência</h2>
+                        <p class="text-slate-400 text-xs sm:text-sm mt-1.5 leading-relaxed">
+                            Colete madeira, pedra e frutas, controle sua fome e energia, fabrique um machado e construa fogueiras e cabanas para sobreviver à noite.
+                        </p>
+                    </div>
+                    <div class="mt-4 text-xs font-bold text-emerald-400 flex items-center gap-1">
+                        Explorar Ilha <span>→</span>
+                    </div>
+                </button>
+
+                <!-- Modo 3: Sandbox -->
+                <button onclick="startMode('sandbox')" class="mode-card text-left rounded-2xl p-5 bg-slate-800/75 border border-slate-700/80 backdrop-blur-md flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-3xl">🧱</span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Voxel & Construção</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-white group-hover:text-cyan-300 transition">3. Mundo de Blocos (Sandbox)</h2>
+                        <p class="text-slate-400 text-xs sm:text-sm mt-1.5 leading-relaxed">
+                            Quebre e construa blocos pixelados em 1ª pessoa com 8 materiais diferentes. Alterne entre andar com gravidade e voar livremente.
+                        </p>
+                    </div>
+                    <div class="mt-4 text-xs font-bold text-cyan-400 flex items-center gap-1">
+                        Criar no Sandbox <span>→</span>
+                    </div>
+                </button>
+
+                <!-- Modo 4: Deserto -->
+                <button onclick="startMode('desert')" class="mode-card text-left rounded-2xl p-5 bg-slate-800/75 border border-slate-700/80 backdrop-blur-md flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-3xl">🏜️</span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Off-Road & Descobertas</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-white group-hover:text-amber-300 transition">4. Deserto</h2>
+                        <p class="text-slate-400 text-xs sm:text-sm mt-1.5 leading-relaxed">
+                            Pilote um Buggy 4x4 pelas dunas douradas com bússola de exploração para descobrir a Grande Pirâmide, Oásis, Ruínas Antigas e o Arco do Cânion.
+                        </p>
+                    </div>
+                    <div class="mt-4 text-xs font-bold text-amber-400 flex items-center gap-1">
+                        Atravessar Deserto <span>→</span>
+                    </div>
+                </button>
+            </div>
+
+            <div class="mt-6 text-center text-xs text-slate-500">
+                PC: WASD mover • Arrastar mouse girar câmera • Espaço pular • E interagir/carro • Shift nitro • 1-8 blocos &nbsp;|&nbsp; Celular: Joystick + Arrastar tela
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= HUD DO JOGO ================= -->
+    <div id="hud" class="fixed inset-0 pointer-events-none z-20 hidden">
+        <!-- Barra Superior Esquerda: Controles Gerais -->
+        <div class="fixed top-3 left-3 flex flex-wrap items-center gap-2 pointer-events-auto max-w-[65vw]">
+            <button onclick="openMenu()" class="game-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <span>☰</span> Menu
+            </button>
+            <button id="btn-daynight" onclick="toggleDayNight()" class="game-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold">
+                ☀️ Dia
+            </button>
+            <button id="btn-camera" onclick="toggleCameraMode()" class="game-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold">
+                🎥 3ª Pessoa
+            </button>
+            <button id="btn-sound" onclick="toggleSound()" class="game-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold">
+                🔊 Som
+            </button>
+        </div>
+
+        <!-- Topo Direito: Minimapa 2D -->
+        <div class="fixed top-3 right-3 flex flex-col items-end gap-2 pointer-events-none">
+            <div class="rounded-2xl overflow-hidden border-2 border-white/25 shadow-xl bg-slate-900/80 backdrop-blur-sm">
+                <canvas id="minimap" width="116" height="116" class="block w-[96px] h-[96px] sm:w-[116px] sm:h-[116px]"></canvas>
+            </div>
+            <!-- Velocímetro (Cidade & Deserto) -->
+            <div id="speedometer" class="hidden bg-slate-900/80 border border-white/20 backdrop-blur-md px-3 py-1.5 rounded-xl text-right">
+                <div class="text-xl sm:text-2xl font-extrabold text-cyan-300 leading-none"><span id="speed-val">0</span> <span class="text-xs font-semibold text-slate-400">km/h</span></div>
+                <div id="vehicle-name" class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mt-0.5">Veículo</div>
+            </div>
+        </div>
+
+        <!-- HUD Específico: Ilha de Sobrevivência (Barras + Inventário) -->
+        <div id="hud-island" class="hidden fixed top-16 left-3 flex flex-col gap-1.5 pointer-events-auto w-44 sm:w-52">
+            <div class="bg-slate-900/75 border border-white/15 backdrop-blur-md rounded-xl p-2.5 space-y-1.5">
+                <div>
+                    <div class="flex justify-between text-[11px] font-bold"><span>❤️ Vida</span><span id="txt-hp">100</span></div>
+                    <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden mt-0.5"><div id="bar-hp" class="h-full bg-rose-500 transition-all" style="width:100%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-[11px] font-bold"><span>🍎 Fome</span><span id="txt-hunger">100</span></div>
+                    <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden mt-0.5"><div id="bar-hunger" class="h-full bg-amber-500 transition-all" style="width:100%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-[11px] font-bold"><span>⚡ Energia</span><span id="txt-energy">100</span></div>
+                    <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden mt-0.5"><div id="bar-energy" class="h-full bg-cyan-400 transition-all" style="width:100%"></div></div>
+                </div>
+            </div>
+            <div class="bg-slate-900/75 border border-white/15 backdrop-blur-md rounded-xl px-2.5 py-1.5 flex justify-between text-xs font-bold">
+                <span>🪵 <span id="inv-wood">0</span></span>
+                <span>🪨 <span id="inv-stone">0</span></span>
+                <span>🍒 <span id="inv-fruit">0</span></span>
+            </div>
+            <button onclick="toggleCraftModal()" class="game-btn py-2 px-3 rounded-xl text-xs font-bold text-emerald-300 border-emerald-400/40">
+                🛠️ Fabricação (Crafting)
+            </button>
+        </div>
+
+        <!-- HUD Específico: Deserto (Bússola e Descobertas) -->
+        <div id="hud-desert" class="hidden fixed top-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 pointer-events-none">
+            <div class="bg-slate-900/80 border border-amber-400/35 backdrop-blur-md px-4 py-1.5 rounded-full flex items-center gap-3 text-xs sm:text-sm font-bold shadow-lg">
+                <span class="text-amber-300">🧭 <span id="desert-compass-dir">N</span></span>
+                <span class="text-slate-300" id="desert-nearest">Explore as dunas</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs">🏛️ <span id="desert-found">0</span>/4</span>
+            </div>
+        </div>
+
+        <!-- Mira Central (Sandbox) -->
+        <div id="crosshair" class="hidden"></div>
+
+        <!-- Hotbar de Blocos (Sandbox) -->
+        <div id="hud-sandbox-hotbar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 bg-slate-900/80 border border-white/20 backdrop-blur-md p-1.5 rounded-2xl flex items-center gap-1 sm:gap-1.5 pointer-events-auto shadow-2xl">
+            <!-- Preenchido via JS -->
+        </div>
+
+        <!-- Mensagem Toast / Prompt de Interação -->
+        <div id="toast-box" class="fixed top-28 left-1/2 -translate-x-1/2 bg-slate-900/90 border border-blue-400/40 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-2xl opacity-0 transition-opacity duration-300 pointer-events-none text-center max-w-[85vw]">
+            Mensagem
+        </div>
+        <div id="interact-prompt" class="hidden fixed bottom-24 sm:bottom-20 left-1/2 -translate-x-1/2 bg-blue-600/90 border border-white/30 text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-lg pointer-events-none">
+            Pressione E ou toque em Ação
+        </div>
+
+        <!-- Joystick Virtual (Esquerda) -->
+        <div id="joystick-zone" class="pointer-events-auto">
+            <div id="joystick-knob"></div>
+        </div>
+
+        <!-- Botões de Ação Touch (Direita) -->
+        <div id="touch-actions" class="fixed bottom-5 right-4 flex flex-col items-end gap-2.5 pointer-events-auto z-30">
+            <!-- Linha superior de ações contextuais -->
+            <div class="flex gap-2">
+                <button id="btn-act-horn" onpointerdown="triggerHorn()" class="hidden action-fab w-12 h-12 rounded-full flex items-center justify-center text-lg" title="Buzina">📢</button>
+                <button id="btn-act-nitro" onpointerdown="setTouchFlag('nitro', true)" onpointerup="setTouchFlag('nitro', false)" onpointerleave="setTouchFlag('nitro', false)" class="hidden action-fab w-12 h-12 rounded-full flex items-center justify-center text-lg border-orange-400/60" title="Nitro">🔥</button>
+                <button id="btn-act-fly" onclick="toggleSandboxFly()" class="hidden action-fab px-3 h-12 rounded-full flex items-center justify-center text-xs font-bold border-cyan-400/60">🪽 Voar</button>
+            </div>
+            <!-- Linha do meio (Sandbox quebrar/colocar ou Voar subir/descer) -->
+            <div class="flex gap-2">
+                <button id="btn-act-break" onpointerdown="sandboxBreakBlock()" class="hidden action-fab px-3.5 h-12 rounded-2xl flex items-center justify-center text-xs font-bold border-rose-400/60">⛏️ Quebrar</button>
+                <button id="btn-act-place" onpointerdown="sandboxPlaceBlock()" class="hidden action-fab px-3.5 h-12 rounded-2xl flex items-center justify-center text-xs font-bold border-emerald-400/60">🧱 Colocar</button>
+                <button id="btn-act-down" onpointerdown="setTouchFlag('down', true)" onpointerup="setTouchFlag('down', false)" onpointerleave="setTouchFlag('down', false)" class="hidden action-fab w-12 h-12 rounded-full flex items-center justify-center text-sm font-bold">⬇️</button>
+            </div>
+            <!-- Linha principal -->
+            <div class="flex gap-2.5">
+                <button id="btn-act-brake" onpointerdown="setTouchFlag('brake', true)" onpointerup="setTouchFlag('brake', false)" onpointerleave="setTouchFlag('brake', false)" class="hidden action-fab w-14 h-14 rounded-full flex items-center justify-center text-xs font-extrabold border-rose-400/60">FREIO</button>
+                <button id="btn-act-interact" onclick="triggerInteract()" class="hidden action-fab px-4 h-14 rounded-full flex items-center justify-center text-xs font-extrabold border-blue-400/70">🚗 AÇÃO</button>
+                <button id="btn-act-jump" onpointerdown="setTouchFlag('jump', true)" onpointerup="setTouchFlag('jump', false)" onpointerleave="setTouchFlag('jump', false)" class="action-fab w-14 h-14 rounded-full flex items-center justify-center text-xs font-extrabold border-white/40">PULAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL DE FABRICAÇÃO (ILHA) ================= -->
+    <div id="craft-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-emerald-300">🛠️ Bancada de Fabricação</h3>
+                <button onclick="toggleCraftModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+            </div>
+            <div class="space-y-2.5 text-sm">
+                <div class="flex items-center justify-between bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                    <div>
+                        <div class="font-bold">🍒 Comer Fruta</div>
+                        <div class="text-xs text-slate-400">Custo: 1 Fruta • +30 Fome, +15 Vida</div>
+                    </div>
+                    <button onclick="craftItem('eat')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-xs">Comer</button>
+                </div>
+                <div class="flex items-center justify-between bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                    <div>
+                        <div class="font-bold">🔥 Construir Fogueira</div>
+                        <div class="text-xs text-slate-400">Custo: 3 Madeira, 2 Pedra • Ilumina e cura</div>
+                    </div>
+                    <button onclick="craftItem('campfire')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 font-bold text-xs">Criar</button>
+                </div>
+                <div class="flex items-center justify-between bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                    <div>
+                        <div class="font-bold">🏕️ Construir Cabana</div>
+                        <div class="text-xs text-slate-400">Custo: 6 Madeira, 3 Pedra • Abrigo 3D</div>
+                    </div>
+                    <button onclick="craftItem('hut')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 font-bold text-xs">Criar</button>
+                </div>
+                <div class="flex items-center justify-between bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                    <div>
+                        <div class="font-bold">🪓 Fabricar Machado</div>
+                        <div class="text-xs text-slate-400">Custo: 2 Madeira, 2 Pedra • Coleta 2x</div>
+                    </div>
+                    <button id="btn-craft-axe" onclick="craftItem('axe')" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 font-bold text-xs">Criar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // =========================================================================
+    // 1. ÁUDIO PROCEDURAL (WEB AUDIO API - SEM ARQUIVOS EXTERNOS)
+    // =========================================================================
+    const Sound = {
+        ctx: null,
+        enabled: true,
+        engineOsc: null,
+        engineGain: null,
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        },
+        playTone(freq, type, duration, vol = 0.12, slideTo = null) {
+            if (!this.enabled) return;
+            this.init();
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+            gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+        },
+        step() { this.playTone(95 + Math.random() * 25, 'triangle', 0.06, 0.04, 50); },
+        jump() { this.playTone(180, 'sine', 0.14, 0.08, 340); },
+        collect() {
+            this.playTone(520, 'sine', 0.09, 0.1);
+            setTimeout(() => this.playTone(780, 'sine', 0.12, 0.1), 70);
+        },
+        breakBlock() { this.playTone(150, 'square', 0.08, 0.08, 60); },
+        placeBlock() { this.playTone(260, 'triangle', 0.07, 0.09, 320); },
+        horn() {
+            this.playTone(340, 'sawtooth', 0.25, 0.09);
+            this.playTone(425, 'sawtooth', 0.25, 0.09);
+        },
+        discover() {
+            [440, 554, 659, 880].forEach((f, i) => setTimeout(() => this.playTone(f, 'triangle', 0.2, 0.11), i * 90));
+        },
+        updateEngine(active, speedRatio) {
+            if (!this.enabled || !active) {
+                if (this.engineGain && this.ctx) {
+                    this.engineGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.08);
+                }
+                return;
+            }
+            this.init();
+            if (!this.ctx) return;
+            if (!this.engineOsc) {
+                this.engineOsc = this.ctx.createOscillator();
+                this.engineGain = this.ctx.createGain();
+                this.engineOsc.type = 'sawtooth';
+                this.engineOsc.frequency.value = 55;
+                this.engineGain.gain.value = 0.001;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 260;
+                this.engineOsc.connect(filter);
+                filter.connect(this.engineGain);
+                this.engineGain.connect(this.ctx.destination);
+                this.engineOsc.start();
+            }
+            const freq = 52 + Math.abs(speedRatio) * 115;
+            const vol = 0.025 + Math.abs(speedRatio) * 0.045;
+            this.engineOsc.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.06);
+            this.engineGain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.06);
+        }
+    };
+
+    // =========================================================================
+    // 2. GERADOR DE TEXTURAS PROCEDURAIS (HTML5 CANVAS)
+    // =========================================================================
+    const Textures = {
+        cache: {},
+        get(name, fn) {
+            if (!this.cache[name]) this.cache[name] = fn();
+            return this.cache[name];
+        },
+        asphalt() {
+            return this.get('asphalt', () => {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#262b33'; ctx.fillRect(0, 0, 256, 256);
+                for (let i = 0; i < 1400; i++) {
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.12)';
+                    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+                }
+                // Faixa tracejada central amarela
+                ctx.fillStyle = '#facc15';
+                for (let y = 10; y < 256; y += 44) ctx.fillRect(124, y, 8, 24);
+                // Bordas brancas
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(8, 0, 4, 256); ctx.fillRect(244, 0, 4, 256);
+                const t = new THREE.CanvasTexture(c);
+                t.wrapS = t.wrapT = THREE.RepeatWrapping;
+                return t;
+            });
+        },
+        building(baseColor) {
+            return this.get('bld_' + baseColor, () => {
+                const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = baseColor; ctx.fillRect(0, 0, 128, 256);
+                for (let y = 12; y < 248; y += 22) {
+                    for (let x = 10; x < 118; x += 22) {
+                        const lit = Math.random() > 0.32;
+                        ctx.fillStyle = lit ? '#fef08a' : '#1e293b';
+                        ctx.fillRect(x, y, 14, 14);
+                        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+                        ctx.fillRect(x, y, 14, 3);
+                    }
+                }
+                const t = new THREE.CanvasTexture(c);
+                t.wrapS = t.wrapT = THREE.RepeatWrapping;
+                return t;
+            });
+        },
+        sand() {
+            return this.get('sand', () => {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#e6c280'; ctx.fillRect(0, 0, 256, 256);
+                for (let y = 0; y < 256; y += 12) {
+                    ctx.strokeStyle = 'rgba(180, 130, 60, 0.25)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    for (let x = 0; x <= 256; x += 16) {
+                        ctx.lineTo(x, y + Math.sin(x * 0.05 + y * 0.1) * 3);
+                    }
+                    ctx.stroke();
+                }
+                for (let i = 0; i < 1200; i++) {
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,245,210,0.22)' : 'rgba(160,115,50,0.15)';
+                    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+                }
+                const t = new THREE.CanvasTexture(c);
+                t.wrapS = t.wrapT = THREE.RepeatWrapping;
+                t.repeat.set(22, 22);
+                return t;
+            });
+        },
+        grass() {
+            return this.get('grass', () => {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#3f8f4b'; ctx.fillRect(0, 0, 256, 256);
+                for (let i = 0; i < 1600; i++) {
+                    ctx.fillStyle = Math.random() > 0.5 ? '#4ca85a' : '#2f7239';
+                    ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 5);
+                }
+                const t = new THREE.CanvasTexture(c);
+                t.wrapS = t.wrapT = THREE.RepeatWrapping;
+                t.repeat.set(16, 16);
+                return t;
+            });
+        },
+        // Texturas Pixel-Art 16x16 com NearestFilter para o Modo Sandbox
+        pixelBlock(type) {
+            return this.get('px_' + type, () => {
+                const c = document.createElement('canvas'); c.width = 16; c.height = 16;
+                const ctx = c.getContext('2d');
+                const noise = (base, alt1, alt2) => {
+                    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+                        const r = Math.random();
+                        ctx.fillStyle = r < 0.6 ? base : (r < 0.82 ? alt1 : alt2);
+                        ctx.fillRect(x, y, 1, 1);
+                    }
+                };
+                if (type === 'grass') {
+                    noise('#4ea832', '#3c8c26', '#62bd42');
+                } else if (type === 'dirt') {
+                    noise('#8b5a2b', '#754820', '#9e6b3b');
+                } else if (type === 'stone') {
+                    noise('#7f8c8d', '#6b7778', '#95a5a6');
+                } else if (type === 'wood') {
+                    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+                        ctx.fillStyle = (x % 4 === 0) ? '#4a2e16' : (Math.random() > 0.5 ? '#6b4222' : '#5c381c');
+                        ctx.fillRect(x, y, 1, 1);
+                    }
+                } else if (type === 'plank') {
+                    noise('#c69255', '#b58044', '#d4a368');
+                    ctx.fillStyle = '#7a5228';
+                    ctx.fillRect(0, 4, 16, 1); ctx.fillRect(0, 9, 16, 1); ctx.fillRect(0, 14, 16, 1);
+                } else if (type === 'leaves') {
+                    noise('#2d7a31', '#1f5c22', '#3e9642');
+                } else if (type === 'brick') {
+                    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, 0, 16, 16);
+                    ctx.fillStyle = '#b44132';
+                    for (let row = 0; row < 4; row++) {
+                        const off = (row % 2) * 4;
+                        for (let col = -1; col < 3; col++) {
+                            ctx.fillRect(col * 8 + off + 1, row * 4 + 1, 7, 3);
+                        }
+                    }
+                } else if (type === 'sand') {
+                    noise('#e8d294', '#dbc17d', '#f2e0ab');
+                } else if (type === 'glass') {
+                    ctx.fillStyle = 'rgba(186, 230, 253, 0.35)'; ctx.fillRect(0, 0, 16, 16);
+                    ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, 15, 15);
+                    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                    ctx.fillRect(3, 3, 2, 1); ctx.fillRect(4, 4, 2, 1); ctx.fillRect(10, 11, 2, 1);
+                }
+                const t = new THREE.CanvasTexture(c);
+                t.magFilter = THREE.NearestFilter;
+                t.minFilter = THREE.NearestFilter;
+                return t;
+            });
+        }
+    };
+
+    // =========================================================================
+    // 3. ESTADO GLOBAL DO MOTOR THREE.JS E CONTROLES
+    // =========================================================================
+    let renderer, scene, camera;
+    let ambientLight, sunLight, hemiLight;
+    let currentMode = null;
+    let isNight = false;
+    let cameraMode = 'third'; // 'third' | 'first'
+    let clock = new THREE.Clock();
+    let particles = [];
+    let toastTimer = null;
+
+    // Input unificado (Teclado + Touch + Mouse)
+    const Input = {
+        keys: {},
+        joyX: 0,
+        joyY: 0,
+        touch: { jump: false, brake: false, nitro: false, down: false },
+        yaw: 0,
+        pitch: 0.25,
+        isDragging: false,
+        lastX: 0,
+        lastY: 0,
+        dragTouchId: null
+    };
+
+    // Estado do Jogador
+    const Player = {
+        mesh: null,
+        pos: new THREE.Vector3(0, 2, 0),
+        vel: new THREE.Vector3(),
+        onGround: false,
+        stepTimer: 0,
+        inVehicle: null
+    };
+
+    // Dados específicos de cada modo (limpos ao trocar)
+    let ModeData = {};
+
+    function showToast(msg, duration = 2600) {
+        const el = document.getElementById('toast-box');
+        el.textContent = msg;
+        el.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.opacity = '0'; }, duration);
+    }
+
+    function setPrompt(text) {
+        const el = document.getElementById('interact-prompt');
+        if (text) {
+            el.textContent = text;
+            el.classList.remove('hidden');
+        } else {
+            el.classList.add('hidden');
+        }
+    }
+
+    function initEngine() {
+        const canvas = document.getElementById('game-canvas');
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 450);
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        setupInputs(canvas);
+    }
+
+    // Limpeza segura de cena e memória ao trocar de modo
+    function clearScene() {
+        Sound.updateEngine(false, 0);
+        while (scene.children.length > 0) {
+            const obj = scene.children[0];
+            scene.remove(obj);
+            obj.traverse?.(child => {
+                if (child.geometry) child.geometry.dispose();
+                if (child.material) {
+                    if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+                    else child.material.dispose();
+                }
+            });
+        }
+        particles = [];
+        ModeData = {};
+        Player.inVehicle = null;
+        Player.vel.set(0, 0, 0);
+    }
+
+    function setupBaseLights(skyColor, fogColor, fogNear, fogFar) {
+        scene.background = new THREE.Color(skyColor);
+        scene.fog = new THREE.Fog(fogColor, fogNear, fogFar);
+
+        hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.75);
+        scene.add(hemiLight);
+
+        ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+        scene.add(ambientLight);
+
+        sunLight = new THREE.DirectionalLight(0xfffbeb, 1.05);
+        sunLight.position.set(70, 110, 50);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 1024;
+        sunLight.shadow.mapSize.height = 1024;
+        sunLight.shadow.camera.near = 10;
+        sunLight.shadow.camera.far = 280;
+        const d = 90;
+        sunLight.shadow.camera.left = -d;
+        sunLight.shadow.camera.right = d;
+        sunLight.shadow.camera.top = d;
+        sunLight.shadow.camera.bottom = -d;
+        scene.add(sunLight);
+    }
+
+    function applyDayNightVisuals() {
+        const btn = document.getElementById('btn-daynight');
+        btn.textContent = isNight ? '🌙 Noite' : '☀️ Dia';
+        if (!scene || !sunLight) return;
+
+        if (isNight) {
+            scene.background = new THREE.Color(0x070b19);
+            if (scene.fog) scene.fog.color.setHex(0x070b19);
+            sunLight.intensity = 0.22;
+            sunLight.color.setHex(0x6366f1);
+            ambientLight.intensity = 0.16;
+            hemiLight.intensity = 0.22;
+        } else {
+            if (currentMode === 'desert') {
+                scene.background = new THREE.Color(0xf5c98a);
+                if (scene.fog) scene.fog.color.setHex(0xeec07b);
+                sunLight.color.setHex(0xfff1cc);
+                sunLight.intensity = 1.25;
+            } else {
+                scene.background = new THREE.Color(0x7cc4fa);
+                if (scene.fog) scene.fog.color.setHex(0x9bd3fa);
+                sunLight.color.setHex(0xfffbeb);
+                sunLight.intensity = 1.05;
+            }
+            ambientLight.intensity = 0.35;
+            hemiLight.intensity = 0.75;
+        }
+
+        // Acender postes e faróis na Cidade
+        if (currentMode === 'city' && ModeData.streetLights) {
+            ModeData.streetLights.forEach(l => { l.intensity = isNight ? 1.5 : 0; });
+            ModeData.vehicles.forEach(v => {
+                if (v.headlights) v.headlights.forEach(h => h.intensity = isNight ? 2.2 : 0);
+            });
+        }
+    }
+
+    // Cria avatar 3D estilizado do jogador
+    function createPlayerAvatar() {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(
+            new THREE.BoxGeometry(0.7, 1.0, 0.42),
+            new THREE.MeshLambertMaterial({ color: 0x2563eb })
+        );
+        body.position.y = 1.1; body.castShadow = true; g.add(body);
+
+        const head = new THREE.Mesh(
+            new THREE.BoxGeometry(0.46, 0.46, 0.46),
+            new THREE.MeshLambertMaterial({ color: 0xfdba74 })
+        );
+        head.position.y = 1.85; head.castShadow = true; g.add(head);
+
+        const legL = new THREE.Mesh(
+            new THREE.BoxGeometry(0.28, 0.6, 0.32),
+            new THREE.MeshLambertMaterial({ color: 0x1e293b })
+        );
+        legL.position.set(-0.18, 0.3, 0); g.add(legL);
+
+        const legR = legL.clone();
+        legR.position.x = 0.18; g.add(legR);
+
+        g.userData = { legL, legR };
+        scene.add(g);
+        Player.mesh = g;
+    }
+
+    function spawnParticles(pos, color, count = 10, speed = 4) {
+        const geo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+        const mat = new THREE.MeshBasicMaterial({ color });
+        for (let i = 0; i < count; i++) {
+            const m = new THREE.Mesh(geo, mat);
+            m.position.copy(pos);
+            scene.add(m);
+            particles.push({
+                mesh: m,
+                vel: new THREE.Vector3((Math.random() - 0.5) * speed, Math.random() * speed + 1.5, (Math.random() - 0.5) * speed),
+                life: 0.55 + Math.random() * 0.35
+            });
+        }
+    }
+
+    function updateParticles(dt) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.life -= dt;
+            if (p.life <= 0) {
+                scene.remove(p.mesh);
+                particles.splice(i, 1);
+            } else {
+                p.vel.y -= 9.8 * dt;
+                p.mesh.position.addScaledVector(p.vel, dt);
+                p.mesh.scale.setScalar(Math.max(0.01, p.life));
+            }
+        }
+    }
+
+    // =========================================================================
+    // 4. MODO 1: CIDADE PARA DIRIGIR E EXPLORAR
+    // =========================================================================
+    function buildCityMode() {
+        setupBaseLights(0x7cc4fa, 0x9bd3fa, 60, 210);
+        ModeData = {
+            buildings: [], // AABB {minX, maxX, minZ, maxZ}
+            vehicles: [],
+            aiCars: [],
+            pedestrians: [],
+            streetLights: [],
+            ramp: { x: 0, z: -26, w: 6, l: 12, h: 3.2 }
+        };
+
+        // Chão base (calçadas/grama)
+        const baseGround = new THREE.Mesh(
+            new THREE.PlaneGeometry(240, 240),
+            new THREE.MeshLambertMaterial({ color: 0x64748b })
+        );
+        baseGround.rotation.x = -Math.PI / 2;
+        baseGround.receiveShadow = true;
+        scene.add(baseGround);
+
+        // Grade de Ruas de Asfalto Texturizado
+        const roadTexV = Textures.asphalt();
+        roadTexV.repeat.set(1, 20);
+        const roadMatV = new THREE.MeshLambertMaterial({ map: roadTexV });
+        const roadTexH = Textures.asphalt().clone();
+        roadTexH.needsUpdate = true;
+        roadTexH.repeat.set(1, 20);
+        const roadMatH = new THREE.MeshLambertMaterial({ map: roadTexH });
+
+        const roadCoords = [-60, -20, 20, 60];
+        roadCoords.forEach(c => {
+            const rV = new THREE.Mesh(new THREE.PlaneGeometry(11, 200), roadMatV);
+            rV.rotation.x = -Math.PI / 2; rV.position.set(c, 0.03, 0); rV.receiveShadow = true;
+            scene.add(rV);
+
+            const rH = new THREE.Mesh(new THREE.PlaneGeometry(11, 200), roadMatH);
+            rH.rotation.x = -Math.PI / 2; rH.rotation.z = Math.PI / 2; rH.position.set(0, 0.04, c); rH.receiveShadow = true;
+            scene.add(rH);
+        });
+
+        // Praça Central (quarteirão 0,0)
+        const park = new THREE.Mesh(
+            new THREE.BoxGeometry(27, 0.25, 27),
+            new THREE.MeshLambertMaterial({ map: Textures.grass() })
+        );
+        park.position.set(0, 0.12, 0); park.receiveShadow = true;
+        scene.add(park);
+
+        // Fonte central e árvores na praça
+        const fountain = new THREE.Mesh(
+            new THREE.CylinderGeometry(3.2, 3.6, 0.9, 16),
+            new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
+        );
+        fountain.position.set(0, 0.55, 0); scene.add(fountain);
+        const waterF = new THREE.Mesh(
+            new THREE.CylinderGeometry(2.7, 2.7, 0.95, 16),
+            new THREE.MeshLambertMaterial({ color: 0x38bdf8 })
+        );
+        waterF.position.set(0, 0.58, 0); scene.add(waterF);
+
+        [[-9, -9], [9, -9], [-9, 9], [9, 9]].forEach(([tx, tz]) => {
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 3, 7), new THREE.MeshLambertMaterial({ color: 0x78350f }));
+            trunk.position.set(tx, 1.5, tz); trunk.castShadow = true; scene.add(trunk);
+            const crown = new THREE.Mesh(new THREE.ConeGeometry(2.2, 4.2, 8), new THREE.MeshLambertMaterial({ color: 0x16a34a }));
+            crown.position.set(tx, 4.4, tz); crown.castShadow = true; scene.add(crown);
+        });
+
+        // Rampa de Salto na Avenida
+        const rampGeo = new THREE.BoxGeometry(6, 0.5, 12);
+        const rampMesh = new THREE.Mesh(rampGeo, new THREE.MeshLambertMaterial({ color: 0xf59e0b }));
+        rampMesh.position.set(0, 1.4, -26);
+        rampMesh.rotation.x = 0.26;
+        rampMesh.castShadow = true;
+        scene.add(rampMesh);
+
+        // Prédios e Arranha-Céus nos Quarteirões
+        const palette = ['#475569', '#334155', '#57534e', '#3b526b', '#4b5563', '#64748b'];
+        const blockCenters = [-80, -40, 0, 40, 80];
+        blockCenters.forEach(bx => {
+            blockCenters.forEach(bz => {
+                if (bx === 0 && bz === 0) return; // Praça central
+                for (let i = 0; i < 2; i++) {
+                    const w = 10 + Math.random() * 8;
+                    const d = 10 + Math.random() * 8;
+                    const h = 12 + Math.random() * 34;
+                    const ox = bx + (i === 0 ? -6.5 : 6.5);
+                    const oz = bz + (Math.random() - 0.5) * 6;
+                    const color = palette[Math.floor(Math.random() * palette.length)];
+                    const bMesh = new THREE.Mesh(
+                        new THREE.BoxGeometry(w, h, d),
+                        new THREE.MeshLambertMaterial({ map: Textures.building(color) })
+                    );
+                    bMesh.position.set(ox, h / 2, oz);
+                    bMesh.castShadow = true; bMesh.receiveShadow = true;
+                    scene.add(bMesh);
+                    ModeData.buildings.push({
+                        minX: ox - w / 2 - 0.6, maxX: ox + w / 2 + 0.6,
+                        minZ: oz - d / 2 - 0.6, maxZ: oz + d / 2 + 0.6
+                    });
+                }
+            });
+        });
+
+        // Postes de Luz (acendem à noite)
+        [-20, 20].forEach(rx => {
+            [-40, 0, 40].forEach(rz => {
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 6.5, 6), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+                pole.position.set(rx + 6.5, 3.25, rz);
+                scene.add(pole);
+                const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.32), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+                bulb.position.set(rx + 6.5, 6.6, rz);
+                scene.add(bulb);
+                const pt = new THREE.PointLight(0xfef08a, 0, 24);
+                pt.position.set(rx + 6.5, 6.2, rz);
+                scene.add(pt);
+                ModeData.streetLights.push(pt);
+            });
+        });
+
+        // 2 Carros Dirigíveis (Esportivo Vermelho & SUV Azul)
+        ModeData.vehicles.push(createCarMesh('Esportivo GT', 0xe11d48, -16, 12, false));
+        ModeData.vehicles.push(createCarMesh('SUV Urbano', 0x2563eb, -24, 12, true));
+
+        // Trânsito IA (Carros circulando)
+        const aiColors = [0xf59e0b, 0x10b981, 0x8b5cf6, 0xec4899, 0xe2e8f0];
+        for (let i = 0; i < 6; i++) {
+            const horizontal = i % 2 === 0;
+            const lane = roadCoords[i % roadCoords.length];
+            const car = createCarMesh('IA', aiColors[i % aiColors.length], horizontal ? -60 + i * 25 : lane + 2.5, horizontal ? lane + 2.5 : -60 + i * 25, false);
+            car.isAI = true;
+            car.horizontal = horizontal;
+            car.aiSpeed = 9 + Math.random() * 6;
+            car.angle = horizontal ? Math.PI / 2 : 0;
+            car.mesh.rotation.y = car.angle;
+            ModeData.aiCars.push(car);
+        }
+
+        // Pedestres simples nas calçadas
+        for (let i = 0; i < 10; i++) {
+            const p = new THREE.Mesh(
+                new THREE.BoxGeometry(0.6, 1.6, 0.4),
+                new THREE.MeshLambertMaterial({ color: Math.random() * 0xffffff })
+            );
+            p.position.set(-13 + Math.random() * 26, 0.8, -13 + Math.random() * 26);
+            scene.add(p);
+            ModeData.pedestrians.push({ mesh: p, dir: Math.random() * Math.PI * 2, timer: 2 + Math.random() * 3 });
+        }
+
+        // Jogador nasce perto dos carros
+        createPlayerAvatar();
+        Player.pos.set(-20, 0.1, 18);
+        Input.yaw = 0; Input.pitch = 0.22;
+        applyDayNightVisuals();
+        showToast('🏙️ Cidade carregada! Aproxime-se de um carro e aperte E ou AÇÃO para dirigir.');
+    }
+
+    function createCarMesh(name, color, x, z, isSUV) {
+        const g = new THREE.Group();
+        const bodyH = isSUV ? 1.05 : 0.72;
+        const bodyL = isSUV ? 4.4 : 4.2;
+        const chassis = new THREE.Mesh(
+            new THREE.BoxGeometry(2.0, bodyH, bodyL),
+            new THREE.MeshLambertMaterial({ color })
+        );
+        chassis.position.y = 0.75; chassis.castShadow = true; g.add(chassis);
+
+        const cabin = new THREE.Mesh(
+            new THREE.BoxGeometry(1.72, isSUV ? 0.82 : 0.62, isSUV ? 2.5 : 1.9),
+            new THREE.MeshLambertMaterial({ color: 0x0f172a })
+        );
+        cabin.position.set(0, 0.75 + bodyH / 2 + 0.26, isSUV ? -0.1 : -0.2);
+        g.add(cabin);
+
+        // Rodas
+        const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.34, 12);
+        wheelGeo.rotateZ(Math.PI / 2);
+        const wheelMat = new THREE.MeshLambertMaterial({ color: 0x111827 });
+        const wheels = [];
+        [[-1.02, 0.42, 1.35], [1.02, 0.42, 1.35], [-1.02, 0.42, -1.35], [1.02, 0.42, -1.35]].forEach(([wx, wy, wz]) => {
+            const w = new THREE.Mesh(wheelGeo, wheelMat);
+            w.position.set(wx, wy, wz);
+            g.add(w);
+            wheels.push(w);
+        });
+
+        // Faróis dianteiros e lanternas de freio
+        const headlights = [];
+        [-0.65, 0.65].forEach(hx => {
+            const hl = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.1), new THREE.MeshBasicMaterial({ color: 0xfef9c3 }));
+            hl.position.set(hx, 0.82, bodyL / 2 + 0.02); g.add(hl);
+            const pt = new THREE.PointLight(0xfef9c3, 0, 18);
+            pt.position.set(hx, 0.9, bodyL / 2 + 2.5); g.add(pt);
+            headlights.push(pt);
+        });
+
+        const brakeMat = new THREE.MeshBasicMaterial({ color: 0x7f1d1d });
+        [-0.65, 0.65].forEach(hx => {
+            const bl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.1), brakeMat);
+            bl.position.set(hx, 0.82, -bodyL / 2 - 0.02); g.add(bl);
+        });
+
+        g.position.set(x, 0, z);
+        scene.add(g);
+        return {
+            name, mesh: g, wheels, headlights, brakeMat,
+            speed: 0, angle: 0, maxSpeed: isSUV ? 26 : 36, accel: isSUV ? 17 : 24
+        };
+    }
+
+    function updateCityMode(dt) {
+        // Atualizar trânsito IA
+        ModeData.aiCars.forEach(car => {
+            if (car.horizontal) {
+                car.mesh.position.x += car.aiSpeed * dt;
+                if (car.mesh.position.x > 95) car.mesh.position.x = -95;
+            } else {
+                car.mesh.position.z += car.aiSpeed * dt;
+                if (car.mesh.position.z > 95) car.mesh.position.z = -95;
+            }
+            car.wheels.forEach(w => w.rotation.x += car.aiSpeed * dt * 1.5);
+        });
+
+        // Pedestres
+        ModeData.pedestrians.forEach(p => {
+            p.timer -= dt;
+            if (p.timer <= 0) { p.dir += (Math.random() - 0.5) * 2.2; p.timer = 2 + Math.random() * 3; }
+            p.mesh.position.x = THREE.MathUtils.clamp(p.mesh.position.x + Math.sin(p.dir) * 1.8 * dt, -13, 13);
+            p.mesh.position.z = THREE.MathUtils.clamp(p.mesh.position.z + Math.cos(p.dir) * 1.8 * dt, -13, 13);
+        });
+
+        if (Player.inVehicle) {
+            updateVehiclePhysics(Player.inVehicle, dt, 'city');
+            setPrompt('');
+        } else {
+            updateFootMovement(dt, (nx, nz) => {
+                // Colisão com prédios
+                for (const b of ModeData.buildings) {
+                    if (nx > b.minX && nx < b.maxX && nz > b.minZ && nz < b.maxZ) return false;
+                }
+                return true;
+            }, () => 0);
+
+            // Checar carro próximo
+            let nearCar = null;
+            ModeData.vehicles.forEach(v => {
+                if (Player.pos.distanceTo(v.mesh.position) < 4.5) nearCar = v;
+            });
+            setPrompt(nearCar ? `Entrar no ${nearCar.name} (E ou AÇÃO)` : '');
+        }
+    }
+
+    function updateVehiclePhysics(v, dt, mode) {
+        const fwd = (Input.keys['KeyW'] || Input.keys['ArrowUp'] ? 1 : 0) - (Input.keys['KeyS'] || Input.keys['ArrowDown'] ? 1 : 0) - Input.joyY;
+        const steer = (Input.keys['KeyA'] || Input.keys['ArrowLeft'] ? 1 : 0) - (Input.keys['KeyD'] || Input.keys['ArrowRight'] ? 1 : 0) - Input.joyX;
+        const nitro = Input.keys['ShiftLeft'] || Input.keys['ShiftRight'] || Input.touch.nitro;
+        const brake = Input.keys['Space'] || Input.touch.brake;
+
+        const maxSpd = nitro ? v.maxSpeed * 1.4 : v.maxSpeed;
+        if (Math.abs(fwd) > 0.05) {
+            v.speed += fwd * (nitro ? v.accel * 1.6 : v.accel) * dt;
+        } else {
+            v.speed *= Math.pow(0.25, dt);
+        }
+
+        if (brake) {
+            v.speed *= Math.pow(0.06, dt);
+            if (v.brakeMat) v.brakeMat.color.setHex(0xff1e1e);
+        } else if (v.brakeMat) {
+            v.brakeMat.color.setHex(0x7f1d1d);
+        }
+
+        v.speed = THREE.MathUtils.clamp(v.speed, -12, maxSpd);
+        const turnFactor = Math.min(1, Math.abs(v.speed) / 4) * (v.speed >= 0 ? 1 : -1);
+        const driftBoost = brake ? 1.55 : 1.0;
+        v.angle += steer * 2.1 * turnFactor * driftBoost * dt;
+
+        const nx = v.mesh.position.x + Math.sin(v.angle) * v.speed * dt;
+        const nz = v.mesh.position.z + Math.cos(v.angle) * v.speed * dt;
+
+        let blocked = false;
+        if (mode === 'city') {
+            for (const b of ModeData.buildings) {
+                if (nx > b.minX - 1.2 && nx < b.maxX + 1.2 && nz > b.minZ - 1.2 && nz < b.maxZ + 1.2) {
+                    blocked = true; break;
+                }
+            }
+        }
+        if (!blocked) {
+            v.mesh.position.x = THREE.MathUtils.clamp(nx, -110, 110);
+            v.mesh.position.z = THREE.MathUtils.clamp(nz, -110, 110);
+        } else {
+            v.speed *= -0.35;
+        }
+
+        // Altura (Rampa na cidade ou Dunas no deserto)
+        if (mode === 'city') {
+            const r = ModeData.ramp;
+            if (Math.abs(v.mesh.position.x - r.x) < 3.2 && Math.abs(v.mesh.position.z - r.z) < 6) {
+                const t = (r.z + 6 - v.mesh.position.z) / 12;
+                v.mesh.position.y = Math.max(0, t * r.h);
+            } else {
+                v.mesh.position.y = Math.max(0, v.mesh.position.y - 14 * dt);
+            }
+            v.mesh.rotation.set(0, v.angle, 0);
+        } else if (mode === 'desert') {
+            const h = getDesertHeight(v.mesh.position.x, v.mesh.position.z);
+            v.mesh.position.y = h + 0.1;
+            // Inclinação automática acompanhando as dunas
+            const eps = 1.2;
+            const hF = getDesertHeight(v.mesh.position.x + Math.sin(v.angle) * eps, v.mesh.position.z + Math.cos(v.angle) * eps);
+            const hR = getDesertHeight(v.mesh.position.x + Math.cos(v.angle) * eps, v.mesh.position.z - Math.sin(v.angle) * eps);
+            const pitch = Math.atan2(h - hF, eps);
+            const roll = Math.atan2(hR - h, eps);
+            v.mesh.rotation.order = 'YXZ';
+            v.mesh.rotation.y = v.angle;
+            v.mesh.rotation.x = THREE.MathUtils.lerp(v.mesh.rotation.x, pitch, 0.18);
+            v.mesh.rotation.z = THREE.MathUtils.lerp(v.mesh.rotation.z, roll, 0.18);
+
+            // Poeira nas rodas traseiras
+            if (Math.abs(v.speed) > 6 && Math.random() < 0.35) {
+                const dustPos = v.mesh.position.clone().add(new THREE.Vector3(-Math.sin(v.angle) * 1.8, 0.3, -Math.cos(v.angle) * 1.8));
+                spawnParticles(dustPos, 0xd9b372, 1, 2.2);
+            }
+        }
+
+        v.wheels.forEach(w => w.rotation.x += v.speed * dt * 1.8);
+        Player.pos.copy(v.mesh.position);
+        document.getElementById('speed-val').textContent = Math.round(Math.abs(v.speed) * 3.6);
+        document.getElementById('vehicle-name').textContent = v.name;
+        Sound.updateEngine(true, v.speed / v.maxSpeed);
+    }
+
+    // =========================================================================
+    // 5. MODO 2: ILHA DE SOBREVIVÊNCIA
+    // =========================================================================
+    function getIslandHeight(x, z) {
+        const dist = Math.sqrt(x * x + z * z);
+        const base = Math.max(-2.5, 11 * Math.exp(-(dist * dist) / 2600) - 2.0);
+        const hills = Math.sin(x * 0.08) * Math.cos(z * 0.08) * 2.2 + Math.sin(x * 0.15 + z * 0.12) * 0.9;
+        return dist > 78 ? -2.5 : base + hills * Math.max(0, 1 - dist / 75);
+    }
+
+    function buildIslandMode() {
+        setupBaseLights(0x7cc4fa, 0x9bd3fa, 55, 195);
+        ModeData = {
+            hp: 100, hunger: 100, energy: 100,
+            inv: { wood: 0, stone: 0, fruit: 0, axe: false },
+            resources: [],
+            campfires: []
+        };
+
+        // Terreno da Ilha (Heightmap colorido por altitude)
+        const geo = new THREE.PlaneGeometry(180, 180, 64, 64);
+        geo.rotateX(-Math.PI / 2);
+        const posAttr = geo.attributes.position;
+        const colors = [];
+        for (let i = 0; i < posAttr.count; i++) {
+            const x = posAttr.getX(i), z = posAttr.getZ(i);
+            const y = getIslandHeight(x, z);
+            posAttr.setY(i, y);
+            const c = new THREE.Color();
+            if (y < 1.1) c.setHex(0xeed291); // Areia da praia
+            else if (y < 6.5) c.setHex(0x3f8f4b); // Grama verde
+            else c.setHex(0x78716c); // Topo rochoso
+            colors.push(c.r, c.g, c.b);
+        }
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        geo.computeVertexNormals();
+        const islandMesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+        islandMesh.receiveShadow = true;
+        scene.add(islandMesh);
+
+        // Oceano Azul Animado
+        const oceanGeo = new THREE.PlaneGeometry(420, 420, 24, 24);
+        oceanGeo.rotateX(-Math.PI / 2);
+        const ocean = new THREE.Mesh(
+            oceanGeo,
+            new THREE.MeshLambertMaterial({ color: 0x0284c7, transparent: true, opacity: 0.85 })
+        );
+        ocean.position.y = 0.05;
+        scene.add(ocean);
+        ModeData.ocean = ocean;
+
+        // Popular Recursos (Árvores/Coqueiros, Pedras, Arbustos com Frutas)
+        for (let i = 0; i < 48; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const rad = 8 + Math.random() * 50;
+            const x = Math.cos(ang) * rad, z = Math.sin(ang) * rad;
+            const y = getIslandHeight(x, z);
+            if (y < 0.7) continue;
+
+            const rType = i < 24 ? 'wood' : (i < 36 ? 'stone' : 'fruit');
+            const g = new THREE.Group();
+            if (rType === 'wood') {
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 4.2, 7), new THREE.MeshLambertMaterial({ color: 0x78350f }));
+                trunk.position.y = 2.1; trunk.castShadow = true; g.add(trunk);
+                const leaves = new THREE.Mesh(new THREE.ConeGeometry(2.1, 3.4, 7), new THREE.MeshLambertMaterial({ color: y < 2.2 ? 0x65a30d : 0x15803d }));
+                leaves.position.y = 4.6; leaves.castShadow = true; g.add(leaves);
+            } else if (rType === 'stone') {
+                const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), new THREE.MeshLambertMaterial({ color: 0x64748b }));
+                rock.position.y = 0.7; rock.castShadow = true; g.add(rock);
+            } else {
+                const bush = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 8), new THREE.MeshLambertMaterial({ color: 0x166534 }));
+                bush.position.y = 0.7; g.add(bush);
+                for (let b = 0; b < 4; b++) {
+                    const berry = new THREE.Mesh(new THREE.SphereGeometry(0.18), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+                    berry.position.set((Math.random() - 0.5) * 1.2, 0.9 + Math.random() * 0.4, (Math.random() - 0.5) * 1.2);
+                    g.add(berry);
+                }
+            }
+            g.position.set(x, y, z);
+            scene.add(g);
+            ModeData.resources.push({ type: rType, mesh: g, active: true });
+        }
+
+        createPlayerAvatar();
+        Player.pos.set(0, getIslandHeight(0, 22) + 0.5, 22);
+        updateIslandHUD();
+        applyDayNightVisuals();
+        showToast('🏝️ Sobreviva na ilha! Colete Madeira, Pedra e Frutas e use a Fabricação.');
+    }
+
+    function updateIslandHUD() {
+        document.getElementById('txt-hp').textContent = Math.round(ModeData.hp);
+        document.getElementById('bar-hp').style.width = ModeData.hp + '%';
+        document.getElementById('txt-hunger').textContent = Math.round(ModeData.hunger);
+        document.getElementById('bar-hunger').style.width = ModeData.hunger + '%';
+        document.getElementById('txt-energy').textContent = Math.round(ModeData.energy);
+        document.getElementById('bar-energy').style.width = ModeData.energy + '%';
+        document.getElementById('inv-wood').textContent = ModeData.inv.wood;
+        document.getElementById('inv-stone').textContent = ModeData.inv.stone;
+        document.getElementById('inv-fruit').textContent = ModeData.inv.fruit;
+    }
+
+    function updateIslandMode(dt) {
+        // Ondas suaves no oceano
+        if (ModeData.ocean) {
+            ModeData.ocean.position.y = 0.05 + Math.sin(clock.elapsedTime * 1.8) * 0.14;
+        }
+
+        updateFootMovement(dt, (nx, nz) => getIslandHeight(nx, nz) > -0.35, getIslandHeight);
+
+        // Barras de sobrevivência
+        ModeData.hunger = Math.max(0, ModeData.hunger - 0.55 * dt);
+        ModeData.energy = Math.max(0, ModeData.energy - 0.35 * dt);
+        if (ModeData.hunger <= 0) ModeData.hp = Math.max(10, ModeData.hp - 1.5 * dt);
+
+        // Fogueiras animadas curam vida e energia por perto
+        ModeData.campfires.forEach(cf => {
+            cf.flame.scale.y = 0.85 + Math.sin(clock.elapsedTime * 12) * 0.25;
+            if (Player.pos.distanceTo(cf.mesh.position) < 6) {
+                ModeData.hp = Math.min(100, ModeData.hp + 4 * dt);
+                ModeData.energy = Math.min(100, ModeData.energy + 6 * dt);
+            }
+        });
+        updateIslandHUD();
+
+        // Checar recurso próximo
+        let near = null;
+        for (const r of ModeData.resources) {
+            if (r.active && Player.pos.distanceTo(r.mesh.position) < 3.6) { near = r; break; }
+        }
+        ModeData.nearResource = near;
+        const labels = { wood: 'Coletar Madeira 🪵', stone: 'Minerar Pedra 🪨', fruit: 'Colher Frutas 🍒' };
+        setPrompt(near ? `${labels[near.type]} (E ou AÇÃO)` : '');
+    }
+
+    function toggleCraftModal() {
+        document.getElementById('craft-modal').classList.toggle('hidden');
+    }
+
+    function craftItem(type) {
+        const inv = ModeData.inv;
+        if (type === 'eat') {
+            if (inv.fruit < 1) return showToast('Você precisa de pelo menos 1 Fruta!');
+            inv.fruit--;
+            ModeData.hunger = Math.min(100, ModeData.hunger + 30);
+            ModeData.hp = Math.min(100, ModeData.hp + 15);
+            ModeData.energy = Math.min(100, ModeData.energy + 20);
+            Sound.collect();
+            showToast('🍒 Você comeu frutas frescas!');
+        } else if (type === 'campfire') {
+            if (inv.wood < 3 || inv.stone < 2) return showToast('Precisa de 3 Madeiras e 2 Pedras!');
+            inv.wood -= 3; inv.stone -= 2;
+            const g = new THREE.Group();
+            const logs = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.75, 0.25, 8), new THREE.MeshLambertMaterial({ color: 0x5c381c }));
+            g.add(logs);
+            const flame = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.1, 6), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+            flame.position.y = 0.6; g.add(flame);
+            const light = new THREE.PointLight(0xfb923c, 2.2, 22);
+            light.position.y = 1.2; g.add(light);
+            const fx = Player.pos.x + Math.sin(Input.yaw) * 2.5, fz = Player.pos.z + Math.cos(Input.yaw) * 2.5;
+            g.position.set(fx, getIslandHeight(fx, fz), fz);
+            scene.add(g);
+            ModeData.campfires.push({ mesh: g, flame });
+            Sound.placeBlock();
+            toggleCraftModal();
+            showToast('🔥 Fogueira construída! Fique perto para recuperar vida e iluminar a noite.');
+        } else if (type === 'hut') {
+            if (inv.wood < 6 || inv.stone < 3) return showToast('Precisa de 6 Madeiras e 3 Pedras!');
+            inv.wood -= 6; inv.stone -= 3;
+            const g = new THREE.Group();
+            const base = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.4, 3.6), new THREE.MeshLambertMaterial({ color: 0x92400e }));
+            base.position.y = 1.2; g.add(base);
+            const roof = new THREE.Mesh(new THREE.ConeGeometry(3.1, 2.0, 4), new THREE.MeshLambertMaterial({ color: 0xd97706 }));
+            roof.position.y = 3.4; roof.rotation.y = Math.PI / 4; g.add(roof);
+            const hx = Player.pos.x + Math.sin(Input.yaw) * 4.5, hz = Player.pos.z + Math.cos(Input.yaw) * 4.5;
+            g.position.set(hx, getIslandHeight(hx, hz), hz);
+            scene.add(g);
+            Sound.discover();
+            toggleCraftModal();
+            showToast('🏕️ Cabana de abrigo construída!');
+        } else if (type === 'axe') {
+            if (inv.axe) return showToast('Você já possui o Machado!');
+            if (inv.wood < 2 || inv.stone < 2) return showToast('Precisa de 2 Madeiras e 2 Pedras!');
+            inv.wood -= 2; inv.stone -= 2; inv.axe = true;
+            document.getElementById('btn-craft-axe').textContent = 'Feito ✓';
+            Sound.discover();
+            showToast('🪓 Machado fabricado! Coleta em dobro.');
+        }
+        updateIslandHUD();
+    }
+
+    // =========================================================================
+    // 6. MODO 3: MUNDO DE BLOCOS ESTILO SANDBOX (VOXEL)
+    // =========================================================================
+    const SANDBOX_BLOCKS = [
+        { id: 'grass', name: 'Grama', color: '#4ea832' },
+        { id: 'dirt', name: 'Terra', color: '#8b5a2b' },
+        { id: 'stone', name: 'Pedra', color: '#7f8c8d' },
+        { id: 'wood', name: 'Madeira', color: '#6b4222' },
+        { id: 'plank', name: 'Tábua', color: '#c69255' },
+        { id: 'brick', name: 'Tijolo', color: '#b44132' },
+        { id: 'sand', name: 'Areia', color: '#e8d294' },
+        { id: 'glass', name: 'Vidro', color: '#7dd3fc' }
+    ];
+
+    function buildSandboxMode() {
+        setupBaseLights(0x7cc4fa, 0x9bd3fa, 28, 75);
+        cameraMode = 'first';
+        document.getElementById('btn-camera').textContent = '🎥 1ª Pessoa';
+
+        ModeData = {
+            blocks: new Map(), // "x,y,z" -> { mesh, type }
+            meshes: [],
+            selectedIdx: 0,
+            flyMode: false,
+            raycaster: new THREE.Raycaster(),
+            boxGeo: new THREE.BoxGeometry(1, 1, 1),
+            materials: {}
+        };
+
+        // Criar materiais pixel-art
+        [...SANDBOX_BLOCKS.map(b => b.id), 'leaves'].forEach(id => {
+            ModeData.materials[id] = new THREE.MeshLambertMaterial({
+                map: Textures.pixelBlock(id),
+                transparent: id === 'glass',
+                opacity: id === 'glass' ? 0.65 : 1.0
+            });
+        });
+
+        // Wireframe de destaque do bloco apontado
+        const hlGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02, 1.02, 1.02));
+        ModeData.highlight = new THREE.LineSegments(hlGeo, new THREE.LineBasicMaterial({ color: 0xffffff }));
+        ModeData.highlight.visible = false;
+        scene.add(ModeData.highlight);
+
+        // Gerar terreno Voxel 24x24 com colinas, lago e árvores
+        const size = 12;
+        for (let x = -size; x <= size; x++) {
+            for (let z = -size; z <= size; z++) {
+                const h = Math.max(0, Math.round(Math.sin(x * 0.22) * Math.cos(z * 0.22) * 2.2 + 2));
+                const isLake = (x > 3 && x < 9 && z > 3 && z < 9);
+                const maxY = isLake ? 1 : h;
+                for (let y = 0; y <= maxY; y++) {
+                    let type = 'dirt';
+                    if (isLake && y === maxY) type = 'sand';
+                    else if (y === maxY) type = 'grass';
+                    else if (y === 0) type = 'stone';
+                    addVoxel(x, y, z, type);
+                }
+            }
+        }
+
+        // Água do lago
+        const lakeWater = new THREE.Mesh(
+            new THREE.PlaneGeometry(5, 5),
+            new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+        );
+        lakeWater.rotation.x = -Math.PI / 2;
+        lakeWater.position.set(6, 1.7, 6);
+        scene.add(lakeWater);
+
+        // Árvores de blocos
+        [[-6, -6], [6, -7], [-7, 5]].forEach(([tx, tz]) => {
+            const baseH = 3;
+            for (let y = baseH; y < baseH + 4; y++) addVoxel(tx, y, tz, 'wood');
+            for (let lx = -1; lx <= 1; lx++) for (let lz = -1; lz <= 1; lz++) {
+                addVoxel(tx + lx, baseH + 4, tz + lz, 'leaves');
+                if (Math.abs(lx) + Math.abs(lz) <= 1) addVoxel(tx + lx, baseH + 5, tz + lz, 'leaves');
+            }
+        });
+
+        // Montar Hotbar
+        const hb = document.getElementById('hud-sandbox-hotbar');
+        hb.innerHTML = '';
+        SANDBOX_BLOCKS.forEach((b, idx) => {
+            const btn = document.createElement('button');
+            btn.id = 'slot-' + idx;
+            btn.onclick = () => selectSandboxSlot(idx);
+            btn.className = 'w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex flex-col items-center justify-center border-2 transition text-[9px] font-bold';
+            btn.innerHTML = `<span class="w-5 h-5 rounded-sm block mb-0.5 border border-black/30" style="background:${b.color}"></span><span>${idx + 1}</span>`;
+            hb.appendChild(btn);
+        });
+        selectSandboxSlot(0);
+
+        Player.pos.set(0, 5.5, 0);
+        Input.yaw = 0; Input.pitch = -0.15;
+        applyDayNightVisuals();
+        showToast('🧱 Modo Sandbox! Aponte para um bloco para Quebrar ou Colocar. Toque em Voar para modo criativo.');
+    }
+
+    function selectSandboxSlot(idx) {
+        ModeData.selectedIdx = idx;
+        SANDBOX_BLOCKS.forEach((_, i) => {
+            const el = document.getElementById('slot-' + i);
+            if (!el) return;
+            el.style.borderColor = i === idx ? '#38bdf8' : 'rgba(255,255,255,0.15)';
+            el.style.background = i === idx ? 'rgba(56,189,248,0.25)' : 'rgba(15,23,42,0.7)';
+        });
+    }
+
+    function addVoxel(x, y, z, type) {
+        const key = `${x},${y},${z}`;
+        if (ModeData.blocks.has(key)) return;
+        const m = new THREE.Mesh(ModeData.boxGeo, ModeData.materials[type]);
+        m.position.set(x, y, z);
+        m.userData = { gx: x, gy: y, gz: z, type };
+        scene.add(m);
+        ModeData.blocks.set(key, { mesh: m, type });
+        ModeData.meshes.push(m);
+    }
+
+    function removeVoxel(x, y, z) {
+        const key = `${x},${y},${z}`;
+        const item = ModeData.blocks.get(key);
+        if (!item) return;
+        scene.remove(item.mesh);
+        ModeData.blocks.delete(key);
+        const idx = ModeData.meshes.indexOf(item.mesh);
+        if (idx > -1) ModeData.meshes.splice(idx, 1);
+    }
+
+    function getSandboxHit() {
+        ModeData.raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+        const hits = ModeData.raycaster.intersectObjects(ModeData.meshes);
+        return (hits.length > 0 && hits[0].distance <= 7.5) ? hits[0] : null;
+    }
+
+    function sandboxBreakBlock() {
+        if (currentMode !== 'sandbox') return;
+        const hit = getSandboxHit();
+        if (!hit) return;
+        const { gx, gy, gz, type } = hit.object.userData;
+        if (gy === 0) return showToast('Não é possível quebrar a camada base!');
+        removeVoxel(gx, gy, gz);
+        spawnParticles(new THREE.Vector3(gx, gy, gz), 0xcbd5e1, 8, 3.5);
+        Sound.breakBlock();
+    }
+
+    function sandboxPlaceBlock() {
+        if (currentMode !== 'sandbox') return;
+        const hit = getSandboxHit();
+        if (!hit) return;
+        const { gx, gy, gz } = hit.object.userData;
+        const n = hit.face.normal;
+        const nx = gx + Math.round(n.x), ny = gy + Math.round(n.y), nz = gz + Math.round(n.z);
+        // Não colocar dentro do jogador
+        if (Math.abs(nx - Player.pos.x) < 0.7 && Math.abs(nz - Player.pos.z) < 0.7 && ny >= Player.pos.y - 1.6 && ny <= Player.pos.y + 0.4) return;
+        const type = SANDBOX_BLOCKS[ModeData.selectedIdx].id;
+        addVoxel(nx, ny, nz, type);
+        Sound.placeBlock();
+    }
+
+    function toggleSandboxFly() {
+        ModeData.flyMode = !ModeData.flyMode;
+        Player.vel.y = 0;
+        document.getElementById('btn-act-fly').textContent = ModeData.flyMode ? '🚶 Andar' : '🪽 Voar';
+        document.getElementById('btn-act-down').classList.toggle('hidden', !ModeData.flyMode);
+        showToast(ModeData.flyMode ? '🪽 Modo Voar ativado!' : '🚶 Modo Andar com gravidade ativado!');
+    }
+
+    function updateSandboxMode(dt) {
+        const moveFwd = (Input.keys['KeyW'] || Input.keys['ArrowUp'] ? 1 : 0) - (Input.keys['KeyS'] || Input.keys['ArrowDown'] ? 1 : 0) - Input.joyY;
+        const moveStrafe = (Input.keys['KeyD'] || Input.keys['ArrowRight'] ? 1 : 0) - (Input.keys['KeyA'] || Input.keys['ArrowLeft'] ? 1 : 0) + Input.joyX;
+
+        const speed = ModeData.flyMode ? 9.5 : 5.8;
+        const dx = (-Math.sin(Input.yaw) * moveFwd + Math.cos(Input.yaw) * moveStrafe) * speed * dt;
+        const dz = (-Math.cos(Input.yaw) * moveFwd - Math.sin(Input.yaw) * moveStrafe) * speed * dt;
+
+        const hasBlock = (x, y, z) => ModeData.blocks.has(`${Math.round(x)},${Math.round(y)},${Math.round(z)}`);
+
+        const tryX = Player.pos.x + dx;
+        if (!hasBlock(tryX, Player.pos.y - 0.5, Player.pos.z) && !hasBlock(tryX, Player.pos.y - 1.3, Player.pos.z)) Player.pos.x = tryX;
+        const tryZ = Player.pos.z + dz;
+        if (!hasBlock(Player.pos.x, Player.pos.y - 0.5, tryZ) && !hasBlock(Player.pos.x, Player.pos.y - 1.3, tryZ)) Player.pos.z = tryZ;
+
+        if (ModeData.flyMode) {
+            if (Input.keys['Space'] || Input.touch.jump) Player.pos.y += 6.5 * dt;
+            if (Input.keys['ShiftLeft'] || Input.touch.down) Player.pos.y -= 6.5 * dt;
+        } else {
+            Player.vel.y -= 20 * dt;
+            if ((Input.keys['Space'] || Input.touch.jump) && Player.onGround) {
+                Player.vel.y = 7.6; Player.onGround = false; Sound.jump();
+            }
+            const nextY = Player.pos.y + Player.vel.y * dt;
+            if (hasBlock(Player.pos.x, nextY - 1.6, Player.pos.z)) {
+                Player.pos.y = Math.round(nextY - 1.6) + 2.1;
+                Player.vel.y = 0;
+                Player.onGround = true;
+            } else {
+                Player.pos.y = nextY;
+                Player.onGround = false;
+            }
+            if (Player.pos.y < -5) Player.pos.set(0, 6, 0);
+        }
+
+        // Atualizar destaque do bloco apontado
+        const hit = getSandboxHit();
+        if (hit) {
+            ModeData.highlight.visible = true;
+            ModeData.highlight.position.copy(hit.object.position);
+        } else {
+            ModeData.highlight.visible = false;
+        }
+    }
+
+    // =========================================================================
+    // 7. MODO 4: DESERTO OFF-ROAD & DESCOBERTAS
+    // =========================================================================
+    function getDesertHeight(x, z) {
+        return Math.sin(x * 0.045) * Math.cos(z * 0.045) * 4.2 + Math.sin(x * 0.02 + z * 0.03) * 2.5;
+    }
+
+    function buildDesertMode() {
+        setupBaseLights(0xf5c98a, 0xeec07b, 45, 185);
+        ModeData = {
+            landmarks: [
+                { name: 'Grande Pirâmide', x: 55, z: -55, found: false, color: '#f59e0b' },
+                { name: 'Oásis Escondido', x: -58, z: -42, found: false, color: '#10b981' },
+                { name: 'Ruínas Antigas', x: 52, z: 54, found: false, color: '#94a3b8' },
+                { name: 'Arco do Cânion', x: -52, z: 56, found: false, color: '#c2410c' }
+            ],
+            foundCount: 0
+        };
+
+        // Terreno de Dunas Onduladas
+        const geo = new THREE.PlaneGeometry(260, 260, 72, 72);
+        geo.rotateX(-Math.PI / 2);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+            pos.setY(i, getDesertHeight(pos.getX(i), pos.getZ(i)));
+        }
+        geo.computeVertexNormals();
+        const desertMesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: Textures.sand() }));
+        desertMesh.receiveShadow = true;
+        scene.add(desertMesh);
+
+        // 1. Grande Pirâmide (em degraus)
+        const pyrG = new THREE.Group();
+        for (let s = 0; s < 8; s++) {
+            const sz = 24 - s * 2.8;
+            const step = new THREE.Mesh(new THREE.BoxGeometry(sz, 2.2, sz), new THREE.MeshLambertMaterial({ color: 0xd9a85b }));
+            step.position.y = s * 2.2 + 1.1; step.castShadow = true; pyrG.add(step);
+        }
+        pyrG.position.set(55, getDesertHeight(55, -55) - 1, -55);
+        scene.add(pyrG);
+
+        // 2. Oásis Escondido (Lago + Palmeiras)
+        const oy = getDesertHeight(-58, -42);
+        const oasisLake = new THREE.Mesh(new THREE.CircleGeometry(12, 24), new THREE.MeshLambertMaterial({ color: 0x0ea5e9 }));
+        oasisLake.rotation.x = -Math.PI / 2; oasisLake.position.set(-58, oy + 0.35, -42); scene.add(oasisLake);
+        for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            const px = -58 + Math.cos(a) * 13, pz = -42 + Math.sin(a) * 13;
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 6, 7), new THREE.MeshLambertMaterial({ color: 0x78350f }));
+            trunk.position.set(px, getDesertHeight(px, pz) + 3, pz); scene.add(trunk);
+            const top = new THREE.Mesh(new THREE.ConeGeometry(2.6, 2.2, 7), new THREE.MeshLambertMaterial({ color: 0x16a34a }));
+            top.position.set(px, getDesertHeight(px, pz) + 6.3, pz); scene.add(top);
+        }
+
+        // 3. Ruínas Antigas (Colunas)
+        for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            const rx = 52 + Math.cos(a) * 11, rz = 54 + Math.sin(a) * 11;
+            const colH = 4 + (i % 3) * 2.2;
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, colH, 10), new THREE.MeshLambertMaterial({ color: 0xcbd5e1 }));
+            col.position.set(rx, getDesertHeight(rx, rz) + colH / 2, rz); col.castShadow = true; scene.add(col);
+        }
+
+        // 4. Arco do Cânion
+        const ay = getDesertHeight(-52, 56);
+        const archMat = new THREE.MeshLambertMaterial({ color: 0xb45309 });
+        const p1 = new THREE.Mesh(new THREE.BoxGeometry(4, 14, 5), archMat); p1.position.set(-59, ay + 6, 56); scene.add(p1);
+        const p2 = new THREE.Mesh(new THREE.BoxGeometry(4, 14, 5), archMat); p2.position.set(-45, ay + 6, 56); scene.add(p2);
+        const bridge = new THREE.Mesh(new THREE.BoxGeometry(18, 3.5, 5), archMat); bridge.position.set(-52, ay + 13, 56); scene.add(bridge);
+
+        // Cactos e Rochas espalhados
+        for (let i = 0; i < 45; i++) {
+            const cx = (Math.random() - 0.5) * 190, cz = (Math.random() - 0.5) * 190;
+            if (Math.hypot(cx, cz) < 12) continue;
+            const cy = getDesertHeight(cx, cz);
+            const cactus = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 3.2, 7), new THREE.MeshLambertMaterial({ color: 0x15803d }));
+            cactus.position.set(cx, cy + 1.5, cz); scene.add(cactus);
+        }
+
+        // Buggy 4x4 Off-Road
+        const buggy = createBuggyMesh(0, 0);
+        ModeData.buggy = buggy;
+
+        createPlayerAvatar();
+        Player.pos.set(0, getDesertHeight(0, 0) + 1, 0);
+        // Começa dirigindo o Buggy
+        enterVehicle(buggy);
+        applyDayNightVisuals();
+        showToast('🏜️ Deserto! Dirija o Buggy 4x4 e descubra os 4 Marcos usando a bússola.');
+    }
+
+    function createBuggyMesh(x, z) {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.65, 3.6), new THREE.MeshLambertMaterial({ color: 0xf97316 }));
+        body.position.y = 0.8; body.castShadow = true; g.add(body);
+        const cage = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 1.8), new THREE.MeshBasicMaterial({ color: 0x1e293b, wireframe: true }));
+        cage.position.set(0, 1.55, -0.2); g.add(cage);
+
+        const wGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.45, 12); wGeo.rotateZ(Math.PI / 2);
+        const wMat = new THREE.MeshLambertMaterial({ color: 0x111827 });
+        const wheels = [];
+        [[-1.1, 0.55, 1.25], [1.1, 0.55, 1.25], [-1.1, 0.55, -1.25], [1.1, 0.55, -1.25]].forEach(([wx, wy, wz]) => {
+            const w = new THREE.Mesh(wGeo, wMat); w.position.set(wx, wy, wz); g.add(w); wheels.push(w);
+        });
+        g.position.set(x, getDesertHeight(x, z), z);
+        scene.add(g);
+        return { name: 'Buggy 4x4', mesh: g, wheels, speed: 0, angle: 0, maxSpeed: 32, accel: 22 };
+    }
+
+    function updateDesertMode(dt) {
+        if (Player.inVehicle) {
+            updateVehiclePhysics(Player.inVehicle, dt, 'desert');
+            setPrompt('');
+        } else {
+            updateFootMovement(dt, () => true, getDesertHeight);
+            const nearBuggy = Player.pos.distanceTo(ModeData.buggy.mesh.position) < 4.5;
+            setPrompt(nearBuggy ? 'Entrar no Buggy 4x4 (E ou AÇÃO)' : '');
+        }
+
+        // Bússola e Descoberta dos 4 Marcos
+        const dirs = ['N', 'NE', 'L', 'SE', 'S', 'SO', 'O', 'NO'];
+        const yawDeg = ((-Input.yaw * 180 / Math.PI) % 360 + 360) % 360;
+        document.getElementById('desert-compass-dir').textContent = dirs[Math.round(yawDeg / 45) % 8];
+
+        let nearest = null, minD = Infinity;
+        ModeData.landmarks.forEach(lm => {
+            const d = Math.hypot(Player.pos.x - lm.x, Player.pos.z - lm.z);
+            if (!lm.found && d < 18) {
+                lm.found = true;
+                ModeData.foundCount++;
+                Sound.discover();
+                showToast(`🏛️ Descoberto: ${lm.name}! (${ModeData.foundCount}/4)`, 3500);
+            }
+            if (!lm.found && d < minD) { minD = d; nearest = lm; }
+        });
+
+        document.getElementById('desert-found').textContent = ModeData.foundCount;
+        document.getElementById('desert-nearest').textContent = nearest
+            ? `${nearest.name}: ${Math.round(minD)}m`
+            : 'Todos os 4 Marcos descobertos! 🏆';
+    }
+
+    // =========================================================================
+    // 8. MOVIMENTAÇÃO A PÉ, VEÍCULOS E CÂMERA
+    // =========================================================================
+    function updateFootMovement(dt, canMoveFn, heightFn) {
+        const moveFwd = (Input.keys['KeyW'] || Input.keys['ArrowUp'] ? 1 : 0) - (Input.keys['KeyS'] || Input.keys['ArrowDown'] ? 1 : 0) - Input.joyY;
+        const moveStrafe = (Input.keys['KeyD'] || Input.keys['ArrowRight'] ? 1 : 0) - (Input.keys['KeyA'] || Input.keys['ArrowLeft'] ? 1 : 0) + Input.joyX;
+
+        const speed = (Input.keys['ShiftLeft'] || Input.touch.nitro) ? 10.5 : 6.8;
+        const dx = (-Math.sin(Input.yaw) * moveFwd + Math.cos(Input.yaw) * moveStrafe) * speed * dt;
+        const dz = (-Math.cos(Input.yaw) * moveFwd - Math.sin(Input.yaw) * moveStrafe) * speed * dt;
+
+        const nx = THREE.MathUtils.clamp(Player.pos.x + dx, -110, 110);
+        const nz = THREE.MathUtils.clamp(Player.pos.z + dz, -110, 110);
+
+        if (canMoveFn(nx, nz)) {
+            Player.pos.x = nx;
+            Player.pos.z = nz;
+        }
+
+        // Gravidade e Pulo
+        const groundY = heightFn(Player.pos.x, Player.pos.z);
+        Player.vel.y -= 20 * dt;
+        if ((Input.keys['Space'] || Input.touch.jump) && Player.onGround) {
+            Player.vel.y = 8.5;
+            Player.onGround = false;
+            Sound.jump();
+        }
+        Player.pos.y += Player.vel.y * dt;
+        if (Player.pos.y <= groundY) {
+            Player.pos.y = groundY;
+            Player.vel.y = 0;
+            Player.onGround = true;
+        }
+
+        // Animação do avatar
+        if (Player.mesh) {
+            Player.mesh.visible = (cameraMode === 'third');
+            Player.mesh.position.copy(Player.pos);
+            const moving = Math.hypot(dx, dz) > 0.01;
+            if (moving) {
+                Player.mesh.rotation.y = Math.atan2(dx, dz);
+                Player.stepTimer += dt * 9;
+                Player.mesh.userData.legL.rotation.x = Math.sin(Player.stepTimer) * 0.6;
+                Player.mesh.userData.legR.rotation.x = -Math.sin(Player.stepTimer) * 0.6;
+                if (Player.onGround && Math.sin(Player.stepTimer) > 0.92) Sound.step();
+            } else {
+                Player.mesh.userData.legL.rotation.x = 0;
+                Player.mesh.userData.legR.rotation.x = 0;
+            }
+        }
+    }
+
+    function enterVehicle(v) {
+        Player.inVehicle = v;
+        if (Player.mesh) Player.mesh.visible = false;
+        updateTouchButtonsVisibility();
+        showToast(`🚗 Dirigindo ${v.name}`);
+    }
+
+    function exitVehicle() {
+        if (!Player.inVehicle) return;
+        const v = Player.inVehicle;
+        Player.pos.set(v.mesh.position.x + 2.6, v.mesh.position.y + 0.5, v.mesh.position.z);
+        Player.inVehicle = null;
+        if (Player.mesh) Player.mesh.visible = true;
+        Sound.updateEngine(false, 0);
+        updateTouchButtonsVisibility();
+    }
+
+    function updateCamera() {
+        if (currentMode === 'sandbox') {
+            camera.position.copy(Player.pos);
+            camera.rotation.order = 'YXZ';
+            camera.rotation.y = Input.yaw;
+            camera.rotation.x = Input.pitch;
+            return;
+        }
+
+        if (Player.inVehicle) {
+            const v = Player.inVehicle;
+            const target = v.mesh.position.clone().add(new THREE.Vector3(0, 1.5, 0));
+            if (cameraMode === 'first') {
+                camera.position.copy(v.mesh.position).add(new THREE.Vector3(0, 1.85, 0));
+                camera.lookAt(v.mesh.position.x + Math.sin(v.angle) * 20, v.mesh.position.y + 1.5, v.mesh.position.z + Math.cos(v.angle) * 20);
+            } else {
+                const camDist = 8.2;
+                const desired = new THREE.Vector3(
+                    v.mesh.position.x - Math.sin(v.angle + Input.yaw * 0.15) * camDist,
+                    v.mesh.position.y + 3.8,
+                    v.mesh.position.z - Math.cos(v.angle + Input.yaw * 0.15) * camDist
+                );
+                camera.position.lerp(desired, 0.12);
+                camera.lookAt(target);
+            }
+        } else {
+            if (cameraMode === 'first') {
+                camera.position.set(Player.pos.x, Player.pos.y + 1.75, Player.pos.z);
+                camera.rotation.order = 'YXZ';
+                camera.rotation.y = Input.yaw;
+                camera.rotation.x = Input.pitch;
+            } else {
+                const dist = 6.2;
+                const cx = Player.pos.x + Math.sin(Input.yaw) * Math.cos(Input.pitch) * dist;
+                const cy = Player.pos.y + 2.2 + Math.sin(Input.pitch) * dist;
+                const cz = Player.pos.z + Math.cos(Input.yaw) * Math.cos(Input.pitch) * dist;
+                camera.position.lerp(new THREE.Vector3(cx, Math.max(Player.pos.y + 0.8, cy), cz), 0.18);
+                camera.lookAt(Player.pos.x, Player.pos.y + 1.4, Player.pos.z);
+            }
+        }
+    }
+
+    // =========================================================================
+    // 9. MINIMAPA 2D EM TEMPO REAL
+    // =========================================================================
+    function drawMinimap() {
+        const c = document.getElementById('minimap');
+        const ctx = c.getContext('2d');
+        const w = c.width, h = c.height, cx = w / 2, cy = h / 2;
+        ctx.clearRect(0, 0, w, h);
+
+        // Fundo por modo
+        ctx.fillStyle = currentMode === 'island' ? '#0369a1' : (currentMode === 'desert' ? '#c29b5a' : '#1e293b');
+        ctx.fillRect(0, 0, w, h);
+
+        const scale = currentMode === 'sandbox' ? 2.8 : 0.45;
+
+        if (currentMode === 'city') {
+            ctx.fillStyle = '#475569';
+            [-60, -20, 20, 60].forEach(r => {
+                ctx.fillRect(cx + (r - Player.pos.x) * scale - 2, 0, 4, h);
+                ctx.fillRect(0, cy + (r - Player.pos.z) * scale - 2, w, 4);
+            });
+            ModeData.vehicles?.forEach(v => {
+                ctx.fillStyle = '#f43f5e';
+                ctx.beginPath();
+                ctx.arc(cx + (v.mesh.position.x - Player.pos.x) * scale, cy + (v.mesh.position.z - Player.pos.z) * scale, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        } else if (currentMode === 'island') {
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.arc(cx - Player.pos.x * scale, cy - Player.pos.z * scale, 65 * scale, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (currentMode === 'desert') {
+            ModeData.landmarks?.forEach(lm => {
+                ctx.fillStyle = lm.found ? '#22c55e' : lm.color;
+                ctx.beginPath();
+                ctx.arc(cx + (lm.x - Player.pos.x) * scale, cy + (lm.z - Player.pos.z) * scale, 4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        // Seta do Jogador no centro
+        ctx.save();
+        ctx.translate(cx, cy);
+        const rot = Player.inVehicle ? -Player.inVehicle.angle + Math.PI : -Input.yaw;
+        ctx.rotate(rot);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(0, -6); ctx.lineTo(4.5, 5); ctx.lineTo(0, 2.5); ctx.lineTo(-4.5, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    }
+
+    // =========================================================================
+    // 10. CONTROLES (TECLADO, MOUSE, JOYSTICK TOUCH, BOTÕES)
+    // =========================================================================
+    function setupInputs(canvas) {
+        window.addEventListener('keydown', e => {
+            Input.keys[e.code] = true;
+            if (!currentMode) return;
+            if (e.code === 'KeyE') triggerInteract();
+            if (e.code === 'KeyH') triggerHorn();
+            if (e.code === 'KeyF' && currentMode === 'sandbox') toggleSandboxFly();
+            if (currentMode === 'sandbox' && e.code.startsWith('Digit')) {
+                const n = parseInt(e.code.replace('Digit', '')) - 1;
+                if (n >= 0 && n < 8) selectSandboxSlot(n);
+            }
+        });
+        window.addEventListener('keyup', e => { Input.keys[e.code] = false; });
+
+        // Arrastar Mouse para girar câmera + Cliques no Sandbox
+        canvas.addEventListener('mousedown', e => {
+            if (currentMode === 'sandbox') {
+                if (e.button === 0 && !Input.isDragging) {
+                    // Permite clique rápido para quebrar bloco
+                    Input.downTime = performance.now();
+                }
+                if (e.button === 2) sandboxPlaceBlock();
+            }
+            Input.isDragging = true;
+            Input.lastX = e.clientX;
+            Input.lastY = e.clientY;
+        });
+        window.addEventListener('mousemove', e => {
+            if (!Input.isDragging) return;
+            const dx = e.clientX - Input.lastX, dy = e.clientY - Input.lastY;
+            Input.lastX = e.clientX; Input.lastY = e.clientY;
+            Input.yaw -= dx * 0.005;
+            Input.pitch = THREE.MathUtils.clamp(Input.pitch - dy * 0.005, -1.2, 1.2);
+        });
+        window.addEventListener('mouseup', e => {
+            if (currentMode === 'sandbox' && e.button === 0 && performance.now() - (Input.downTime || 0) < 180) {
+                sandboxBreakBlock();
+            }
+            Input.isDragging = false;
+        });
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+        // Arrastar na tela (Touch) para girar câmera
+        canvas.addEventListener('touchstart', e => {
+            for (const t of e.changedTouches) {
+                if (Input.dragTouchId === null) {
+                    Input.dragTouchId = t.identifier;
+                    Input.lastX = t.clientX;
+                    Input.lastY = t.clientY;
+                }
+            }
+        }, { passive: false });
+        canvas.addEventListener('touchmove', e => {
+            for (const t of e.changedTouches) {
+                if (t.identifier === Input.dragTouchId) {
+                    const dx = t.clientX - Input.lastX, dy = t.clientY - Input.lastY;
+                    Input.lastX = t.clientX; Input.lastY = t.clientY;
+                    Input.yaw -= dx * 0.0065;
+                    Input.pitch = THREE.MathUtils.clamp(Input.pitch - dy * 0.0065, -1.2, 1.2);
+                }
+            }
+        }, { passive: false });
+        canvas.addEventListener('touchend', e => {
+            for (const t of e.changedTouches) {
+                if (t.identifier === Input.dragTouchId) Input.dragTouchId = null;
+            }
+        });
+
+        // Joystick Virtual Analógico
+        const jZone = document.getElementById('joystick-zone');
+        const jKnob = document.getElementById('joystick-knob');
+        let jId = null;
+        const updateJoy = (clientX, clientY) => {
+            const rect = jZone.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+            let dx = clientX - cx, dy = clientY - cy;
+            const maxR = rect.width / 2 - 18;
+            const dist = Math.hypot(dx, dy);
+            if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+            jKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+            Input.joyX = dx / maxR;
+            Input.joyY = dy / maxR;
+        };
+        jZone.addEventListener('pointerdown', e => {
+            e.stopPropagation();
+            jId = e.pointerId;
+            jZone.setPointerCapture(jId);
+            updateJoy(e.clientX, e.clientY);
+        });
+        jZone.addEventListener('pointermove', e => {
+            if (e.pointerId === jId) updateJoy(e.clientX, e.clientY);
+        });
+        const resetJoy = e => {
+            if (e.pointerId === jId) {
+                jId = null;
+                jKnob.style.transform = 'translate(0px, 0px)';
+                Input.joyX = 0; Input.joyY = 0;
+            }
+        };
+        jZone.addEventListener('pointerup', resetJoy);
+        jZone.addEventListener('pointercancel', resetJoy);
+    }
+
+    function setTouchFlag(flag, val) { Input.touch[flag] = val; }
+
+    function triggerInteract() {
+        if (currentMode === 'city') {
+            if (Player.inVehicle) return exitVehicle();
+            for (const v of ModeData.vehicles) {
+                if (Player.pos.distanceTo(v.mesh.position) < 4.8) return enterVehicle(v);
+            }
+        } else if (currentMode === 'desert') {
+            if (Player.inVehicle) return exitVehicle();
+            if (Player.pos.distanceTo(ModeData.buggy.mesh.position) < 4.8) return enterVehicle(ModeData.buggy);
+        } else if (currentMode === 'island') {
+            const r = ModeData.nearResource;
+            if (!r) return;
+            r.active = false;
+            r.mesh.visible = false;
+            const mult = ModeData.inv.axe ? 2 : 1;
+            ModeData.inv[r.type] += mult;
+            spawnParticles(r.mesh.position.clone().add(new THREE.Vector3(0, 1, 0)), r.type === 'wood' ? 0x92400e : (r.type === 'stone' ? 0x94a3b8 : 0xef4444), 10, 4);
+            Sound.collect();
+            updateIslandHUD();
+            showToast(`+${mult} ${r.type === 'wood' ? 'Madeira 🪵' : (r.type === 'stone' ? 'Pedra 🪨' : 'Fruta 🍒')}`);
+        }
+    }
+
+    function triggerHorn() {
+        if (Player.inVehicle) Sound.horn();
+    }
+
+    function updateTouchButtonsVisibility() {
+        const inCar = !!Player.inVehicle;
+        document.getElementById('speedometer').classList.toggle('hidden', !inCar);
+        document.getElementById('btn-act-brake').classList.toggle('hidden', !inCar);
+        document.getElementById('btn-act-nitro').classList.toggle('hidden', !inCar);
+        document.getElementById('btn-act-horn').classList.toggle('hidden', !inCar);
+        document.getElementById('btn-act-jump').classList.toggle('hidden', inCar);
+
+        const isSandbox = currentMode === 'sandbox';
+        document.getElementById('btn-act-break').classList.toggle('hidden', !isSandbox);
+        document.getElementById('btn-act-place').classList.toggle('hidden', !isSandbox);
+        document.getElementById('btn-act-fly').classList.toggle('hidden', !isSandbox);
+        document.getElementById('btn-act-interact').classList.toggle('hidden', isSandbox);
+
+        if (!isSandbox) {
+            const btnInt = document.getElementById('btn-act-interact');
+            if (inCar) btnInt.textContent = '🚶 SAIR';
+            else if (currentMode === 'island') btnInt.textContent = '✋ COLETAR';
+            else btnInt.textContent = '🚗 ENTRAR';
+        }
+    }
+
+    // =========================================================================
+    // 11. NAVEGAÇÃO ENTRE MODOS E LOOP PRINCIPAL
+    // =========================================================================
+    function startMode(mode) {
+        Sound.init();
+        clearScene();
+        currentMode = mode;
+        isNight = false;
+        cameraMode = mode === 'sandbox' ? 'first' : 'third';
+
+        document.getElementById('main-menu').classList.add('hidden');
+        document.getElementById('hud').classList.remove('hidden');
+        document.getElementById('craft-modal').classList.add('hidden');
+
+        // HUDs específicos
+        document.getElementById('hud-island').classList.toggle('hidden', mode !== 'island');
+        document.getElementById('hud-desert').classList.toggle('hidden', mode !== 'desert');
+        document.getElementById('hud-sandbox-hotbar').classList.toggle('hidden', mode !== 'sandbox');
+        document.getElementById('crosshair').classList.toggle('hidden', mode !== 'sandbox');
+        document.getElementById('btn-camera').classList.toggle('hidden', mode === 'sandbox');
+        document.getElementById('btn-camera').textContent = cameraMode === 'first' ? '🎥 1ª Pessoa' : '🎥 3ª Pessoa';
+
+        if (mode === 'city') buildCityMode();
+        else if (mode === 'island') buildIslandMode();
+        else if (mode === 'sandbox') buildSandboxMode();
+        else if (mode === 'desert') buildDesertMode();
+
+        updateTouchButtonsVisibility();
+    }
+
+    function openMenu() {
+        clearScene();
+        currentMode = null;
+        document.getElementById('hud').classList.add('hidden');
+        document.getElementById('craft-modal').classList.add('hidden');
+        document.getElementById('main-menu').classList.remove('hidden');
+    }
+
+    function toggleDayNight() {
+        isNight = !isNight;
+        applyDayNightVisuals();
+    }
+
+    function toggleCameraMode() {
+        cameraMode = cameraMode === 'third' ? 'first' : 'third';
+        document.getElementById('btn-camera').textContent = cameraMode === 'first' ? '🎥 1ª Pessoa' : '🎥 3ª Pessoa';
+    }
+
+    function toggleSound() {
+        Sound.enabled = !Sound.enabled;
+        if (!Sound.enabled) Sound.updateEngine(false, 0);
+        document.getElementById('btn-sound').textContent = Sound.enabled ? '🔊 Som' : '🔇 Mudo';
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+
+        if (currentMode) {
+            if (currentMode === 'city') updateCityMode(dt);
+            else if (currentMode === 'island') updateIslandMode(dt);
+            else if (currentMode === 'sandbox') updateSandboxMode(dt);
+            else if (currentMode === 'desert') updateDesertMode(dt);
+
+            updateParticles(dt);
+            updateCamera();
+            drawMinimap();
+            renderer.render(scene, camera);
+        }
+    }
+
+    window.onload = function () {
+        initEngine();
+        animate();
+    };
+    </script>
+</body>
+</html>
